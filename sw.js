@@ -1,7 +1,17 @@
-// Hors connexion : tout est mis en cache, puis rafraîchi dès qu'il y a du réseau.
-const C='wah-2',F=['./','style.css','cours.js','config.js','app.js','manifest.webmanifest','vendor/supabase.js','icons/192.png','fonts/alexandria-arabic-wght-normal.woff2','fonts/alexandria-latin-wght-normal.woff2','fonts/alexandria-latin-ext-wght-normal.woff2','fonts/reem-kufi-arabic-700-normal.woff2',...[...Array(16).keys()].map(i=>'voix/'+i+'.json')];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('wah-')&&x!=C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+// Hors connexion : tout est mis en cache. Le code est revérifié à chaque ouverture ; les fichiers lourds
+// (voix, polices, bibliothèques, icônes) sont dans un cache à part, gardé d'une version à l'autre.
+// Code modifié : augmenter C. Fichier lourd modifié ou remplacé : augmenter V.
+const C='wah-3',V='wah-lourd-1';
+const CODE=['./','style.css','cours.js','config.js','etat.js','synchro.js','app.js','manifest.webmanifest'];
+const LOURD=['vendor/supabase.js','icons/192.png','fonts/alexandria-arabic-wght-normal.woff2','fonts/alexandria-latin-wght-normal.woff2','fonts/alexandria-latin-ext-wght-normal.woff2','fonts/reem-kufi-arabic-700-normal.woff2',...[...Array(16).keys()].map(i=>'voix/'+i+'.json')];
+const lourd=u=>/\/(voix|fonts|vendor|icons)\//.test(u.pathname),nu=u=>u.origin+u.pathname;
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const c=await caches.open(C),v=await caches.open(V);
+  await c.addAll(CODE.map(f=>new Request(f,{cache:'reload'})));
+  for(const f of LOURD)if(!await v.match(f)){const x=await fetch(f);if(!x.ok)throw Error(f);await v.put(f,x)}
+  await skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('wah-')&&x!=C&&x!=V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET'||u.origin!=location.origin||!u.href.startsWith(registration.scope))return;
-  const heavy=/\/(voix|fonts|vendor|icons)\//.test(u.pathname),net=()=>fetch(r).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(r,y))}return x}),hit=()=>caches.match(r,{ignoreSearch:true});
-  e.respondWith(heavy?hit().then(x=>x||net()):net().catch(()=>hit().then(x=>x||(r.mode=='navigate'?caches.match('./'):Response.error()))))});
+  const L=lourd(u),boite=()=>caches.open(L?V:C),garde=()=>boite().then(c=>c.match(nu(u)));
+  const net=()=>fetch(r.url,{cache:L?'default':'no-cache'}).then(x=>{if(x.ok){const y=x.clone();e.waitUntil(boite().then(c=>c.put(nu(u),y)))}return x});
+  e.respondWith(L?garde().then(x=>x||net()):net().catch(()=>garde().then(x=>x||(r.mode=='navigate'?caches.open(C).then(c=>c.match('./')):Response.error()))))});

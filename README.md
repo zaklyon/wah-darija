@@ -5,18 +5,25 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 ## Fichiers
 
 - `index.html`, `style.css`, `app.js` : le site, sans étape de compilation
+- `etat.js` : progression, gains par appareil et fusion (fonctions pures)
+- `synchro.js` : envoi au serveur, conflits et nouveaux essais
 - `cours.js` : les leçons, à modifier pour ajouter des mots ou des chapitres
 - `voix/` : une voix par mot et par phrase, un fichier par chapitre
 - `config.js` : adresse et clé **publique** du projet Supabase
-- `supabase/schema.sql` : tables et règles de sécurité
+- `supabase/schema.sql` puis `supabase/migrations/` : tables et règles de sécurité
+- `tests/` : tests automatiques, lancés par GitHub Actions
 - `sw.js` : fonctionnement hors connexion
 
 ## Mise en ligne
 
-1. Supabase : exécuter `supabase/schema.sql`, puis désactiver « Confirm email » (Authentication, fournisseur Email) tant qu'aucun service d'e-mail n'est configuré.
+1. Supabase : exécuter `supabase/schema.sql`, puis les fichiers de `supabase/migrations/` dans l'ordre, puis désactiver « Confirm email » (Authentication, fournisseur Email) tant qu'aucun service d'e-mail n'est configuré.
 2. GitHub : Settings, Pages, « Deploy from a branch », branche `main`, dossier `/ (root)`.
 
-Après l'ajout d'un fichier, augmenter le numéro `wah-2` en haut de `sw.js`.
+À chaque modification : augmenter `C` en haut de `sw.js`, et `V` si une voix, une police ou une icône change.
+
+## Tests
+
+`npm ci`, puis `npm test` (fusion, synchronisation, SQL, cours et voix) et `npm run parcours` (toutes les étapes dans un navigateur, deux appareils, mode avion). Le site lui-même n'a besoin d'aucune installation.
 
 ## Données
 
