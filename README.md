@@ -1,6 +1,6 @@
 # Wah, darija de Mosta
 
-Site pour apprendre à comprendre et parler le darija de Mostaganem : 24 leçons orales, 8 dialogues, révisions, mode mains libres, comptes et classement en famille. Il s'installe sur l'écran d'accueil et marche hors connexion.
+Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitres en trois niveaux, 48 leçons orales, récits, dialogues, révisions, mode mains libres, comptes et classement en famille. Il s'installe sur l'écran d'accueil et marche hors connexion.
 
 ## Fichiers
 
@@ -16,7 +16,7 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 24 leçons
 1. Supabase : exécuter `supabase/schema.sql`, puis désactiver « Confirm email » (Authentication, fournisseur Email) tant qu'aucun service d'e-mail n'est configuré.
 2. GitHub : Settings, Pages, « Deploy from a branch », branche `main`, dossier `/ (root)`.
 
-Après l'ajout d'un fichier, augmenter le numéro `wah-1` en haut de `sw.js`.
+Après l'ajout d'un fichier, augmenter le numéro `wah-2` en haut de `sw.js`.
 
 ## Données
 
