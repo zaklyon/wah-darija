@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wah, darija de Mosta</title>
+<meta name="description" content="Apprendre à comprendre et parler le darija de Mostaganem : leçons orales, dialogues, révisions et classement en famille.">
+<meta name="theme-color" content="#1d3bd1"><meta property="og:title" content="Wah, darija de Mosta"><meta property="og:description" content="Comprendre et parler le darija de Mostaganem, à l'oral et en famille.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
+<link rel="preload" href="fonts/reem-kufi-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="top"><div class="wrap">
+<span><b id="hStreak">0</b> j de suite</span><span><b id="hXp">0</b> pts</span>
+<span class="goal"><span id="hGoal">0/30</span><div class="bar"><i id="hBar" style="width:0"></i></div></span><button id="who" hidden>Connexion</button>
+</div></div>
+<main id="main">
+<section id="t-path">
+<div class="hero"><div class="wrap"><span class="kufi" aria-hidden="true">واه</span><h1>Wah, darija de Mosta</h1><p id="hInfo">Huit chapitres, vingt-quatre leçons</p>
+<button class="cta" id="next"><span id="nextT">Commencer</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
+<div class="wrap" id="path"></div>
+</section>
+
+<section id="t-rev" class="wrap pg" hidden></section>
+<section id="t-lex" class="wrap pg" hidden><h2>Lexique</h2><input class="inp" id="q" type="search" placeholder="Chercher en français ou en darija" aria-label="Chercher un mot"><div class="seg" id="lexf" style="margin:12px 0"></div><div id="lex"></div></section>
+<section id="t-fam" class="wrap pg" hidden></section>
+<section id="t-me" class="wrap pg" hidden></section>
+</main>
+<nav aria-label="Navigation"><div class="wrap" id="nav"></div></nav>
+
+<div id="ses" role="dialog" aria-modal="true" aria-label="Leçon" hidden><div class="wrap" style="width:100%"><div class="hd"><button id="quit" aria-label="Quitter la leçon">×</button><div class="bar"><i id="pbar" style="width:0"></i></div><div id="hearts" role="img"></div></div></div><div id="body"><div class="wrap" id="ex"></div></div><div id="ft"><div class="wrap" id="foot" aria-live="polite"></div></div></div>
+<dialog id="dlg"></dialog>
+<script src="cours.js"></script><script src="config.js"></script><script src="vendor/supabase.js"></script><script src="app.js"></script>
+</body></html>
