@@ -11,6 +11,8 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 - `voix/` : une voix par mot et par phrase, un fichier par chapitre
 - `config.js` : adresse et clé **publique** du projet Supabase
 - `supabase/schema.sql` puis `supabase/migrations/` : tables et règles de sécurité
+- `docs/` : sources, fiches de relecture, vérification sur iPhone
+- `outils/` : fiches de relecture et registre des identifiants
 - `tests/` : tests automatiques, lancés par GitHub Actions
 - `sw.js` : fonctionnement hors connexion
 
@@ -18,6 +20,8 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 
 1. Supabase : exécuter `supabase/schema.sql`, puis les fichiers de `supabase/migrations/` dans l'ordre, puis désactiver « Confirm email » (Authentication, fournisseur Email) tant qu'aucun service d'e-mail n'est configuré.
 2. GitHub : Settings, Pages, « Deploy from a branch », branche `main`, dossier `/ (root)`.
+
+3. Mot de passe oublié (facultatif) : configurer un service d'e-mail dans Supabase (Authentication, Emails, SMTP), ajouter l'adresse du site dans URL Configuration, puis passer `mail` à `true` dans `config.js`.
 
 À chaque modification : augmenter `C` en haut de `sw.js`, et `V` si une voix, une police ou une icône change.
 
@@ -27,7 +31,7 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 
 ## Données
 
-Avec un compte : prénom, e-mail et progression. Chacun ne peut lire que ses propres données ; sa famille voit prénom, points, série et étapes. Les vocaux importés restent sur l'appareil.
+Avec un compte : prénom, e-mail et progression. Chacun ne peut lire que ses propres données ; sa famille voit prénom, points, série et étapes. Les vocaux importés restent sur l'appareil, séparés par compte sauf partage choisi.
 
 ## Crédits
 

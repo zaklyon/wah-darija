@@ -1,6 +1,9 @@
 /* ---- Cours ----  mot : [darija, arabe, français, source]  M = relevé à Mostaganem, O = relevé à Oran, vide = usage algérien courant
    phrase : [darija, arabe, français]
    n = début d'un niveau, g = modèle de conjugaison, r = récit (l : lignes, q : [question, bonne réponse, autres…]), d = dialogue */
+// Orthographe d'un mot à corriger : garder l'ancienne en 5e valeur, ['nouveau','arabe','français','M','ancien'], sinon son suivi est perdu.
+// Arabe corrigé sans changer la prononciation : MEME_VOIX={'nouvel arabe':'ancien arabe'} garde la voix. Voir docs/sources.md.
+const MEME_VOIX={};
 const COURSE=[
 {n:['Niveau 1','Se débrouiller'],t:'Saluer',p:'Le port',a:'port',l:[
  {t:'Premiers mots',tip:"À Mosta et dans tout l'Ouest, « oui » se dit wah. À Alger tu entendras plutôt ih. Le 7 note un h soufflé du fond de la gorge.",
@@ -99,7 +102,7 @@ const COURSE=[
   w:[['chaf','شاف','il a vu'],['chafet','شافت','elle a vu'],['klina','كلينا','nous avons mangé'],['ra7ou','راحو','ils sont partis'],['dja','جا','il est venu'],['kountou','كنتو','vous étiez']],
   s:[['Bouya dja men el-khedma','بويا جا من الخدمة','Mon père est rentré du travail'],['Yemma chafet djartna f es-souk','يمّا شافت جارتنا في السوق','Ma mère a vu notre voisine au marché'],['Klina t3am 3end khalti','كلينا طعام عند خالتي','Nous avons mangé un couscous chez ma tante'],['S7abi ra7ou bekri','صحابي راحو بكري','Mes amis sont partis tôt'],['Win kountou el-bare7?','وين كنتو البارح؟','Où étiez-vous hier ?']]},
  {t:'Enchaîner une histoire',tip:"Pour raconter, il te faut des charnières : men ba3d (ensuite), qbel ma (avant de), f el-lekher (à la fin). « Quand » se dit ki.",
-  w:[['men ba3d','من بعد','ensuite','M'],['qbel','قبل','avant'],['bekri','بكري','tôt, autrefois'],['f el-lekher','في اللخر','à la fin'],['kount','كنت',"j'étais"],['fissa3','فيسع','vite']],
+  w:[['men ba3d','من بعد','ensuite'],['qbel','قبل','avant'],['bekri','بكري','tôt, autrefois'],['f el-lekher','في اللخر','à la fin'],['kount','كنت',"j'étais"],['fissa3','فيسع','vite']],
   s:[['Kount ragued ki 3ayyetli','كنت راڨد كي عيّطلي',"Je dormais quand il m'a appelé"],['Klit qbel ma nekhrej','كليت قبل ما نخرج',"J'ai mangé avant de sortir"],['Men ba3d mchina n7awsou','من بعد مشينا نحوّسو','Ensuite on est allés se promener'],['F el-lekher rje3na 3la rejlina','في اللخر رجعنا على رجلينا','À la fin on est rentrés à pied'],['Noud fissa3!','نوض فيسع!','Lève-toi vite !']]}],
  r:{t:'Une journée à la mer',l:[['El-bare7 nodt bekri w chrebt qahwa','البارح نضت بكري و شربت قهوة',"Hier je me suis levé tôt et j'ai bu un café"],['Men ba3d mchit lel-b7ar m3a khouya','من بعد مشيت للبحر مع خويا','Ensuite je suis allé à la mer avec mon frère'],['El-ma kan bared, bessa7 3omna','الما كان بارد، بصّح عمنا',"L'eau était froide, mais on a nagé"],['Le7chiya klina es-sardin f el-port','لحشيّة كلينا السردين في البور','Le soir on a mangé des sardines au port'],['Rje3na lel-dar 3ayyanin w fer7anin','رجعنا للدار عيّانين و فرحانين','On est rentrés fatigués et contents']],
   q:[['Avec qui est-il allé à la mer ?','Avec son frère','Avec sa mère','Avec ses amis'],["Comment était l'eau ?",'Froide','Chaude','Sale'],["Qu'ont-ils mangé le soir ?",'Des sardines','Un couscous','Des gâteaux']]},

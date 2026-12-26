@@ -81,3 +81,4 @@ nav button{padding-inline:2px}@media(max-width:400px){nav button{font-size:13px}
 .lvl{margin:44px 0 -8px;font-size:26px;font-weight:600;letter-spacing:-.015em}.lvl b{display:block;font-size:15px;font-weight:600;letter-spacing:0;color:var(--link)}.lvl:first-child{margin-top:28px}
 .sum{color:var(--mute);font-size:15px;padding:12px 0 4px}.fem{margin:2px 0 12px;color:var(--mute)}.fem b{color:var(--ink);font-weight:600}
 .conj{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}.conj span{color:var(--mute);font-size:15px}.conj b{font-weight:600}
+.coche{display:flex;gap:12px;align-items:center;min-height:44px;margin-top:16px}.coche input{width:22px;height:22px;flex:none;accent-color:var(--blue)}
