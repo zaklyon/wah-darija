@@ -11,3 +11,5 @@ Le navigateur des tests n'est pas Safari. Noter le modèle, la version d'iOS et 
 7. Ouvrir le même compte sur un deuxième appareil : mêmes points, mêmes étapes.
 8. Refuser le micro (Réglages, Safari, Micro) : la leçon doit continuer sans enregistrement.
 9. Mode mains libres, écran allumé, avec un casque.
+10. Ouvrir le site dans deux onglets Safari, finir une leçon dans chacun : les deux affichent le même total, qui reste après fermeture.
+11. Importer un vocal, se déconnecter, se connecter avec un autre compte : le vocal ne doit pas apparaître.
