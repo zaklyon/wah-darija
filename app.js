@@ -1,5 +1,5 @@
 // Page et scripts viennent de deux versions différentes (cache du navigateur) : on recharge une fois.
-if(typeof WahEtat=='undefined'||typeof WahSynchro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
+if(typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
 else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -13,12 +13,14 @@ const WORDS=[],BY={};
 COURSE.forEach((u,ui)=>u.l.forEach((l,li)=>l.w.forEach(w=>{const o={k:w[0],dz:w[0],ar:w[1],fr:w[2],s:w[3]||'',u:ui,l:li};WORDS.push(o);BY[o.k]=o})));
 const NODES=[];COURSE.forEach((u,ui)=>{u.l.forEach((l,li)=>NODES.push({id:ui+'-'+li,u:ui,l:li,t:l.t}));if(u.r)NODES.push({id:ui+'-r',u:ui,r:1,t:u.r.t});NODES.push({id:ui+'-d',u:ui,d:1,t:'Dialogue'})});
 
-// ---- État (etat.js) : une copie par compte sur l'appareil. app = identifiant du compteur de points de cet appareil.
+// ---- État (etat.js) et copie locale (memoire.js) : une copie par compte, un compteur de points par onglet.
 // « wah1 » est l'ancien format : relu à chaque ouverture, jamais modifié ni effacé.
 const {fresh,canon,merge,lire}=WahEtat,KV='wah-voix',jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},jdel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-let S=fresh(),qui='',app='',CL=jget(KV)||{};
-const stocke=()=>jget('wah2'+qui),reprend=()=>{const x=stocke();if(x?.s)S=merge(S,x.s)},ecrit=()=>jset('wah2'+qui,{id:app,s:S});
-const readS=()=>{const x=stocke();app=x?.id||'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);S=merge(lire(x?.s),lire(jget('wah1'+qui)))};readS();
+let S=fresh(),qui='',CL=jget(KV)||{};
+let vlocks=null;try{vlocks=navigator.locks||null}catch(e){}
+let disque;try{disque=localStorage;disque.length}catch(e){const m=new Map();disque={get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>{m.set(k,v)},removeItem:k=>{m.delete(k)}}}
+const M=WahMemoire.creer({stockage:disque,verrous:vlocks,merge}),reprend=()=>{S=merge(S,M.tout())},ecrit=()=>M.ecrire(S);
+const readS=()=>{M.ouvrir('wah2'+qui);S=merge(M.tout(),lire(jget('wah1'+qui)))};readS();
 // ---- Synchro (synchro.js) : seulement si on est connecté
 let sb=null,me=null,sync=null,cloud='attente';
 const libre=()=>$('ses').hidden&&!$('dlg').open&&!/^(INPUT|SELECT)$/.test(document.activeElement?.tagName||'');
@@ -64,7 +66,7 @@ let ac;const beep=ok=>{if(!S.snd)return;try{ac??=new AudioContext();(ok?[540]:[1
 // ---- Progression
 const isDone=id=>id in S.done,curI=()=>{const i=NODES.findIndex(n=>!isDone(n.id));return i<0?NODES.length:i};
 const strk=()=>S.last>=day(-1)?S.streak:0;
-const gain=xp=>{reprend();WahEtat.gain(S,app,xp,day())};
+const gain=xp=>{reprend();WahEtat.gain(S,M.id,xp,day());ecrit()}; // lire, ajouter et enregistrer d'un seul tenant
 const GAP=[0,1,2,4,9,21];
 const grade=(k,ok)=>{const w=S.w[k]||{b:0};const b=ok?Math.min(5,w.b+1):Math.max(0,w.b-2);S.w[k]={b,d:day(ok?GAP[b]:0),t:Date.now()}};
 const due=()=>WORDS.filter(w=>S.w[w.k]&&S.w[w.k].d<=day());
@@ -279,7 +281,7 @@ const shareIt=async(t,u,b)=>{try{if(navigator.share)return await navigator.share
 // Changement de personne : chacun sa copie. La progression sans compte n'est reprise qu'à la création d'un compte.
 const session=async s=>{const u=s?.user;if((u?.id||null)==(me?.id||null))return;sync?.arreter();sync=null;fam=null;board=[];famSt='';
  if(u){me={id:u.id,email:u.email,name:u.user_metadata?.name||'Moi'};const q=':'+u.id;let take=false;try{take=localStorage.getItem('wah-take')==u.email?.toLowerCase()}catch(e){}jdel('wah-take');
-  if(take&&!jget('wah2'+q)&&!jget('wah1'+q))for(const k of['wah2','wah1']){const g=jget(k);if(g){jset(k+q,g);jdel(k)}}qui=q}else{me=null;qui=''}
+  if(take&&!M.cles('wah2'+q).length&&!jget('wah1'+q)){M.deplacer('wah2','wah2'+q);const g=jget('wah1');if(g){jset('wah1'+q,g);jdel('wah1')}}qui=q}else{me=null;qui=''}
  readS();if($('ses').hidden)draw();if(u){relie(u.id);const{data}=await sb.from('profiles').select('name').eq('id',u.id).maybeSingle();if(data&&me?.id==u.id){me.name=data.name;rafraichir()}}};
 const sortir=async()=>{sync?.arreter();await sb.auth.signOut({scope:'local'});return session(null)};
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button.cta,button.ghost');b.disabled=true;try{
@@ -300,11 +302,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id=='leaveF')return modal('<h3>Quitter la famille ?</h3><p style="margin-top:8px">Tu gardes ta progression. Il faudra le code pour revenir.</p><div class="row"><button class="cta" data-x>Rester</button><button class="ghost" id="leaveOk">Quitter</button></div>');
  if(b.id=='leaveOk'){b.disabled=true;const{error}=await sb.rpc('leave_group');$('dlg').close();if(!error){fam=null;board=[]}return famLoad()}
  if(b.id=='kill')return modal('<h3>Supprimer ton compte ?</h3><p style="margin-top:8px">Ton compte et ta progression seront effacés pour de bon, sur tous tes appareils.</p><p class="err" id="kM" role="alert"></p><div class="row"><button class="cta" data-x>Garder mon compte</button><button class="ghost" id="killOk">Supprimer</button></div>');
- if(b.id=='killOk'){b.disabled=true;const id=me.id,{error}=await sb.rpc('delete_account');if(error){b.disabled=false;return $('kM').textContent=errT(error)}$('dlg').close();await sortir();jdel('wah1:'+id);return jdel('wah2:'+id)}
+ if(b.id=='killOk'){b.disabled=true;const id=me.id,{error}=await sb.rpc('delete_account');if(error){b.disabled=false;return $('kM').textContent=errT(error)}$('dlg').close();await sortir();jdel('wah1:'+id);return M.effacer('wah2:'+id)}
 });
 const hash=()=>{const m=/^#rejoindre-([0-9A-Fa-f]{8})$/.exec(location.hash);if(!m)return;setInv(m[1].toUpperCase());history.replaceState(null,'',location.pathname+location.search);tab='fam';if($('ses').hidden)draw()};
 addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire());document.addEventListener('visibilitychange',()=>document.hidden?sync?.envoyer():sync?.relire());
-addEventListener('storage',e=>{if(e.key!='wah2'+qui||!e.newValue)return;reprend();rafraichir();sync?.modifie()});
+// Page ressortie du cache du navigateur : son verrou a pu être repris par une autre, elle change de compteur
+addEventListener('pageshow',e=>{if(e.persisted){M.ouvrir('wah2'+qui);reprend();rafraichir();sync?.relire()}});
+addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend();rafraichir();sync?.modifie()});
 {const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){sb=supabase.createClient(c.url,c.key);sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>session(s),0))}}
 draw();hash();
 

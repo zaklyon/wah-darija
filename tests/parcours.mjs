@@ -4,7 +4,7 @@ const s=await servir(),nav=await chromium.launch({executablePath:process.env.CHR
 const appareil=async(sw='block')=>{const c=await nav.newContext({viewport:{width:390,height:844},serviceWorkers:sw,permissions:['microphone']});
  if(sw=='block'){await c.route('**/vendor/supabase.js',r=>r.fulfill({path:import.meta.dirname+'/faux-supabase.js',contentType:'text/javascript'}));await c.route('**/config.js*',r=>r.fulfill({body:"window.WAH_CONFIG={url:'x',key:'y',mail:true}",contentType:'text/javascript'}))}
  const p=await c.newPage();p.on('pageerror',e=>err.push(String(e)));await p.goto(s.url);await p.waitForTimeout(300);p.ctx=c;return p};
-const xp=p=>p.innerText('#hXp').then(Number),etat=(p,cle='')=>p.evaluate(k=>JSON.parse(localStorage.getItem('wah2'+k))?.s,cle),attend=async(f,v,m)=>{for(let i=0;i<60;i++){if(await f()===v)return;await new Promise(r=>setTimeout(r,100))}assert.equal(await f(),v,m)};
+const xp=p=>p.innerText('#hXp').then(Number),etat=(p,cle='')=>p.evaluate(k=>Object.keys(localStorage).filter(x=>x=='wah2'+k||x.startsWith('wah2'+k+'#')).reduce((s,x)=>WahEtat.merge(s,JSON.parse(localStorage.getItem(x)).s),null),cle),attend=async(f,v,m)=>{for(let i=0;i<60;i++){if(await f()===v)return;await new Promise(r=>setTimeout(r,100))}assert.equal(await f(),v,m)};
 // Joue l'étape ouverte jusqu'à la fin en répondant juste
 const joue=p=>p.evaluate(async()=>{const $=x=>document.querySelector(x),$$=x=>[...document.querySelectorAll(x)],W=COURSE.flatMap(u=>u.l.flatMap(l=>l.w)),P=COURSE.flatMap(u=>u.l.flatMap(l=>l.s)),pause=()=>new Promise(r=>setTimeout(r));
  const jetons=t=>t.replace(/[?!.,…]/g,'').split(/\s+/).filter(Boolean);
@@ -32,6 +32,23 @@ try{
  // 2. Deux onglets du même appareil
  p=await appareil();const q=await p.ctx.newPage();await q.goto(s.url);await q.waitForTimeout(200);
  await p.click('#next');await joue(p);await q.waitForTimeout(150);assert.equal(await xp(q),15);await q.click('#next');await joue(q);await p.waitForTimeout(150);assert.deepEqual([await xp(p),await xp(q)],[30,30]);dit('deux onglets : 30 points des deux côtés');await p.ctx.close();
+ // 2 bis. Seconde revue : gains entremêlés de deux onglets partis de la même sauvegarde (même identifiant, 100 points)
+ for(const reseau of[1,0]){p=await appareil();const c=p.ctx;await c.route('**/app.js*',async r=>r.fulfill({contentType:'text/javascript',body:(await(await import('node:fs/promises')).readFile(import.meta.dirname+'/../app.js','utf8')).replace('const GAP=','window.essai={gain:(n,e)=>{gain(n);S.done[e]=n},save:()=>save()};const GAP=')}));
+  const mail=`onglets${reseau}@ex.com`;await p.reload();await p.click('#who');await p.click('[data-auth=up]');await p.fill('#aN','Lina');await p.fill('#aE',mail);await p.fill('#aP','motdepasse1');await p.click('#aB');await attend(()=>p.innerText('#who'),'Lina');
+  const cle=await p.evaluate(()=>':'+JSON.parse(localStorage.getItem('fake')).user.id);await p.goto('about:blank');await p.waitForTimeout(100);
+  // préparée depuis une page du même site sans l'application, pour qu'aucun onglet n'écrive entre-temps
+  const o=await c.newPage();await o.goto(s.url+'README.md');await o.addScriptTag({path:import.meta.dirname+'/../etat.js'});await o.evaluate(k=>{for(const x of Object.keys(localStorage))if(x.startsWith('wah2'))localStorage.removeItem(x);const s=WahEtat.gain(WahEtat.fresh(),'meme',100,'2026-12-25');s.done['0-0']=15;localStorage.setItem('wah2'+k,JSON.stringify({id:'meme',s}))},cle);await o.close();
+  const A=p,B=await c.newPage();await A.goto(s.url);await B.goto(s.url);for(const x of[A,B])await attend(()=>xp(x),100,'départ');if(!reseau)await c.setOffline(true);
+  await A.evaluate(()=>essai.gain(15,'0-1'));await B.evaluate(()=>essai.gain(10,'0-2'));await A.evaluate(()=>essai.save());await B.evaluate(()=>essai.save());
+  if(reseau)await A.waitForTimeout(1500);await A.close();await B.close();await c.setOffline(false);const C=await c.newPage();await C.goto(s.url);await attend(()=>xp(C),125,'réouverture');assert.deepEqual(Object.keys((await etat(C,cle)).done).sort(),['0-0','0-1','0-2']);
+  const serveur=async()=>(await s.b.admin('select state from public.progress p join auth.users u on u.id=p.user_id where email=$1',[mail]))[0]?.state?.xp;await attend(serveur,125,'serveur');
+  // rafale : 300 gains lancés en même temps dans deux onglets
+  const D=await c.newPage();await D.goto(s.url);await attend(()=>xp(D),125);const rafale=x=>x.evaluate(async()=>{for(let i=0;i<150;i++){essai.gain(1,'0-1');if(i%3==0)essai.save();if(i%10==0)await new Promise(r=>setTimeout(r))}essai.save()});await Promise.all([rafale(C),rafale(D)]);await C.close();await D.close();
+  const F=await c.newPage();await F.goto(s.url);await attend(()=>xp(F),425,'rafale');await attend(serveur,425,'serveur après rafale');dit('deux onglets entremêlés, '+(reseau?'avec':'sans')+' réseau : 125 points après réouverture, puis 300 gains simultanés tous comptés');
+  // page restée sur l'ancienne version : elle écrit dans data après la migration et ne revient jamais
+  if(reseau){await s.b.admin("update public.progress p set data=$2 from auth.users u where u.id=p.user_id and email=$1",[mail,{r:0,t:9,xp:10,days:{'2026-12-20':10},streak:1,last:'2026-12-20',done:{'0-3':10},w:{},mine:{}}]);
+   for(let i=0;i<2;i++){const N=await appareil();await N.click('#who');await N.fill('#aE',mail);await N.fill('#aP','motdepasse1');await N.click('#aB');await attend(()=>xp(N),435,'appareil vierge');assert.deepEqual(Object.keys((await etat(N,cle)).done).sort(),['0-0','0-1','0-2','0-3']);await N.ctx.close()}await attend(serveur,435,'état enrichi enregistré');dit('gain tardif d’une ancienne page repris sur un appareil vierge')}
+  await c.close()}
  // 3. Scénario 2 de l'issue : deux appareils, coupure, reconnexion dans les deux ordres
  for(const ordre of[0,1]){const mail=`zak${ordre}@ex.com`,A=await appareil();await A.click('#who');await A.click('[data-auth=up]');await A.fill('#aN','Zak');await A.fill('#aE',mail);await A.fill('#aP','motdepasse1');await A.click('#aB');await attend(()=>A.innerText('#who'),'Zak');
   await A.click('#next');await joue(A);await A.click('[data-tab=me]');await attend(()=>A.evaluate(()=>document.body.innerText.includes('Progression sauvegardée.')),true);await A.click('[data-tab=path]');
