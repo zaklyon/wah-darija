@@ -43,3 +43,21 @@ test('migration : ancienne sauvegarde serveur reprise, colonne data intacte, anc
  await b.comme(u,'insert into public.progress(user_id,data,updated_at) values($1,$2,now()) on conflict(user_id) do update set user_id=excluded.user_id,data=excluded.data,updated_at=excluded.updated_at',[u,{...riche,xp:150}]);assert.equal((await serveur(u)).state.xp,155);
 });
 test('nouveau compte sans ligne en base',async()=>{const u=await b.compte('neuf'),A=appareil('A',u,null);A.s=E.fresh();A.joue(15,'0-0');assert.ok(await A.sync.envoyer());assert.equal((await serveur(u)).state.xp,15)});
+
+// Écritures tardives d'une page restée sur l'ancienne version (seconde revue de la PR #2)
+const V1=(xp,etape,r=0)=>({...depart,r,xp:100+xp,days:{...depart.days,[J]:xp},last:J,streak:2,done:{...depart.done,[etape]:xp}});
+const ecritV1=(u,d)=>b.comme(u,'insert into public.progress(user_id,data,updated_at) values($1,$2,now()) on conflict(user_id) do update set user_id=excluded.user_id,data=excluded.data,updated_at=excluded.updated_at',[u,d]);
+test('ancienne page : son gain tardif est repris, même si elle ne revient jamais',async()=>{
+ const u=await b.compte('tardif');await ecritV1(u,depart);const A=appareil('A',u);A.joue(15,'0-1');assert.ok(await A.sync.envoyer());
+ await ecritV1(u,V1(10,'0-2')); // B n'est jamais mis à jour et disparaît
+ const N=appareil('N',u,null);N.s=E.fresh();assert.ok(await N.sync.envoyer());attendu(N.s);attendu((await serveur(u)).state);
+ const v=(await serveur(u)).version;for(let i=0;i<2;i++){assert.ok(await A.sync.relire());assert.ok(await N.sync.relire());attendu(A.s);attendu(N.s)}
+ assert.equal((await serveur(u)).version,v,'relire ne réécrit pas');
+ // B finit par se mettre à jour avec sa copie locale : rien n'est compté deux fois
+ const B=appareil('B',u,V1(10,'0-2'));assert.ok(await B.sync.envoyer());attendu(B.s);B.joue(5,'0-d');await B.sync.envoyer();await A.sync.relire();assert.equal(A.s.xp,130);
+});
+test('ancienne page : une remise à zéro n’est pas défaite, une remise à zéro tardive est respectée',async()=>{
+ const u=await b.compte('tardif0');await ecritV1(u,depart);const A=appareil('A',u);await A.sync.envoyer();A.s=E.zero(A.s);await A.sync.envoyer();
+ await ecritV1(u,V1(10,'0-2'));await A.sync.relire();assert.deepEqual([A.s.xp,Object.keys(A.s.done).length],[0,0]);assert.equal((await serveur(u)).state.xp,0);
+ A.joue(15,'0-1');await A.sync.envoyer();await ecritV1(u,{...depart,r:A.s.r+1,xp:0,days:{},streak:0,last:'',done:{}});await A.sync.relire();assert.equal(A.s.xp,0);assert.equal((await serveur(u)).state.xp,0);
+});

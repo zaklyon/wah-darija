@@ -6,7 +6,9 @@ const WahSynchro=(()=>{
 const creer=({charger,ecrire,lire,absorber,statut=()=>{},canon,delai=700,attendre=setTimeout,annuler=clearTimeout})=>{
  let version=null,distant=null,encours=null,encore=false,tm=0,echecs=0,fini=false,st='';
  const dit=s=>{if(!fini&&s!=st)statut(st=s)},sale=()=>distant===null||canon(lire())!=distant;
- const recu=r=>{version=r.version;distant=r.etat?canon(r.etat):'';if(r.etat||r.ancien)absorber(r.etat||r.ancien)};
+ // ancien = colonne data, où une page restée sur l'ancienne version écrit encore : toujours fusionnée elle aussi.
+ // Sans risque de double compte, car cette version ne connaît pas les compteurs : ses totaux rejoignent la base.
+ const recu=r=>{version=r.version;distant=r.etat?canon(r.etat):'';if(r.etat)absorber(r.etat);if(r.ancien)absorber(r.ancien)};
  const tour=async()=>{
   if(version===null){const r=await charger();if(fini)return;recu(r)}
   for(let i=0;i<8;i++){if(!sale())return;dit('attente');const e=JSON.parse(JSON.stringify(lire())),r=await ecrire(e,version);if(fini)return;
