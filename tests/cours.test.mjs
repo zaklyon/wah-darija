@@ -22,3 +22,6 @@ test('identifiants stables : aucune progression existante ne perd son mot ou son
  const n=[a.mots.filter(m=>!connu.mots.includes(m)),Object.keys(a.etapes).filter(e=>!(e in connu.etapes))].flat();assert.deepEqual(n,[],'nouveautés à enregistrer : npm run identifiants');
  for(const[neuf,vieux]of Object.entries(MEME_VOIX))assert.ok(textes.some(x=>x.ar==neuf)&&!textes.some(x=>x.ar==vieux),neuf);
 });
+
+test('voix de la méthode : déclarées, présentes, lisibles et gardées hors connexion',()=>{const lit=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'),V=new Function(lit('voix-methode.js')+';return VOIX_METHODE')(),sw=lit('sw.js');
+ for(const[f,ids]of Object.entries(V)){const l=JSON.parse(lit(`voix/${f}.json`));assert.deepEqual(l.map(x=>x.id),ids.split(' '),f);for(const x of l){const b=Buffer.from(x.a,'base64');assert.ok(b.length>1500&&(b[0]==0xff||b.slice(0,3)=='ID3'),f+' '+x.id)}assert.ok(sw.includes(`'${f}'`),f+' absent de sw.js')}});

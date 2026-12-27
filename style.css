@@ -21,7 +21,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .top{position:sticky;top:0;z-index:5;background:var(--field);color:#fff}
 .top .wrap{display:flex;gap:20px;align-items:center;height:52px;font-size:14px}.top b{font-weight:600}
-.top .goal{margin-left:auto;display:flex;gap:10px;align-items:center}
+.top .goal{margin-left:auto}
 .bar{height:4px;border-radius:4px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
 .top .bar{width:72px;background:rgba(255,255,255,.28)}.top .bar i{background:#fff}
 main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}

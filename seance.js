@@ -28,7 +28,7 @@ const creer=o=>{
  const resume=()=>{const p=plan(),l=[];if(p.total)l.push(p.total>1?`${Math.min(6,p.total)} points à revoir`:'1 point à revoir');l.push(`${p.neuf?'nouvelle leçon':'suite de la leçon'} « ${p.n.t} »`);if(p.f)l.push('tes confusions');const e=WahSuiviEtape();return{l,n:p.n,neuf:p.neuf,etape:e}};
  const WahSuiviEtape=()=>{const n=prochaine().e,ls=E.LECONS.filter(l=>l.e==n);return{n,t:METHODE.ETAPES[n].t,but:METHODE.ETAPES[n].but,ok:ls.filter(l=>etatDe(l.id)>=3).length,sur:ls.length}};
  const dJour=()=>{const r=resume(),e=r.etape;
-  $('jour').innerHTML=`<p class="ou">Étape ${e.n+1}, ${esc(e.t)}</p><h2>Séance du jour</h2><p class="jl">${r.l.map(esc).join(', ')}. Environ dix minutes.</p>
+  $('jour').innerHTML=`<p class="ou">Étape ${e.n+1}, ${esc(e.t)}</p><h2>Séance du jour</h2><p class="jl">${(t=>t[0].toUpperCase()+t.slice(1))(r.l.map(esc).join(', '))}. Environ dix minutes.</p>
    <div class="bar" role="img" aria-label="${e.ok} compétences solides sur ${e.sur} dans cette étape"><i style="width:${e.ok/e.sur*100}%"></i></div><p class="jn">${e.ok} compétence${e.ok>1?'s':''} solide${e.ok>1?'s':''} sur ${e.sur} dans cette étape</p>
    <button class="cta" id="seance">${r.neuf?'Commencer':'Continuer'}</button>${r.neuf?`<button class="skip" data-lecon="${r.n.id}">Lire d’abord la leçon</button>`:''}`};
 
