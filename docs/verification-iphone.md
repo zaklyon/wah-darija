@@ -4,6 +4,7 @@ Le navigateur des tests n'est pas Safari. Noter le modèle, la version d'iOS et 
 
 1. Ouvrir le site en ligne, l'ajouter à l'écran d'accueil, l'ouvrir depuis l'icône et se connecter.
 2. Attendre une minute, puis passer en mode avion, fermer l'app et la relancer depuis l'icône.
+   Refaire l'essai après plus d'une heure sans ouvrir l'app : ton prénom doit rester affiché en mode avion, et la leçon compter sur ton compte.
 3. Écouter une leçon, en vitesse normale et « Plus lent ».
 4. Sur « Dis-le en darija » : s'enregistrer, écouter la réponse, puis « Me réécouter ».
 5. Finir la leçon. « Moi » doit indiquer que des progrès attendent d'être envoyés.
