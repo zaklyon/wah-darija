@@ -343,7 +343,7 @@ const recallAnswer=e=>{
    ${prompt?'':`<span class="ar" lang="ar">${esc(e.ar)}</span>`}
    <p class="answer">${prompt?esc(e.answers.split('|').join(' / ')):esc(e.fr)}</p>
    ${prompt?'':pls(e.ar)}</div>
-  ${prompt?`<div class="tip">${esc(e.why)}</div>${attempt&&!ok?'<p>Une autre formulation peut convenir. Compare la personne, le temps et le sens avant de continuer.</p>':''}`:''}
+  ${prompt?`<div class="tip">${esc(e.why)}</div>${attempt&&!ok&&!other.length?'<p>Une autre formulation peut convenir. Compare la personne, le temps et le sens avant de continuer.</p>':''}`:''}
   </div>`;
  foot('<div class="judgement"><button class="ghost" data-g="0">À revoir</button><button class="cta" data-g="2">Je savais</button></div>');
 };

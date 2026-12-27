@@ -67,7 +67,7 @@ try{
   assert.match(await page.innerText('.sheet'),/tekhdmi/);
   await page.click('[data-train]');
   await page.fill('#attempt','tekhdem');await page.click('#act');
-  assert.match(await page.innerText('#ex'),/tu · homme/);
+  assert.match(await page.innerText('#ex'),/« tu \(homme\) » ou « elle »/);
   assert.match(await page.innerText('.answer'),/tekhdmi/);
   await page.click('[data-g="0"]');
   await page.fill('#attempt','tekhdmou');await page.click('#act');

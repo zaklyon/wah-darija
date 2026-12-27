@@ -2,7 +2,7 @@
 // des tournures possibles. Les variantes acceptées sont séparées par une barre.
 const ATELIERS=(()=>{
  const C='Conjugaison',G='Grammaire',V='Vocabulaire';
- const persons=['je','tu · homme','tu · femme','il','elle','nous','vous','ils / elles'];
+ const persons=['je','tu (homme)','tu (femme)','il','elle','nous','vous','ils / elles'];
  const table=words=>words.split('|').map((w,i)=>[persons[i],w]);
  const fiches=[];
  const cours=(type,title,rule,models,a,b,audio=0)=>fiches.push({type,title,rule,models,drills:[a,b],audio});
