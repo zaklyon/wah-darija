@@ -294,7 +294,7 @@ const sortir=async()=>{sync?.arreter();parti=me?.id||'';await Promise.race([sb.a
 // hors connexion : la leçon partirait alors dans le profil sans compte.
 const memorise=()=>{const u=jget(cleSes)?.user;return u?.id?{user:u}:null};
 const recoit=async(ev,s)=>{
- if(parti&&s?.user.id==parti&&ev!='SIGNED_IN'){jdel(cleSes);sb.auth.signOut({scope:'local'}).catch(()=>{});return}parti='';
+ if(parti&&s?.user.id==parti&&/TOKEN_REFRESHED|INITIAL/.test(ev)){jdel(cleSes);sb.auth.signOut({scope:'local'}).catch(()=>{});return}parti='';
  if(!s&&me&&memorise()?.user.id==me.id)return; // pas de réseau pour renouveler le jeton : la même personne est toujours là
  await session(s);if(ev=='TOKEN_REFRESHED')sync?.relire()};
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button.cta,button.ghost');b.disabled=true;try{
