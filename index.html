@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07484c"><meta property="og:title" content="Wah, darija de Mosta"><meta property="og:description" content="Comprendre et parler le darija de Mostaganem, à l'oral et en famille.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
 <link rel="preload" href="fonts/reem-kufi-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5"></head><body>
+<link rel="stylesheet" href="style.css?v=6"></head><body>
 <div class="top"><div class="wrap">
 <span><b id="hStreak">0</b> j de suite</span><span><b id="hXp">0</b> pts</span>
 <span class="goal"><span id="hGoal">0/30</span><div class="bar"><i id="hBar" style="width:0"></i></div></span><button id="who" hidden>Connexion</button>
@@ -14,10 +14,9 @@
 <main id="main">
 <section id="t-path">
 <div class="wrap">
+ <h1 class="brand">Wah <span class="kufi" lang="ar">واه</span><small>Darija de Mosta</small></h1>
  <div class="hero">
-  <div class="coast">
-   <h1>Wah <span class="kufi" lang="ar">واه</span><small>Darija de Mosta</small></h1>
-  </div>
+
   <div class="resume">
    <div class="chapter"><span id="hInfo"></span><span id="hCount"></span></div>
    <div id="steps" aria-hidden="true"></div>
@@ -26,12 +25,19 @@
    </div>
   </div>
  </div>
+ <button id="quickReview" class="skip" hidden></button>
+ <section class="situations" aria-labelledby="situTitle">
+  <h2 id="situTitle">Dans la vraie vie</h2>
+  <p>Trois défis par situation, sans perdre de points.</p>
+  <div id="quick"></div>
+  <details><summary id="moreLabel"></summary><div id="others"></div></details>
+ </section>
 </div>
 <div class="wrap" id="path"></div>
 </section>
 
 <section id="t-rev" class="wrap pg" hidden></section>
-<section id="t-lex" class="wrap pg" hidden><h2>Lexique</h2><input class="inp" id="q" type="search" placeholder="Chercher en français ou en darija" aria-label="Chercher un mot"><div class="seg" id="lexf" style="margin:12px 0"></div><div id="lex"></div></section>
+<section id="t-lex" class="wrap pg" hidden><h2>Lexique</h2><input class="inp" id="q" type="search" placeholder="Un mot, une phrase…" aria-label="Chercher en français, en darija ou en arabe"><div class="seg" id="lexf" style="margin:12px 0"></div><div id="lex"></div></section>
 <section id="t-fam" class="wrap pg" hidden></section>
 <section id="t-me" class="wrap pg" hidden></section>
 </main>
@@ -39,5 +45,5 @@
 
 <div id="ses" role="dialog" aria-modal="true" aria-label="Leçon" hidden><div class="wrap" style="width:100%"><div class="hd"><button id="quit" aria-label="Quitter la leçon">×</button><div class="bar"><i id="pbar" style="width:0"></i></div><div id="hearts" role="img"></div></div></div><div id="body"><div class="wrap" id="ex"></div></div><div id="ft"><div class="wrap" id="foot" aria-live="polite"></div></div></div>
 <dialog id="dlg"></dialog>
-<script src="cours.js?v=5"></script><script src="config.js?v=5"></script><script src="vendor/supabase.js"></script><script src="etat.js?v=5"></script><script src="synchro.js?v=5"></script><script src="memoire.js?v=5"></script><script src="vocaux.js?v=5"></script><script src="micro.js?v=5"></script><script src="app.js?v=5"></script>
+<script src="cours.js?v=6"></script><script src="config.js?v=6"></script><script src="vendor/supabase.js"></script><script src="etat.js?v=6"></script><script src="synchro.js?v=6"></script><script src="memoire.js?v=6"></script><script src="vocaux.js?v=6"></script><script src="micro.js?v=6"></script><script src="situations.js?v=6"></script><script src="app.js?v=6"></script>
 </body></html>

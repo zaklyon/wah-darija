@@ -1,5 +1,5 @@
 // Page et scripts viennent de deux versions différentes (cache du navigateur) : on recharge une fois.
-if(!document.getElementById('hLesson')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
+if(typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
 else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -102,6 +102,9 @@ const dPath=()=>{
  $('steps').innerHTML=n?chapter.map(x=>`<i class="${isDone(x.id)?'done':x===n?'current':''}"></i>`).join(''):'';
  $('hLesson').textContent=n?(n.d?u.d.n:n.t):'Bravo !';
  $('hDetail').textContent=n?(n.d?'Dialogue':n.r?'Récit':`${u.l[n.l].w.length} mots · ${u.l[n.l].s.length} phrases`)+` · ${u.p}`:`${COURSE.length} chapitres terminés`;
+ const pending=due().length;
+ $('quickReview').hidden=!pending||WORDS.filter(w=>S.w[w.k]).length<4;
+ $('quickReview').textContent=pending>1?`${pending} mots à revoir aujourd’hui`:'1 mot à revoir aujourd’hui';
  $('path').innerHTML=COURSE.map((u,ui)=>{const ns=NODES.filter(n=>n.u==ui),far=NODES.indexOf(ns[0])>c;
  return `${u.n?`<div class="lvl"><b>${u.n[0]}</b>${u.n[1]}</div>`:''}<div class="unit ${far?'far':''}"><div class="uh"><div><h2>${ui+1}. ${u.t}</h2><p>${u.p}</p></div><span class="kufi" aria-hidden="true">${BIG[ui]}</span></div>
  ${far?`<p class="sum">${u.l.map(l=>l.t).join(', ')}${u.r?', un récit':''} et un dialogue</p><button class="skip" data-skip="${ui}">Passer le test pour commencer ici</button>`:ns.map(n=>{const gi=NODES.indexOf(n),st=isDone(n.id)?'done':gi==c?'now':'lock';
@@ -114,9 +117,35 @@ const dRev=()=>{const seen=Object.keys(S.w).filter(k=>BY[k]),d=due(),weak=seen.f
  <div class="box"><h3 style="margin-top:0">Paires</h3><p>Trois grilles à associer, avec tes propres mots.</p><div class="row" style="margin-top:12px"><button class="ghost" data-rev="pairs">Commencer</button></div></div>`}`};
 const src=s=>s=='M'?'<span class="tag">relevé à Mosta</span>':s=='O'?'<span class="tag o">relevé à Oran</span>':'';
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const dLex=()=>{const q=plain($('q').value.trim());$('lexf').innerHTML=[['all','Tous'],['seen','Rencontrés'],['mosta','Mosta']].map(m=>`<button data-lex="${m[0]}" aria-pressed="${lexMode==m[0]}">${m[1]}</button>`).join('');
- const r=WORDS.filter(w=>(lexMode=='all'||lexMode=='seen'&&S.w[w.k]||lexMode=='mosta'&&w.s=='M')&&(!q||plain(w.dz+' '+w.fr+' '+(S.mine[w.k]?.v||'')).includes(q)||w.ar.includes(q)));
- $('lex').innerHTML=r.length?r.map(w=>`<div class="li">${spk(w.ar)}<button class="m" style="text-align:left;padding:0" data-word="${esc(w.k)}"><span class="dz">${esc(S.mine[w.k]?.v||w.dz)}</span> <span class="ar">${w.ar}</span><p>${esc(w.fr)}</p></button>${lv(w.k)}</div>`).join(''):`<p>${lexMode=='seen'&&!q?'Aucun mot rencontré pour le moment. Commence une leçon.':'Aucun mot trouvé. Essaie une autre orthographe, par exemple 7 pour h ou 3 pour le ayn.'}</p>`};
+// Les variantes de saisie n'affectent ni le texte affiché ni les corrections.
+const searchKey=t=>plain(t).replace(/[\u064b-\u065f\u0640]/g,'').replace(/[أإآ]/g,'ا')
+ .replace(/[’'.,!?؟،-]/g,' ').replace(/\s+/g,' ').trim();
+const latinKey=t=>t.replace(/7/g,'h').replace(/3/g,'a').replace(/9/g,'q').replace(/sh/g,'ch').replace(/\s/g,'');
+const sen=s=>({dz:s[0],ar:s[1],fr:s[2]});
+const examples=COURSE.flatMap(u=>[
+ ...u.l.flatMap(l=>l.s.map(s=>({...sen(s),where:l.t}))),
+ ...u.d.l.map(s=>({dz:s[1],fr:s[2],ar:s[3],where:u.d.n}))
+]);
+const dLex=()=>{
+ const q=searchKey($('q').value),simple=latinKey(q);
+ const matches=(text,latin=false)=>{
+  const t=searchKey(text);
+  return t.includes(q)||(latin&&simple.length>=2&&latinKey(t).includes(simple));
+ };
+ const found=examples.filter(x=>!q||matches(x.fr)||matches(x.dz,true)||matches(x.ar));
+ const words=WORDS.filter(w=>(lexMode==='all'||lexMode==='seen'&&S.w[w.k]||lexMode==='mosta'&&w.s==='M')&&
+  (!q||matches(w.dz,true)||matches(w.fr)||matches(w.ar)||matches(S.mine[w.k]?.v||'',true)));
+ const options=[['all','Tous'],['phrases','Phrases'],['seen','Mes mots'],['mosta','Mosta']];
+ $('lexf').innerHTML=options.map(([key,label])=>`<button data-lex="${key}" aria-pressed="${lexMode===key}">${label}</button>`).join('');
+ const lines=lexMode==='phrases'||(q&&lexMode==='all')?found:[];
+ const preview=lexMode==='all'?lines.slice(0,3):lines;
+ const phrases=preview.map(x=>`<div class="li">${spk(x.ar)}<div class="m"><span class="tag">${esc(x.where)}</span><br>
+  <span class="dz">${esc(x.dz)}</span> <span class="ar" lang="ar">${esc(x.ar)}</span><p>${esc(x.fr)}</p></div>
+  ${can(x.ar)?`<button class="skip" data-say="${esc(x.ar)}" data-slow="1">Ralenti</button>`:''}</div>`).join('');
+ const more=preview.length<lines.length?`<button class="skip" data-lex="phrases">Voir les ${lines.length} phrases</button>`:'';
+ const wordList=words.map(w=>`<div class="li">${spk(w.ar)}<button class="m" style="text-align:left;padding:0" data-word="${esc(w.k)}"><span class="dz">${esc(S.mine[w.k]?.v||w.dz)}</span> <span class="ar">${w.ar}</span><p>${esc(w.fr)}</p></button>${lv(w.k)}</div>`).join('');
+ $('lex').innerHTML=(phrases+more+wordList)||`<p>${lexMode==='seen'&&!q?'Commence une leçon pour retrouver tes mots ici.':'Aucun résultat. Essaie un mot plus court ou une autre orthographe.'}</p>${lexMode!=='all'?'<button class="skip" data-lex="all">Chercher partout</button>':''}`;
+};
 const dMe=()=>{const w=[...Array(7)].map((_,i)=>{const d=day(i-6);return{v:S.days[d]||0,n:new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}}),mx=Math.max(S.goal,...w.map(x=>x.v));
  const L=NODES.filter(n=>isDone(n.id)).length,sgm=(n,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-set="${n}" data-v="${v}" aria-pressed="${String(S[n])==String(v)}">${t}</button>`).join('')}</div>`;
  $('t-me').innerHTML=`<h2>Moi</h2>${acct()}<div class="box"><div class="st"><div><b>${strk()}</b>${strk()>1?'jours de suite':'jour de suite'}</div><div><b>${L}/${NODES.length}</b>étapes</div><div><b>${Object.keys(S.w).length}</b>mots</div></div>
@@ -144,7 +173,6 @@ const mk={
 const tok=s=>s.replace(/[?!.,…]/g,'').split(/\s+/).filter(Boolean).map(x=>/^(Mosta|Yacine|Tigditt|Fransa)$/.test(x)?x:x.toLowerCase());
 const uPool=u=>COURSE[u].l.flatMap(l=>l.s.flatMap(s=>tok(s[0])));
 const hear=()=>S.snd&&(voice||tts||Object.keys(GEN).length);
-const sen=s=>({dz:s[0],ar:s[1],fr:s[2]});
 const hw=w=>can(w.ar)?mk.ls(w):mk.df(w),hp=(s,all)=>can(s[1])?{...mk.st(s,all),ls:1,h:'Que veut dire ce que tu entends ?'}:mk.st(s,all);
 const lesson=(ui,li)=>{const l=COURSE[ui].l[li],W=shuf(WORDS.filter(w=>w.u==ui&&w.l==li)),P=uPool(ui),s=shuf(l.s),all=COURSE[ui].l.flatMap(x=>x.s),sp=mk.sp;
  return[hw(W[0]),hw(W[1]),sp(W[0]),hw(W[2]),mk.pr(W.slice(0,5)),hp(s[0],all),sp(sen(s[0])),sp(W[3]),hw(W[4]),hw(W[5]),hp(s[1],all),sp(sen(s[1])),...(W[6]?[hw(W[6]),sp(W[6])]:[]),hp(s[2],all),sp(sen(s[2])),...(W[7]?[hw(W[7])]:[]),hp(s[3],all),sp(sen(s[3])),...(S.ecr?[mk.fd(W[1]),mk.bd(s[0],P),mk.fl(s[1],P),mk.ty(W[2])]:[])]};
@@ -153,6 +181,88 @@ const review=()=>{let w=shuf(due());if(w.length<10)w=[...w,...shuf(WORDS.filter(
 const test=ui=>{const W=pick(WORDS.filter(w=>w.u<ui),7),all=COURSE.slice(Math.max(0,ui-3),ui).flatMap(u=>u.l.flatMap(l=>l.s));return shuf([...W.map(hw),...pick(all,6).map(x=>hp(x,all))])};
 const recit=ui=>{const R=COURSE[ui].r;return[...R.q.map(q=>({t:'mc',h:q[0],re:ui,o:shuf(q.slice(1)),a:q[1]})),...pick(R.l,3).map(x=>mk.sp(sen(x)))]};
 const freeSet=()=>{const ph=NODES.filter(n=>n.l!=null&&isDone(n.id)).flatMap(n=>COURSE[n.u].l[n.l].s.map(sen)),w=[...new Set([...shuf(due()),...shuf(WORDS.filter(x=>S.w[x.k]))])];return shuf([...w.slice(0,8),...pick(ph,8)]).map(x=>({dz:x.dz,ar:x.ar,fr:x.fr}))};
+
+// Les situations sont accessibles à tout moment. Aucune écriture de progression.
+const phraseByText=new Map(COURSE.flatMap(u=>u.l.flatMap(l=>l.s.map(s=>[s[0],sen(s)]))));
+const scenes=SITUATIONS.map(([name,goal,steps])=>({
+ name,goal,steps:steps.map(([text,cue,note])=>({...phraseByText.get(text),cue,note}))
+}));
+const listScenes=()=>{
+ const link=(s,i)=>`<button data-scene="${i}"><span>${esc(s.name)}<small>${esc(s.goal)}</small></span><span aria-hidden="true">›</span></button>`;
+ $('quick').innerHTML=scenes.slice(0,3).map(link).join('');
+ $('others').innerHTML=scenes.slice(3).map((s,i)=>link(s,i+3)).join('');
+ $('moreLabel').textContent='Voir les '+(scenes.length-3)+' autres situations';
+};
+const beginScene=(index,mode='say',round=scenes[index].steps.map((_,j)=>j))=>{
+ ftok++;hush();
+ open({kind:'scene',stage:'libre',index,mode,round,again:[],answer:null,choices:false});
+};
+const sceneView=()=>{
+ const q=Q,s=scenes[q.index],list=q.round,total=list.length,idx=list[q.i],x=s.steps[idx];
+ const listen=q.mode==='hear';
+ $('pbar').style.width=100*q.i/total+'%';
+ $('hearts').innerHTML='';$('hearts').setAttribute('aria-label','Sans pénalité');
+ const heading=`<p class="eyebrow">${esc(s.name)} · ${x?`Défi ${q.i+1} sur ${total}`:'Bilan'}</p>`;
+ let html=heading;
+ if(!x){
+  html+=`<h2 class="tt">${q.again.length?'À reprendre':'Série terminée'}</h2>
+   <p>${total-q.again.length} sur ${total} ${listen?'en compréhension':'en expression'} · entraînement libre</p>
+   ${list.map(i=>{const c=s.steps[i];return `<div class="li">${spk(c.ar)}<div class="m"><span class="dz">${esc(c.dz)}</span><p>${esc(c.fr)}</p>${q.again.includes(i)?'<b class="tag">À revoir</b>':''}</div></div>`}).join('')}
+   <button class="ghost switchMode" data-turn="swap">${listen?'Rejouer en répondant':'Rejouer en compréhension'}</button>`;
+  foot((q.again.length?`<button class="cta" data-turn="retry">Reprendre ${q.again.length===1?'ce défi':'les '+q.again.length+' défis'}</button>`:'')+
+   `<button class="${q.again.length?'skip':'cta'}" data-turn="exit">Terminer</button>`);
+ }else if(q.answer===null){
+  if(list.length===s.steps.length&&!q.i)html+=`<div class="seg" aria-label="Mode d’entraînement">
+   <button data-turn="say" aria-pressed="${!listen}">Répondre</button>
+   <button data-turn="hear" aria-pressed="${listen}">Comprendre</button></div>`;
+  html+=`<h2 class="task" tabindex="-1">${listen?(can(x.ar)?'Que veut dire cette phrase ?':'Lis cette phrase en darija.') :esc(x.cue)}</h2>`;
+  if(listen){
+   html+=can(x.ar)?pls(x.ar,'Écouter')+`<details><summary>Voir le texte</summary>${bub(x.dz,x.ar,true)}</details>`:bub(x.dz,x.ar,true);
+  }else if(!q.choices){
+   html+='<p>Essaie à voix haute ou dans ta tête. Le micro reste coupé.</p><button class="ghost switchMode" data-turn="help">Proposer trois réponses</button>';
+  }
+  if(listen||q.choices){
+   html+='<div class="opts">'+shuf(s.steps.map((c,i)=>`<button class="opt" data-pick="${i}">${esc(listen?c.fr:c.dz)}${listen?'':`<span class="ar" lang="ar">${esc(c.ar)}</span>`}</button>`)).join('')+'</div>';
+  }
+  foot(listen||q.choices?'<p class="aside">Choisis une réponse pour voir l’explication.</p>':'<button class="cta" data-turn="reveal">Comparer avec le modèle</button>');
+  load(x.ar);
+ }else{
+  const self=q.answer===-1,good=q.answer===idx,chosen=s.steps[q.answer];
+  html+=`<h2 class="task" tabindex="-1">${self?'Une réponse possible':good?'Bien vu !':'Compare les deux sens'}</h2>
+   <p>${esc(x.cue)}</p>
+   ${self||good?'':`<div class="contrast"><b>Ton choix</b><p>${esc(chosen.dz)} · ${esc(chosen.fr)}</p></div>`}
+   <div class="example"><strong class="dz">${esc(x.dz)}</strong> <span class="ar" lang="ar">${esc(x.ar)}</span>
+    <p>${esc(x.fr)}</p>${pls(x.ar,'Écouter')}</div>
+   <div class="tip">${esc(x.note)}</div>`;
+  foot(self?'<div class="judgement"><button class="ghost" data-turn="again">À revoir</button><button class="cta" data-turn="known">Je savais</button></div>':
+    `<button class="cta" data-turn="next">${q.i===total-1?'Voir le bilan':'Défi suivant'}</button>`);
+ }
+ $('ex').innerHTML='<div class="situation">'+html+'</div>';$('body').scrollTop=0;
+ const title=$('ex').querySelector('h2');title.tabIndex=-1;title.focus({preventScroll:true});
+ if(x&&listen&&q.answer===null&&can(x.ar))say(x.ar);
+};
+const sceneAction=(action,pick)=>{
+ const q=Q;if(q?.kind!=='scene')return;
+ const idx=q.round[q.i],s=scenes[q.index];
+ if(action==='exit')return close();
+ if(idx==null){
+  if(action==='retry'&&q.again.length)return beginScene(q.index,q.mode,q.again);
+  if(action==='swap')return beginScene(q.index,q.mode==='say'?'hear':'say');
+  return;
+ }
+ ftok++;hush();
+ if(q.answer===null){
+  if(action==='help')q.choices=true;
+  else if(action==='say'||action==='hear'){q.mode=action;q.choices=false}
+  else if(action==='reveal')q.answer=-1;
+  else if(pick!=null&&s.steps[pick])q.answer=+pick;
+  else return;
+ }else if(['again','known','next'].includes(action)){
+  if(action==='again'||(action==='next'&&q.answer!==idx))q.again.push(idx);
+  q.i++;q.answer=null;q.choices=false;
+ }else return;
+ sceneView();
+};
 
 // ---- Session
 let Q=null,ftok=0,seg=[]; // {kind,id,i,ex,n,h,err,st}
@@ -163,7 +273,7 @@ const btn=(t,dis)=>`<button class="cta" id="act" ${dis?'disabled':''}>${t}</butt
 const bub=(dz,ar,noSay)=>`<div class="say"><div class="bub">${noSay?'':spk(ar)}<div><span class="dz">${esc(dz)}</span><span class="ar">${ar}</span></div></div></div>`;
 const soft=()=>['dlg','free','voix'].includes(Q.kind);
 const hd=()=>{$('pbar').style.width=(Q.kind=='voix'?0:Q.kind=='free'?Q.i/Q.items.length:Q.kind=='dlg'?Q.i/COURSE[Q.u].d.l.length:Q.stage=='intro'?0:Math.min(1,Q.ok/Q.n))*100+'%';$('hearts').innerHTML=soft()?'':Array.from({length:Q.max},(_,i)=>`<i class="${i<Q.h?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label',Q.kind=='dlg'?'':Q.h+' erreurs possibles')};
-const show=()=>{hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if(Q.stage=='end')return end();if(Q.stage=='rec')return recitV();if(Q.kind=='dlg')return dlg();if(Q.kind=='free')return free();if(Q.kind=='voix')return vox();
+const show=()=>{if(Q.kind==='scene')return sceneView();hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if(Q.stage=='end')return end();if(Q.stage=='rec')return recitV();if(Q.kind=='dlg')return dlg();if(Q.kind=='free')return free();if(Q.kind=='voix')return vox();
  const e=Q.ex[Q.i];Q.st={v:null,done:false,pick:[]};let b='<h2>'+esc(e.h)+'</h2>';
  if(e.t=='mc'){if(e.ls)b+=`<div class="say">${pls(e.say)}<button class="skip" id="cant">Voir le texte</button></div>`;
   else if(e.gap)b+=`<p style="margin-bottom:12px">${esc(e.fr)}</p><p class="dz" style="font-size:28px;line-height:1.5;margin-bottom:22px">${e.gap.map(x=>x===null?'<span class="blank" id="gap">&nbsp;</span>':esc(x)).join(' ')}</p>`;
@@ -285,7 +395,7 @@ const finish=()=>{Q.stage='end';ftok++;const win=soft()||Q.h>0;Q.win=win;Q.xp=0;
   if(Q.id!=null)S.done[Q.id]=Math.max(S.done[Q.id]||0,Q.xp);if(Q.kind=='skip')NODES.filter(n=>n.u<Q.u).forEach(n=>S.done[n.id]??=1);
   if(Q.kind=='les')WORDS.filter(w=>w.u==Q.u&&w.l==Q.l).forEach(w=>S.w[w.k]??={b:1,d:day(1),t:Date.now()});gain(Q.xp);save()}show()};
 const end=()=>{const pc=Q.n?Math.round(Q.ok/(Q.ok+Q.err)*100):null;$('ex').innerHTML=`<div class="end">${pc!=null?`<div class="pc">${pc}%</div>`:''}<h2 class="tt">${Q.win?(Q.kind=='dlg'?'Dialogue terminé':Q.kind=='free'?'Séance terminée':Q.kind=='skip'?'Test réussi':Q.err?'Terminé':'Aucune erreur'):"Trop d'erreurs"}</h2><p>${Q.win?(Q.kind=='skip'?`Tu commences au chapitre « ${COURSE[Q.u].t} ».`:''):Q.kind=='skip'?"Ce niveau est encore un peu haut. Reprends les leçons d'avant.":'Les mots ratés passent dans tes révisions.'}</p>${Q.win?`<div class="st" style="margin-top:18px"><div><b>+${Q.xp}</b>points</div><div><b>${strk()}</b>${strk()>1?'jours de suite':'jour de suite'}</div></div>`:''}${Q.miss?.length?`<h3 style="font-size:18px;margin:32px 0 4px">À revoir</h3>${Q.miss.map(m=>`<div class="li">${spk(m[2])}<div class="m"><span class="dz">${esc(m[0])}</span> <span class="ar">${m[2]}</span><p>${esc(m[1])}</p></div></div>`).join('')}`:''}</div>`;foot(btn(Q.win?'Continuer':'Revenir au parcours'));if(Q.win)beep(true)};
-const act=()=>{if(!Q)return;if(Q.stage=='end')return close();if(Q.stage=='intro'||Q.stage=='rec'){delete Q.practice;ftok++;hush();Q.stage='';return show()}if(Q.kind=='voix')return seg.length?vsave():close();if(Q.kind=='free'){Q.play=!Q.play;if(Q.play)return loop();ftok++;hush();Q.rev=Q.wait=0;return free()}
+const act=()=>{if(!Q||Q.kind==='scene')return;if(Q.stage=='end')return close();if(Q.stage=='intro'||Q.stage=='rec'){delete Q.practice;ftok++;hush();Q.stage='';return show()}if(Q.kind=='voix')return seg.length?vsave():close();if(Q.kind=='free'){Q.play=!Q.play;if(Q.play)return loop();ftok++;hush();Q.rev=Q.wait=0;return free()}
  if(Q.kind=='dlg'){if(!COURSE[Q.u].d.l[Q.i])return finish();if(!Q.rev)Q.rev=1;else{Q.rev=0;Q.i++}return dlg(true)}
  if(!Q.st.done)return check();if(Q.h<=0)return finish();Q.i++;Q.i>=Q.ex.length?finish():show()};
 const tell=(u,slow)=>seq(COURSE[u].r.l.map(x=>x[1]),slow?900:450,null,slow);
@@ -294,6 +404,9 @@ const modal=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
 const wordM=k=>{const w=BY[k];modal(`<div class="row" style="margin:0;flex-wrap:nowrap">${spk(w.ar)}<div><div class="dz">${esc(w.dz)}</div><span class="ar">${w.ar}</span></div></div><p style="margin:10px 0">${esc(w.fr)}</p>${src(w.s)}<p style="margin:16px 0 6px;font-weight:600"><label for="mine">Ta famille dit autrement ?</label></p><input class="inp" id="mine" maxlength="60" autocapitalize="off" value="${esc(S.mine[k]?.v||'')}" placeholder="Sa version"><div class="row"><button class="cta" data-mine="${esc(k)}">Enregistrer</button><button class="ghost" data-x>Fermer</button></div>`)};
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(ev.target==$('dlg'))$('dlg').close();return}const d=b.dataset;
+ if(d.scene!=null)return beginScene(+d.scene);
+ if(d.turn||d.pick!=null)return sceneAction(d.turn,d.pick);
+ if(b.id==='quickReview'){tab='rev';draw();return scrollTo(0,0)}
  if(d.say!=null){ftok++;return say(d.say,!!d.slow)}
  if(d.re!=null)return tell(+d.re,!!d.slow);
  if(d.g!=null)return rate(+d.g);
@@ -362,7 +475,7 @@ const shareIt=async(t,u,b)=>{try{if(navigator.share)return await navigator.share
 // Changement de personne : chacun sa copie. La progression sans compte n'est reprise qu'à la création d'un compte.
 // Rien de ce que faisait la personne précédente ne doit servir à la suivante : leçon, micro, lecture, fenêtre de confirmation.
 const quitte=()=>{if(Q)close();micro.jette();hush();au.onpause?.();au.removeAttribute('src');au.load();$('ex').innerHTML='';foot('')};
-const session=async s=>{const u=s?.user;if((u?.id||null)==(me?.id||null))return;if($('dlg').open)$('dlg').close();$('dlg').innerHTML='';quitte();sync?.arreter();sync=null;fam=null;board=[];famSt='';
+const session=async s=>{const u=s?.user;if((u?.id||null)==(me?.id||null))return;if($('dlg').open)$('dlg').close();$('dlg').innerHTML='';quitte();$('q').value='';$('lex').innerHTML='';lexMode='all';sync?.arreter();sync=null;fam=null;board=[];famSt='';
  if(u){me={id:u.id,email:u.email,name:u.user_metadata?.name||'Moi'};const q=':'+u.id;let take=false;try{take=localStorage.getItem('wah-take')==u.email?.toLowerCase()}catch(e){}jdel('wah-take');
   if(take&&!M.cles('wah2'+q).length&&!jget('wah1'+q)){M.deplacer('wah2','wah2'+q);const g=jget('wah1');if(g){jset('wah1'+q,g);jdel('wah1')}}qui=q;ouvreVoix();if(take)try{V.recueille()}catch(e){}}else{me=null;qui='';ouvreVoix()}
  readS();if($('ses').hidden)draw();if(u){relie(u.id);const{data}=await sb.from('profiles').select('name').eq('id',u.id).maybeSingle();if(data&&me?.id==u.id){me.name=data.name;rafraichir()}}};
@@ -408,7 +521,7 @@ addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend
 {const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){cleSes='sb-'+c.url.replace(/^https?:\/\//,'').split('.')[0]+'-auth-token';sb=supabase.createClient(c.url,c.key,{auth:{storageKey:cleSes}});session(memorise());
  if(/error_code=otp_expired/.test(location.hash)){history.replaceState(null,'',location.pathname);modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}
  sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>recoit(ev,s),0))}}
-draw();hash();
+listScenes();draw();hash();
 
 {const u=String(NODES[curI()]?.u??0);if(Object.values(GEN).includes(u))pack(u)}
 mic=!!navigator.mediaDevices?.getUserMedia&&!!window.MediaRecorder;

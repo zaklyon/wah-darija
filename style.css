@@ -25,12 +25,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 .bar{height:4px;border-radius:4px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
 .top .bar{width:72px;background:rgba(255,255,255,.28)}.top .bar i{background:#fff}
 main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
-/* Le port et la prochaine étape */
-.hero{margin-top:16px;background:var(--paper);border-radius:24px;overflow:hidden;box-shadow:0 6px 24px #073f4412,0 0 0 1px var(--line)}
-.coast{height:clamp(174px,52vw,310px);background:linear-gradient(112deg,#03383d99,transparent 58%),url(mosta.webp) center 48% / cover #126f74;color:#fff9e6;display:flex;align-items:flex-start;padding:clamp(20px,5vw,36px)}
-.coast h1{font-size:clamp(44px,12vw,80px);font-weight:800;letter-spacing:-.07em;line-height:1;text-shadow:0 2px 6px #002d3652}
-.coast .kufi{font-size:.64em;letter-spacing:0;color:#ffdc7f}
-.coast small{display:block;font-weight:600;letter-spacing:-.01em;font-size:clamp(15px,4vw,23px);margin-top:7px}
+/* Reprise du parcours */
+.brand{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:750;margin:16px 0 10px}
+.brand .kufi{font-size:23px;color:var(--link)}
+.brand small{margin-left:auto;font-size:14px;font-weight:500;letter-spacing:0;color:var(--mute)}
+.hero{background:var(--paper);border:1px solid var(--line);border-radius:18px}
 .resume{padding:18px 22px 22px}
 .chapter,.lesson,#next{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .chapter{font-size:14px;color:var(--link);font-weight:600}
@@ -43,10 +42,10 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 #next{background:var(--sun);color:#142f32;flex:none;border-radius:14px}
 #next svg{width:22px;flex:none}
 @media(max-width:570px){
- .wrap{padding-inline:16px}.hero{border-radius:19px;margin-top:12px}
+ .wrap{padding-inline:16px}
  .lesson{display:grid;grid-template-columns:1fr;gap:15px}.resume{padding:16px}
  .chapter,#hDetail{font-size:13px}#hCount{font-size:12px}
- #steps{margin:8px 0 12px}.coast{padding:18px}
+ #steps{margin:8px 0 12px}
 }
 .uh{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .uh h2{font-size:21px}.uh p{color:var(--mute);font-size:14px;margin-top:3px}.uh .kufi{font-size:34px;line-height:1.15;color:var(--link);white-space:nowrap}
@@ -141,3 +140,32 @@ nav button svg{width:23px;height:23px}nav button[aria-current=true]{color:var(--
 .choices{margin:22px 0 0}.choices button{flex-basis:100px}
 .practice ul{text-align:left;padding-left:22px}.practice p+button{margin-top:16px}
 .aside{text-align:center;margin-top:14px;font-size:13px}
+/* Situations au choix */
+.situations{margin-top:24px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.situations h2{font-size:22px}
+.situations p{margin:5px 0 12px;font-size:14px;color:var(--mute)}
+.situations button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;padding:11px 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:6px 0;font-weight:600;line-height:1.35}
+.situations button:active{background:var(--soft)}
+.situations button span+span{font-size:24px;color:var(--link)}
+.situations small{display:block;color:var(--mute);font-size:14px;font-weight:400;margin-top:2px}
+.situations summary{font-size:15px}
+#body .task{font-size:clamp(20px,5.6vw,26px);line-height:1.4;margin:20px 0 16px;font-weight:600;color:var(--ink)}
+.situation .opts{margin-top:14px}
+.situation .contrast{margin-top:14px;color:var(--no);padding-left:12px;border-left:3px solid var(--no)}
+.situation .example{margin:18px 0;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.situation .example .dz{font-size:22px;color:var(--link)}
+.situation .example .ar{font-size:20px}
+.situation .example .pls{margin-top:14px}
+.situation .pls button{font-size:14px;padding:10px 12px}
+.situation .task:focus,.situation .tt:focus{outline:none}
+.switchMode{margin-top:18px;color:var(--link);width:100%}
+.judgement{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.judgement button{padding-inline:6px}
+#foot [data-turn=exit]{width:100%}
+#lex .li .m,.situation,.situation .li .m{overflow-wrap:anywhere}
+#lex .li .skip{font-size:13px;flex-shrink:0}
+#lexf button{font-size:clamp(11px,3.2vw,15px);padding-inline:2px}
+@media(min-width:650px){
+ #quick,#others{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .situations button{margin:0}#quick button:last-child{grid-column:1/-1}
+}

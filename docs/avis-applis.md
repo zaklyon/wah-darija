@@ -1,0 +1,59 @@
+# Wah · Ce que les avis sur 30 outils de langues nous apprennent
+
+Comparaison qualitative du 27 décembre 2026 pour apprendre le darija de l’Ouest algérien sur téléphone.
+
+## Ce qui change dans Wah
+
+1. **Trouver quoi dire tout de suite.** Depuis l’accueil, ouvrir le marché, le café ou une conversation trop rapide. Les 16 situations sont accessibles sans test de niveau.
+2. **Essayer avant de lire.** Trois défis par situation. On peut répondre seul, demander des choix ou écouter un modèle. Chaque correction attire l’attention sur un détail de sens.
+3. **Rejouer la difficulté.** Les erreurs et les réponses marquées « À revoir » forment une nouvelle série à la demande. Elle reste dans la séance et ne modifie ni les points, ni les révisions espacées.
+4. **Retrouver une phrase.** Le lexique recherche les expressions du cours et des dialogues en plus des mots. Les variantes familiales restent associées aux mots.
+
+## Comment lire le tableau
+
+Sélection de 30 références complémentaires pour le travail autonome, la compréhension, la mémorisation et les échanges. Leur pertinence pour Wah prime sur les notes des boutiques, difficiles à comparer entre pays, langues et versions. L’ordre regroupe les usages. Il n’existe ici ni palmarès chiffré, ni mesure d’efficacité comparative.
+
+Les liens renvoient à des essais publiés, à des études et à des avis individuels. Certains sites comparent leurs concurrents ou utilisent des liens affiliés. Les limites sont des risques à prendre en compte, parfois signalés par une seule personne, sans présumer de leur fréquence ni de leur présence dans la version actuelle. La dernière colonne donne nos décisions de conception. Les supports existants et les pistes de relecture y figurent aussi.
+
+| Outil et sources | Idée utile | Limite à surveiller | Application à Wah |
+| --- | --- | --- | --- |
+| [Duolingo](https://www.alllanguageresources.com/duolingo-review/) · [avis](https://apps.apple.com/us/app/duolingo-learn-languages/id570060128?platform=iphone&see-all=reviews) | Retrouver sa leçon en quelques minutes | Une suite de mini-jeux ne prépare pas forcément à répondre à quelqu’un. | Afficher l’objectif concret de la scène et sa longueur. |
+| [Babbel](https://www.languagethrone.com/babbel-review) · [avis](https://apps.apple.com/us/app/babbel-language-learning/id829587759?see-all=reviews) | Choisir une situation du quotidien | Répéter le même geste peut suffire à réussir sans réfléchir. | Faire produire la réponse avant de proposer des choix. |
+| [Busuu](https://www.alllanguageresources.com/busuu/) · [avis](https://apps.apple.com/us/app/busuu-language-learning-app/id379968583?platform=iphone&see-all=reviews) | Faire corriger une production par un locuteur | La qualité des explications dépend du cours. | Conserver les variantes familiales et demander une seconde lecture des scènes. |
+| [Memrise](https://testprepinsight.com/reviews/memrise-review/) · [avis](https://apps.apple.com/us/app/memrise-language-learning-app/id635966718?platform=iphone&see-all=reviews) | Relier le son à un contexte humain | Une transcription qui ne correspond pas à la voix fait perdre confiance. | Relier le texte et le son à la même entrée du cours. |
+| [Rosetta Stone](https://www.fluentu.com/blog/reviews/rosetta-stone/) · [complément](https://tollbit.forbes.com/advisor/education/student-resources/rosetta-stone-review/) | S’immerger dans la langue | Une immersion sans explication laisse parfois deviner la règle. | Laisser apparaître une aide puis une explication. |
+| [Pimsleur](https://www.fluentu.com/blog/reviews/pimsleur/) · [avis](https://apps.apple.com/us/app/pimsleur-language-learning/id1405735469?platform=iphone&see-all=reviews) · [complément](https://blog.thelinguist.com/pimsleur-review/) | Répondre à voix haute après une consigne | La quantité de vocabulaire par séance peut sembler faible. | Réutiliser les expressions avec des intentions différentes. |
+| [Mango Languages](https://www.fluentu.com/blog/reviews/mango-languages/) · [avis](https://apps.apple.com/us/app/mango-languages-learning/id443516516?see-all=reviews) | Agir sur des phrases de la vie courante | Le genre et le destinataire ne sont pas toujours clairs. | Préciser à qui on parle quand la forme change. |
+| [Michel Thomas](https://shop.linguisticator.com/blogs/blog/review-michel-thomas) | Former plusieurs messages avec peu de mots | La réussite sur un vocabulaire restreint peut donner trop confiance. | Distinguer entraînement et maîtrise du chapitre. |
+| [Language Transfer](https://actualfluency.com/language-transfer) | Faire réfléchir avant de donner la solution | Sans jalon on se situe mal dans le cours. | Afficher le numéro du défi et une fin nette. |
+| [Assimil](https://www.alllanguageresources.com/assimil/) | Associer dialogue, écoute et explication | La prise en main mobile demande parfois un effort. | Regrouper écoute, sens et détail utile sur le même écran. |
+| [Anki](https://langapprentice.com/anki-review-for-language-learning/) · [avis](https://apps.apple.com/us/app/ankimobile-flashcards/id373493387?platform=iphone&see-all=reviews) | Rappeler activement puis revoir les difficultés | Un paquet de cartes seul ne construit pas la conversation. | Rejouer les passages difficiles dans leur contexte. |
+| [Quizlet](https://www.alllanguageresources.com/quizlet/) · [avis](https://apps.apple.com/us/app/quizlet-more-than-flashcards/id546473125?platform=iphone&see-all=reviews) | Varier les exercices à partir du même contenu | Des séries de qualité inégale ou interrompues découragent. | Employer un corpus commun et finir chaque série librement. |
+| [Drops](https://www.alllanguageresources.com/language-drops-app/) · [avis](https://apps.apple.com/us/app/drops-language-learning-games/id939540371?see-all=reviews) | Écarter les éléments déjà connus | Une image ambiguë peut induire en erreur. | Donner une intention précise en français. |
+| [Clozemaster](https://www.alllanguageresources.com/clozemaster-review/) · [avis](https://apps.apple.com/fr/app/clozemaster-apprendre-langues/id1149199075?platform=ipad&see-all=reviews) | Retrouver un élément dans une phrase | Un flux sans fin ou des icônes ambiguës désorientent. | Trois étapes et des commandes nommées. |
+| [Lingvist](https://sydneysedloff.com/gallery/Fluently%20Report.pdf#page=19) · [avis](https://apps.apple.com/gb/app/lingvist-learn-languages-fast/id969093402?platform=iphone&see-all=reviews) | Revoir les mots en contexte | Les cartes seules font peu produire spontanément. | Proposer une réponse libre avant de lire. |
+| [LingQ](https://www.alllanguageresources.com/lingq-review/) · [avis](https://apps.apple.com/us/app/lingq-learn-languages/id379385811?platform=iphone&see-all=reviews) | Choisir des contenus qui intéressent | Un grand catalogue sans fil conducteur complique le choix. | Montrer quelques usages fréquents et conserver le parcours. |
+| [Beelinguapp](https://www.commonsensemedia.org/app-reviews/beelinguapp-language-learning) · [avis](https://apps.apple.com/us/app/beelinguapp-language-learning/id1225056371?platform=iphone&see-all=reviews) | Suivre un texte avec le son et consulter le sens | Lire ne suffit pas pour retrouver les expressions plus tard. | Retrouver les phrases par leur sens dans le lexique. |
+| [FluentU](https://www.alllanguageresources.com/fluentu/) · [avis](https://apps.apple.com/us/app/fluentu-learn-language-videos/id917892175?platform=iphone&see-all=reviews) | Associer des extraits de parole à des questions | Un quiz trop long peut coûter plus que l’écoute elle-même. | Permettre de terminer après trois défis. |
+| [Yabla](https://www.fluentu.com/blog/reviews/yabla/) · [complément](https://apps.apple.com/us/app/yabla-french/id596409483) | Rejouer et ralentir un passage | Un débit naturel donne peu de prises au débutant. | Donner un bouton de ralenti et un accès au texte. |
+| [LingoPie](https://testprepinsight.com/reviews/lingopie-review/) | Accéder au sens pendant une scène | Un mot traduit isolément peut trahir une expression. | Afficher le sens de la phrase entière. |
+| [HelloTalk](https://www.lingflix.app/en/blog/reviews/hellotalk/) | S’entraîner à échanger avec de vraies personnes | Trouver le bon partenaire n’est pas garanti. | Permettre de travailler seul puis de comparer en famille. |
+| [Tandem](https://journals.rcsi.science/2520-2073/article/view/406153) · [avis](https://apps.apple.com/us/app/tandem-practice-languages/id959001619?platform=ipad&see-all=reviews) | Échanger autour d’un objectif commun | Un échange sans consigne peut tourner court. | Donner un rôle et une intention à chaque tour. |
+| [italki](https://www.top10.com/language-learning/reviews/italki) · [avis](https://apps.apple.com/us/app/italki-language-learning/id1140000003) | Choisir un interlocuteur et une séance ciblée | Le prix et les disponibilités varient. | Garder les scénarios accessibles sans rendez-vous. |
+| [Preply](https://www.vice.com/en/via/preply-review/) | Apprendre avec un accompagnement individuel | Dépendre d’un cours en direct limite l’usage spontané. | Fournir une explication consultable hors ligne. |
+| [ELSA Speak](https://www.alllanguageresources.com/elsa-speak/) · [avis](https://apps.apple.com/us/app/elsa-speak-english-learning/id1083804886?see-all=reviews) | Obtenir immédiatement un retour sur une tentative | Certains tests valident un mauvais mot. | Ne pas inventer de score de prononciation. |
+| [Speak](https://tech.yahoo.com/apps/articles/ditched-duolingo-language-app-total-130010961.html) · [complément](https://languatalk.com/blog/speak-app-review/) | Parler pour accomplir une tâche | Une relance systématique ou une validation automatique peut sonner faux. | Préciser le but, laisser comparer, puis passer à la suite. |
+| [Mondly](https://learnlanguagesfromhome.com/mondly-review/) · [avis](https://apps.apple.com/us/app/mondly-learn-41-languages/id987873536?platform=iphone&see-all=reviews) | Accéder aux formes grammaticales et aux statistiques | Les tableaux seuls expliquent peu le choix d’une forme. | Expliquer un seul point dans la réplique. |
+| [LingoDeer](https://www.smarterlanguage.com/the-smarter-language-review-of-lingodeer/) · [avis](https://apps.apple.com/us/app/lingodeer-learn-languages/id1261193709?platform=iphone&see-all=reviews) | Expliquer une notion en quelques mots | Il est difficile de commencer au bon endroit quand le choix est restreint. | Rendre les situations accessibles dès le départ. |
+| [Glossika](https://www.fluentu.com/blog/reviews/glossika/) · [avis](https://apps.apple.com/us/app/glossika-language-training/id6667095609) | Écouter et répéter des phrases complètes | Répéter mécaniquement fait décrocher. | Redemander uniquement les intentions difficiles. |
+| [Rocket Languages](https://www.smarterlanguage.com/review-of-rocket-languages/) | Relier consignes audio et exercices variés | Une séance dense devient laborieuse. | Séparer les exercices courts du cours complet. |
+
+## Prochain test avec la famille
+
+- Depuis l’accueil, demander à quelqu’un de retrouver comment demander un prix sans lui montrer le chemin. Observer où il hésite.
+- Après une réponse erronée au marché, lui demander d’expliquer la différence entre le prix et la quantité puis de refaire la question sans les choix.
+- Le lendemain, essayer une commande avec une autre quantité. Une réponse comprise par un proche de Mosta est plus instructive que le nombre de points.
+- Faire écouter les formulations à deux proches de Mostaganem. Relever les variantes avec leur contexte et le destinataire. Une phrase du cours n’est pas automatiquement une attestation locale.
+
+Une priorité ultérieure serait de retrouver les phrases difficiles d’un jour à l’autre par compte. Cela demande de définir des identifiants stables, la synchronisation, la remise à zéro et les tests hors ligne avant d’ajouter un nouveau type de progression.
+
