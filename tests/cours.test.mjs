@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {COURSE,FEM,cid,app,paquet,textes} from './cours.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {COURSE,FEM,MEME_VOIX,cid,app,paquet,textes,identifiants} from './cours.mjs';
 const paquets=COURSE.map((_,i)=>paquet(i)),voix=new Map(paquets.flatMap((p,i)=>p.map(x=>[x.id,{u:i,a:x.a}])));
 test('chaque mot, phrase, récit et réplique a sa voix, déclarée dans app.js',()=>{
  assert.deepEqual(textes.filter(x=>!voix.has(cid(x.ar))).map(x=>x.dz),[]);
@@ -14,4 +14,11 @@ test('structure des leçons',()=>{
  for(const u of COURSE)for(const l of u.l){assert.ok(l.w.length>=6&&l.s.length>=4,l.t);for(const w of l.w)assert.ok([undefined,'M','O'].includes(w[3]),w[0])}
  for(const u of COURSE)for(const q of u.r?.q||[])assert.equal(new Set(q.slice(1)).size,3,q[0]);
  const tous=new Set(textes.map(x=>x.dz));assert.deepEqual(Object.keys(FEM).filter(f=>!tous.has(f)),[],'forme féminine sans phrase');
+});
+test('identifiants stables : aucune progression existante ne perd son mot ou son étape',()=>{
+ const connu=JSON.parse(fs.readFileSync(new URL('identifiants.json',import.meta.url))),a=identifiants();assert.equal(new Set(a.mots).size,a.mots.length);
+ assert.deepEqual(connu.mots.filter(m=>!a.mots.includes(m)),[],"mot renommé ou retiré : garder l'ancien identifiant en 5e valeur (docs/sources.md)");
+ for(const[i,t]of Object.entries(connu.etapes))assert.equal(a.etapes[i],t,`étape ${i} déplacée ou renommée`);
+ const n=[a.mots.filter(m=>!connu.mots.includes(m)),Object.keys(a.etapes).filter(e=>!(e in connu.etapes))].flat();assert.deepEqual(n,[],'nouveautés à enregistrer : npm run identifiants');
+ for(const[neuf,vieux]of Object.entries(MEME_VOIX))assert.ok(textes.some(x=>x.ar==neuf)&&!textes.some(x=>x.ar==vieux),neuf);
 });
