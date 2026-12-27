@@ -61,11 +61,11 @@ Fiche complète, à imprimer ou à lire au téléphone : `docs/relecture-methode
 | Plus grand que | ghla men ou aghla men ? |
 | Un frère, deux frères | tlata bnat ou telt bnat ? |
 
-Ensuite : les 8 conversations (`conversations.js`), puis les 24 verbes construits, puis les 144 mots de `themes.js`.
+Ensuite : les 16 conversations (`conversations.js`), puis les 24 verbes construits, puis les 144 mots de `themes.js`.
 
 ## Les phrases des épreuves
 
-130 phrases dans `epreuves-contenu.js`, faites avec les mots et les tournures déjà présents dans le cours. Les prix évitent exprès « trois cents » ou « quatre cents », dont la forme varie (telt mya, tlata mya…).
+Les phrases de `epreuves-contenu.js` et des 8 nouvelles conversations reprennent d'abord les mots et les tournures du cours. Mots ajoutés, à faire confirmer en priorité : es-smid, el-7ommos, limounad, bsel, ez-zit, rabbi ychafik, l'heure avec « 3la » (3la el-khemsa). Les prix évitent exprès « trois cents » ou « quatre cents », dont la forme varie (telt mya, tlata mya…).
 
 Le mode « À deux » de l'app pose les mêmes questions que la fiche. Le bouton « Copier les réponses » rassemble ce que la famille a dit, avec l'endroit où la personne a grandi. **Trouver la fiche claire ne vaut pas relecture** : une forme n'est validée que si une personne de Mosta l'a dite.
 

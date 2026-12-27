@@ -204,5 +204,5 @@ const creer=o=>{
   ${f.length?`<div class="box"><h3 style="margin-top:0">Ce que tu confonds</h3>${f.map(b=>`<button class="cours" data-cible="${b.code}"><span class="t">${esc(b.nom)}<small>${b.c?'Surtout : '+esc(b.c):'Vu '+b.n+' fois'}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>`:''}
   ${o.sonActif()?`<div class="box"><h3 style="margin-top:0">L’oreille et la voix</h3><div class="row"><button class="ghost" data-dictees>Dictée et compréhension</button><button class="ghost" data-ombre="">Répéter avec la voix</button></div></div>`:''}`};
  const reviserDues=()=>{const ids=K.dues(W(),auj()).map(k=>k.slice(1)).filter(id=>E.PAR[id]).slice(0,10),l=[...ids,...(ids.length<5?ids:[])];lance(habille(E.serie(l,l.map(id=>Math.max(1,palier(id))),opts())),{titre:'Révision'})};
- return{dJour,dEp:EP.dAccueil,dCours,montre,clic:(d,b,Q)=>d.dues!=null?(reviserDues(),1):clic(d,b,Q),envoie,change,compte,revise,suite}};
+ return{dJour,dEp:EP.dAccueil,dScenes:EP.dScenes,jeux:EP.jeux,aRevoir:()=>K.dues(W(),auj()).filter(k=>E.PAR[k.slice(1)]).length,dCours,montre,clic:(d,b,Q)=>d.dues!=null?(reviserDues(),1):clic(d,b,Q),envoie,change,compte,revise,suite}};
 return{creer}})();

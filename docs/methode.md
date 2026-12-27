@@ -29,16 +29,31 @@ Conjuguer, traduire dans les deux sens, nier, changer de sujet, changer de temps
 
 ## Les épreuves
 
-Retour après la première séance : trop scolaire, pas assez interactif. Les questions-réponses restent, et six épreuves s'ajoutent. Aucune ne demande le clavier, sauf pour noter une réponse de la famille.
+Retour après la première séance : trop scolaire, pas assez interactif. Les questions-réponses restent, et des épreuves s'ajoutent. Aucune ne demande le clavier, sauf pour noter une réponse de la famille.
 
 | Épreuve | Ce qu'on fait | Ce que ça travaille |
 | --- | --- | --- |
-| En direct | On te parle, tu réponds à voix haute. Le texte n'apparaît qu'après. « 3awed » et « Bel-3qel » font répéter et ralentir | Suivre une conversation sans lire |
-| Les courses de yemma | Écouter sa liste, demander au marchand, repérer ce qui manque, négocier, payer le prix entendu | Quantités, nombres, demandes |
-| Le bon chemin | Suivre des indications sur un plan qui tourne avec soi | Gauche, droite, « après la mosquée » |
+| 16 conversations | On te parle, tu réponds à voix haute. Le texte n'apparaît qu'après. « 3awed » et « Bel-3qel » font répéter et ralentir | Suivre une conversation sans lire |
+| 3 courses (yemma, le café, le couscous de mami) | Écouter qui veut quoi, commander, repérer ce qui manque, négocier, payer le prix entendu | Quantités, nombres, demandes |
+| 3 trajets (ton ami, la mer, le taxi) | Suivre des indications, ou les donner soi-même au chauffeur | Gauche, droite, « après la mosquée » |
+| Trois rendez-vous | Noter le jour, l'heure et le lieu de trois messages, puis confirmer | Jours, heures, lieux |
 | Réflexe | Dire la phrase avant la fin du temps, qui s'ajuste à la personne | Répondre sans traduire dans sa tête |
-| La machine à phrases | Entendre une phrase, retrouver qui, quand, oui ou non. Mode libre pour voir ce qui change | Entendre la conjugaison |
+| La machine à phrases | Entendre une phrase, retrouver qui, quand, oui ou non | Entendre la conjugaison |
 | À deux | La fiche de relecture, un téléphone entre deux personnes | Parler avec sa famille, et vérifier le cours |
+
+### Un personnage, une voix
+
+Au départ, tout le monde parlait avec la même voix d'homme. Chacun des douze personnages a maintenant la sienne (`outils/personnages.md`). Les modèles à répéter gardent la voix du cours.
+
+### Les menus
+
+| Onglet | Contenu |
+| --- | --- |
+| Accueil | La séance du jour, un scénario conseillé, un accès direct à chaque page |
+| Scénarios | Les 23 scénarios : au téléphone, en ville, en famille |
+| S'entraîner | Réflexe, machine à phrases, à deux, révisions, situations |
+| Cours | Leçons, parcours oral, lexique |
+| Moi | Progrès, famille, réglages, aide |
 
 La séance du jour alterne aussi trois façons de répondre : assembler des mots (avec des mots voisins en trop), parler, écrire. Seules les réponses produites sans aide comptent pour « acquis ».
 

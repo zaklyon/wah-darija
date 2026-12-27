@@ -165,6 +165,110 @@ Les formes à écouter sont celles d'une femme et de « nous ».
 | La famille | Tu as raison. C’est une bonne discussion ! | 3andek el-7eqq. El-hedra mli7a! |  |
 | Toi | J’ai été content de parler avec toi | fre7t ki hdert m3ak |  |
 
+### Yemma t’appelle : où es-tu ?
+
+| Qui | Français | Notre darija | Verdict |
+| --- | --- | --- | --- |
+| La famille | Allô ! Où es-tu ? | Allo! Win rak? |  |
+| Toi | Je suis au marché | rani f es-souk |  |
+| La famille | Avec qui es-tu ? | M3a men rak? |  |
+| Toi | Je suis avec mon frère | rani m3a khouya |  |
+| La famille | Tu as acheté le pain ? | Chrit el-khobz? |  |
+| Toi | Pas encore, je l’achète tout de suite | mazal derwek nechrih |  |
+| La famille | D’accord, viens maintenant ! | Sa7a, arwa7 derwek! |  |
+| Toi | Je suis en route, cinq minutes | rani f et-trig khems dqayeq |  |
+
+### Au café
+
+| Qui | Français | Notre darija | Verdict |
+| --- | --- | --- | --- |
+| La famille | Bienvenue ! Que veux-tu boire ? | Merhba! Chta techrob? |  |
+| Toi | Je veux un café | bghit qahwa |  |
+| La famille | Avec du sucre ou sans sucre ? | B es-sokkor wella bla sokkor? |  |
+| Toi | Sans sucre | bla sokkor |  |
+| La famille | Tu veux manger quelque chose ? | Bghit takoul 7aja? |  |
+| Toi | Non, j’ai mangé | la klit |  |
+| La famille | Tiens, le café. | Hak el-qahwa. |  |
+| Toi | Merci, combien ? | sa77it ch7al |  |
+
+### La voisine de ta grand-mère
+
+| Qui | Français | Notre darija | Verdict |
+| --- | --- | --- | --- |
+| La famille | Bonjour ! Tu es le fils de qui ? | Sba7 el-kheir! Nta weld men? |  |
+| Toi | Je suis le fils de Fatima | ana weld fatima |  |
+| La famille | Mon petit, comme tu as grandi ! | Ya wlidi, kbert! |  |
+| Toi | Comment vas-tu, ma tante ? | ki raki khalti |  |
+| La famille | Bien, Dieu merci. Quand es-tu arrivé ? | Labas, el-7amdoullah. Winta djit? |  |
+| Toi | Je suis arrivé hier avec ma mère | djit el-bare7 m3a yemma |  |
+| La famille | Viens boire un thé ! | Arwa7 techrob latay! |  |
+| Toi | D’accord, merci ma tante | sa7a sa77iti |  |
+
+### Une sortie à la plage
+
+| Qui | Français | Notre darija | Verdict |
+| --- | --- | --- | --- |
+| La famille | Allô ! On va à la mer, tu viens ? | Allo! Ghadi nrou7ou lel-b7ar, tdji? |  |
+| Toi | Oui, je viens | wah ndji |  |
+| La famille | Super ! Apporte de l’eau. | Sa7a! Jib m3ak el-ma. |  |
+| Toi | D’accord, où est-ce qu’on se retrouve ? | sa7a win nitlaqaw |  |
+| La famille | À côté de la mosquée. | 7da el-jame3. |  |
+| Toi | Qui va venir ? | chkoun ghadi ydji |  |
+| La famille | Moi, mon frère et mon cousin. | Ana w khouya w weld 3ammi. |  |
+| Toi | D’accord, on se retrouve là-bas | sa7a nitlaqaw temma |  |
+
+### Ton oncle est à la gare
+
+| Qui | Français | Notre darija | Verdict |
+| --- | --- | --- | --- |
+| La famille | Allô, je suis arrivé à la gare. | Allo, rani wsolt l la gare. |  |
+| Toi | Où es-tu, mon oncle ? | win rak |  |
+| La famille | Je suis à côté du café. | Rani 7da el-qahwa. |  |
+| Toi | J’arrive, je suis en route | rani djay rani f et-trig |  |
+| La famille | N’oublie pas le pain ! | Ma tensach el-khobz! |  |
+| Toi | C’est bon, je l’ai acheté | saye chritah |  |
+| La famille | Merci, je t’attends. | Sa77it, rani nestenna fik. |  |
+| Toi | Cinq minutes, à tout de suite | khems dqayeq beslama |  |
+
+### Ton oncle est malade
+
+| Qui | Français | Notre darija | Verdict |
+| --- | --- | --- | --- |
+| La famille | Bienvenue, mon petit. Entre ! | Merhba bik, wlidi. Dkhol! |  |
+| Toi | Comment vas-tu, mon oncle ? | ki rak 3ammi |  |
+| La famille | Je suis un peu fatigué. | Rani 3eyyan chwiya. |  |
+| Toi | Tu es allé chez le médecin ? | ro7t 3end et-tbib |  |
+| La famille | Oui, il m’a donné un médicament. | Wah, 3tani ed-dwa. |  |
+| Toi | Tu veux quelque chose, mon oncle ? | bghit 7aja |  |
+| La famille | Non, merci. Que Dieu te garde. | La, sa77it. Rabbi ykhellik. |  |
+| Toi | Que Dieu te guérisse, mon oncle | rabbi ychafik |  |
+
+### Perdu en ville
+
+| Qui | Français | Notre darija | Verdict |
+| --- | --- | --- | --- |
+| La famille | Tu cherches quelque chose ? | T7awwes 3la 7aja? |  |
+| Toi | Je cherche la gare | rani n7awwes 3la la gare |  |
+| La famille | Va tout droit, puis tourne à droite. | Rou7 nichan, men ba3d dour 3la l-yemna. |  |
+| Toi | C’est loin ? | raha b3ida |  |
+| La famille | Non, cinq minutes. | La, khems dqayeq. |  |
+| Toi | Merci, que Dieu te garde | sa77iti rabbi ykhellik |  |
+| La famille | De rien ! | Bla mziya! |  |
+| Toi | Au revoir | beslama |  |
+
+### Ta tante appelle pour l’Aïd
+
+| Qui | Français | Notre darija | Verdict |
+| --- | --- | --- | --- |
+| La famille | Allô ! Bonne fête de l’Aïd ! | Allo! Sa7a 3idek! |  |
+| Toi | Bonne fête, ma tante | sa7a 3idek khalti |  |
+| La famille | Qu’avez-vous fait aujourd’hui ? | Chta dertou el-youm? |  |
+| Toi | On a mangé chez ma grand-mère | klina 3end 7anna |  |
+| La famille | Et quand venez-vous chez nous ? | W winta tdjou 3endna? |  |
+| Toi | On vient demain, si Dieu veut | ghedwa inchallah |  |
+| La famille | Je vous ferai du thé à la menthe ! | Ghadi ndirelkoum latay b en-na3na3! |  |
+| Toi | Merci ma tante, que Dieu te garde | sa77iti khalti rabbi ykhellik |  |
+
 ## 4. Le vocabulaire en phrases
 
 ### La famille
