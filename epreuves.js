@@ -23,6 +23,10 @@ const convient=(L,cible,reglage)=>L.phrase(reglage).dz.some(d=>L.phrase(cible).d
 // Tuiles : les mots de la réponse et des mots voisins qui changent le sens
 const tuiles=q=>{const n=s=>s.replace(/[?!.,؟]/g,'').split(' ').filter(Boolean),M=n(q.ok[0]),bas=new Set(M.map(x=>x.toLowerCase())),I=[];for(const v of melange(q.voisins||[]))for(const d of v.dz)for(const m of n(d))if(!bas.has(m.toLowerCase())&&!I.some(x=>x.toLowerCase()==m.toLowerCase()))I.push(m);return M.length>1&&M.length<8&&I.length?melange([...M,...I.slice(0,M.length<4?3:2)]):null};
 
+// Répartit assembler, parler et écrire : la forme la moins utilisée d'abord, jamais trois fois la même de suite
+const habille=ex=>{const n={tuiles:0,voix:0,'':0},der=[];return ex.map(q=>{if(q.sens!='dz'||['dictee','ecoute'].includes(q.genre)||q.forme!=null){der.push(null);return q}
+ const t=['trou','mot','conj'].includes(q.genre)?null:tuiles(q),l=melange(['voix','',...(t?['tuiles']:[])]).filter(f=>!(der.length>1&&der.at(-1)===f&&der.at(-2)===f)).sort((a,b)=>n[a]-n[b]),f=l[0];n[f]++;der.push(f);return f=='tuiles'?{...q,forme:f,tuiles:t}:f?{...q,forme:f}:q})};
+
 const creer=o=>{
  const{$,esc,svg,foot,can}=o,E=WahExercices,L=WahLangue,K=WahSuivi,P=EPREUVES,W=()=>o.etat().w,auj=()=>o.jour(),dit=ar=>o.sonActif()&&can(ar);
  const ici=Q=>o.courant()==Q,apres=(Q,ms,f)=>{const c=Q.pas=(Q.pas||0);setTimeout(()=>{if(ici(Q)&&Q.pas==c)f()},ms)},cran=Q=>{Q.pas=(Q.pas||0)+1;o.tais()};
@@ -193,5 +197,5 @@ const creer=o=>{
   if(d.ex){agitD(Q,d.ex);return 1}if(d.ecopie!=null){copie();return 1}return 0};
  const changeE=(e,Q)=>{if(e.id=='vm'){Q.v=e.value;Q.avant='';libre(Q,1)}if(e.id=='devine'){Q.devine=e.checked;libre(Q)}};
  return{dAccueil,montre,clic,invite,change:changeE}};
-return{creer,trajet,courses,memeListe,convient,tuiles}})();
+return{creer,habille,trajet,courses,memeListe,convient,tuiles}})();
 if(typeof module!='undefined')module.exports=WahEpreuves;

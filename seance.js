@@ -10,7 +10,7 @@ const creer=o=>{
  const titre=q=>E.PAR[q.lecon]?.t||q.titre||'';
  const EP=WahEpreuves.creer(o);let filtre='tout';
  // Trois façons de répondre qui alternent : assembler, écrire, parler. Écrire reste la preuve, le reste évite la page de devoirs
- const FORMES=['tuiles','','voix'],habille=ex=>{let k=Math.floor(Math.random()*2);return ex.map(q=>{if(q.sens!='dz'||['dictee','ecoute'].includes(q.genre)||q.forme!=null)return q;const f=FORMES[k++%3],t=f=='tuiles'&&!['trou','mot','conj'].includes(q.genre)?WahEpreuves.tuiles(q):null;return f=='tuiles'?(t?{...q,forme:f,tuiles:t}:q):f=='voix'&&q.genre!='trou'?{...q,forme:f}:q})};
+ const habille=WahEpreuves.habille;
 
  // ---- Accueil : la séance du jour, composée pour cette personne
  const prochaine=()=>E.LECONS.find(l=>etatDe(l.id)<3&&(!W()['#'+l.id]?.n||etatDe(l.id)<2))||E.LECONS.find(l=>etatDe(l.id)<3)||E.LECONS[0];

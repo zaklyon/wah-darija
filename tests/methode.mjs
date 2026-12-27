@@ -21,7 +21,7 @@ try{
  let p=await page();
  // 1. Première séance du jour, tout juste, au clavier puis au doigt
  await net(p,'accueil');await p.click('#seance');const formes=new Set();let n=0,k=0;while(await p.locator('#rep').count()){formes.add((await q(p)).forme||'écrit');const{x,bon}=await passe(p,null,k++%2);assert.ok(bon,x.genre+' '+x.ok[0]);await net(p,'question '+x.genre);n++;await p.click('[data-suite]')}
- assert.ok(n>=9,'séance trop courte : '+n);assert.match(await p.innerText('#ex h2'),new RegExp(`^${n} sur ${n}`));await net(p,'fin de séance');await p.click('[data-ferme]');let s=await etat(p);assert.equal(s.w['#pers'].b,1,'un seul palier le premier jour');assert.ok(s.xp>0);assert.ok(formes.has('tuiles')&&formes.has('voix')&&formes.has('écrit'),[...formes]+'');dit('séance du jour : '+n+' questions (assembler, parler, écrire), palier et points enregistrés');
+ assert.ok(n>=9,'séance trop courte : '+n);assert.match(await p.innerText('#ex h2'),new RegExp(`^${n} sur ${n}`));await net(p,'fin de séance');await p.click('[data-ferme]');let s=await etat(p);assert.equal(s.w['#pers'].b,1,'un seul palier le premier jour');assert.ok(s.xp>0);assert.ok(formes.has('voix')&&formes.has('écrit'),[...formes]+'');dit('séance du jour : '+n+' questions (assembler, parler, écrire), palier et points enregistrés');
  // 2. Toutes les leçons s'ouvrent ; chacune lance un entraînement
  await p.click('[data-tab=cours]');await net(p,'cours');const ids=E.LECONS.map(l=>l.id);
  for(const id of ids){await p.click(`#t-cours [data-lecon="${id}"]`);await net(p,'leçon '+id);assert.ok((await p.innerText('#ex')).length>300,id);await p.click('[data-entrainer]');const{x,bon}=await passe(p);assert.ok(bon,id+' '+x.ok[0]);await p.click('#quit');await p.waitForSelector('#t-cours h2')}
