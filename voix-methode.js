@@ -1,6 +1,9 @@
 // Voix de la méthode : { fichier de voix/ : 'identifiants' }. Écrit par l'outil de production, lu par app.js.
 const VOIX_METHODE={
-c:'v10nz6av v118cpgw v11x4v6c v13z8paz v14cl2xx v17cj0zx v17o8ypc v17qvxr6 v188lt0a v18p7od v194gfjm v19lf602 v1at79wo v1bthg85 v1fkrwpb v1gf2wxb v1gfa91m v1idgyyp v1joxv4 v1kjlz2s v1kujdpb v1mjbd4u v1msa8nh v1n6jxlj v1nnhq2a v1qh0a74 v1rcuoct v1su00i5 v1unbhc9 v1v9mgup v1vqt4wd v1vxc1i0 v1wntt3m v1yz4539 v3bicvc v4o3s3z v5kw9qd v6t77hz v7h7744 v8he7ng v8r39xs vbbhxzs vbexyk6 vcav8j3 vdc5c7z vdmt5d3 vej9bjn vf0i9ef vfqdupv vhogl5w vj7jzg8 vjuzhld vkuhcou vmhoeq1 vplthhg vqhlgbe vrylvbo vsnil1x vsnok4h vt9edn4 vtmu2l5 vu4tb5q vuzapgo vvg2h82 vvynjml vx7ar1t vxj10n2 vynt87s vz88e91',
+c:'v118cpgw v14cl2xx v153jf2h v15y87x8 v16n1lsu v17o8ypc v19lf602 v19rhbf2 v1bthg85 v1gf2wxb v1gfa91m v1hlgioj v1i1ntc5 v1k98rfs v1kdigt1 v1mm49d9 v1msa8nh v1o9fc1j v1p6gijw v1qh0a74 v1r3cl31 v1unbhc9 v1vqt4wd v1vxc1i0 v1wntt3m v1y9g82v v1ykqc4d v1yz4539 v1z11c3d v20y3nx v3dbqi6 v5f7680 v5kw9qd v6t77hz v8he7ng v8r39xs vb0jnfo vbpwlht vcav8j3 vdmt5d3 ve83i69 vej9bjn vf3xhus vfgt9su vin3eyf vj1hpz0 vj7jzg8 vkuhcou vmhoeq1 vqhlgbe vqrm3t9 vrylvbo vsnok4h vt9edn4 vtmqxcg vtmu2l5 vuzapgo vvrts7r vw11x7m vx7ar1t vyyyaqg vz88e91',
+e0:'v1cho9yp v1chq3es v1ebiwnd v1ebmw36 v1f4gtaq v1h6nq1x v1smk0xu v1t8eydo v1tu3pfj v1uog75s v1uwf25n v1ynmd3y v5ulkwa v8nrfoq v8o2b7h v8o2cpq v8o8qbq v8oa1z6 v8oa4yt vcim48i vcio9xj vcqs5te vk6yhmk vkhq66h vlsbwma vlscb3u vlscbdo vlscg0q vmncrgy vu13g7d vuoo95s vv8jimr vv8mqli',
+e1:'v12r4tha v12rbqe8 v1c5ajj6 v1i9s4wd v1l1vfhn v1qsy405 v1qt2484 v1sf9dxq v1sn5a2l v2dhtoe v5y71cz vay7s9h vd9hqp8 vd9ygf0 vfaalp0 vj63vqt vj6d7qn',
+e2:'v100j32l v10b2js5 v10f6ax8 v11jbkzv v12n3mjx v12vhaow v13xw9w v1558o9c v15n7p9z v168kpay v16o5o6n v17fwy1c v17u2q9i v18mxkiv v18o94s9 v19jjnvf v1b6i3cf v1ctq3x6 v1d4b2qf v1dmay0x v1ds2thn v1dudo28 v1gf1b8n v1i7cta0 v1ijvgch v1k44bay v1l89sep v1lhhdq0 v1npmkne v1plfqyb v1q1ijre v1r325i4 v1uvpmmy v1wukz7b v1xgdhkp v2ze41o v55dxm7 v87ymah v8ufvmu v932vqo vb7vrkv vboz38s vbvos9m vc3ul9i vi4w7ca viifsf4 vjhx7m4 vjp8e13 vlpuajx vo40nrd volaxse vpwvbi6 vqc5vxp vrkpezv vrugy2j vs6b0qe vs776sb vtp3ift vvwshg1 vxf5hav vxjtzd5',
 l0:'v12eipcb v18bm70q v3def0u v923xfx',
 l1:'v12mdlhs v14fc4t4 v1kpv2y9 v8jkpoy vdsnzgq vgcdfui vhfagf7 vtgmjbf vvcsflf vxpdahm vxxnpg',
 l2:'v11wl3bm v1kuhqmg v1rmmm5i v7x1og8 vdv7ilw vl8cyjr vpz1wsq vr7rjzo',
@@ -12,7 +15,16 @@ m2:'v107fxq v11udbf7 v14qaj1l v19l04p0 v1cyo60y v1gkybi v1he285j v1j2tcb v1mp6v3
 m3:'v1077g7e v10g277o v13d9y5j v18rtlw6 v1b0vvx6 v1blum7a v1clzedg v1gkioyy v1h8crox v1hmtoty v1j2tmiq v1jn5iah v1m7cloy v1mecyqn v1pehwj0 v1x6wfbr v1xnc6ch v1yq1cap v1yu8r6h v5jqw1h vallazg vbchrv4 vddtb6r vdwt5ao vi66ao9 vi8u6lu vpqv161 vptmmut vqji1th vs5j0zg vsxx8nd vtuxlea vubqlar vvl8jl9 vw9t1ll vykrj2z',
 m4:'v17pbvdp v1gui5xs v1h3i1iq v1nm2lrx v1piu3mw v2efpqd v6egf7s vgd25ew vhfvzhv vq38v0q vx92e9a vyysw0z',
 m5:'v101p3wg v101q6kc v14e9y3w v17ab5i8 v1fo5kcs v1gp5qr0 v1hjcmue v1knnr5e v1mhvbwl v1nesms3 v1sbfmrd v1sgw1su v1x2ytbm vdm5itn vhjlz4g vjhu01y vjoay2v vk0ep05 vqgbb8e vsezhre vtmpg16 vvpnnmd vzw9pb5 vzwwvfk',
-e0:'v109mf1y v10d4p0y v10qowjd v12r53vz v13cd7b0 v13cd9uk v13jt4hr v17cj8fo v1a2dh2o v1brqxnk v1i4tfx5 v1i5rh4g v1isxiz1 v1jgyyuc v1qiiqan v1rh1ibl v1slkwfx v1smk0xu v1sp36ex v1t8eydo v1tu3pfj v1uwf25n v1whyji0 v1wkgt64 v1xels9y v1y2jm3u v1ynmd3y v508y7v v5ulkwa v7nkbnk v8nrfoq v8o2cpq v8oa4yt v8wgkef v9g2zrh va2v5am vdk82vu vji1c9y vjruwc8 vjs5hqb vjsacp8 vk6yhmk vkhq66h vlscb3u vlscg0q vm0hxeh vm0mlb6 vsmgk9h vsyx5e3 vu13g7d vuoo95s vyysd1k vz8gkbz vzgplom',
-e1:'v1c5ajj6 v1d5x0ka v1i9s4wd v1l1vfhn v1qsy405 v1qt2484 v5y71cz vay7s9h vfaalp0',
-e2:'v100j32l v10b2js5 v10f6ax8 v11jbkzv v12n3mjx v12vhaow v13xw9w v1558o9c v15n7p9z v168kpay v16o5o6n v17fwy1c v17u2q9i v18mxkiv v18o94s9 v19jjnvf v1b6i3cf v1ctq3x6 v1d4b2qf v1dmay0x v1ds2thn v1dudo28 v1gf1b8n v1i7cta0 v1ijvgch v1k44bay v1l89sep v1lhhdq0 v1npmkne v1plfqyb v1q1ijre v1r325i4 v1uvpmmy v1wukz7b v1xgdhkp v2ze41o v55dxm7 v87ymah v8ufvmu v932vqo vb7vrkv vboz38s vbvos9m vc3ul9i vi4w7ca viifsf4 vjhx7m4 vjp8e13 vlpuajx vo40nrd volaxse vpwvbi6 vqc5vxp vrkpezv vrugy2j vs6b0qe vs776sb vtp3ift vvwshg1 vxf5hav vxjtzd5'};
+pami:'v169r8wv v1abz84 v1ewyt0p v1gho1s8 v1hl60fh v1huld73 v1lrb3ro v1m1x2s6 v1niug1a v1suxw7v v1w2jg7b v1wxxkwt v1yhu967 v1yu7i1d v2r3z0w v3p9b0o v6k36u9 v6y28pd vdcr4z5 vdcz3fq vfg5fgh vg3srtr vh0u9yf vnsr9kv vvetg0z vwlmyn7 vya9ibk vzbz231',
+pchauffeur:'v197elf4 v1nd406v v1v5clto v1vpf00l varqdix vcj9882',
+pinvitee:'v19ije9n v1y3dxcs v1yiixeu vlo8ywh vsx0r1a',
+pmami:'v19cr4ya v1b0hjwv v1bhzhh9 v1dmebbw v1ggyjl6 v1npzph2 v1rns5kv v1sgruvd v3n3ciw v4nvbe2 v6fz1yf v7t9zea vjrm94b vlwgq6f vnwptgs vrfsg7x vwd843w vxp7x0z vzfbvt4',
+pmarchand:'v100jzok v11cpsmb v12nvmmc v13np1zw v141pyd0 v14vwjkj v1736ncf v18ucl7i v1av7e3d v1e8hwg8 v1fa9lug v1fwdszu v1kfhbqf v1mxms54 v1s7wmdl v1uvqesw v1xb9fkc v2yp9nj v450jnk v5oteim v8fpi4o v8io40q v9sp6ou vif8na0 vk0lx5t vl3la3p vlp13b vmq7jv2 vo4y3ee vshm7z3 vux6q1h',
+poncle:'v11j2d10 v14qabjv v14tullo v15x6q01 v161bv3n v1b2ofqu v1j8g6db v1odd1rr v1ps5dti v1s44g37 v45pcpe v4xjkkx v6bkjxp vfulrh2 vh3gv5u vj03til vo8l36h vumam0o vurvf4h vvgbh08',
+ppassante:'v10cgh0q v117yepd v1a4xrfd v1asgk78 v1ckrn62 v1hm6dgj v1ikye5n v1jeg9tx v1qubfh8 v1vg9ueo v8vklsz vbljesr vmfq1kh vmnsa5h vwg7bqa vwnpucn',
+ppharmacienne:'v1x3pjp2 vqxlamf vtkrt0z vuhec4g vzm0p6a',
+pserveur:'v18e0mv8 v1957y60 v1clm2d6 v1ovv4t9 v1r1j489 v1voyd3f v1woqyrw v1xyxsy8 vlcuc67 vozbz63 vqij3in vqyc51f vrvbr8w',
+ptante:'v10nj7v4 v11p5dr6 v14ulac1 v16de6dc v1bk6jou v1g6527s v4qzuz4 v5io4ms v729t8u vbub6mz vc3dfu9 vfvkjbq vn9ugsl vpcsh69',
+pvoisine:'v1djo7uf v1g2emzv v1gmka49 v5m8ekg v84w1sm',
+pyemma:'v13402so v1a4hmdx v1dau0fy v1ej1ao1 v1jbygfs v1lspco1 v1qt50bb v1rnn9aq v1so3k1x v1v2diqh v1yv2pmv v4nh3s7 v4tuui5 v55sg5 v8bzjki vaj0mo ve562bp vesgq41 vgg5h17 vhmxlwi vj066x9 vjicxk7 vk60pws vw1r78k vy36qxd vzqivmj'};
 if(typeof module!='undefined')module.exports={VOIX_METHODE};
