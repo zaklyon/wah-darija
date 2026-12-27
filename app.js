@@ -1,5 +1,5 @@
 // Page et scripts viennent de deux versions différentes (cache du navigateur) : on recharge une fois.
-if(typeof WahSeance=='undefined'||typeof WahExercices=='undefined'||typeof VOIX_METHODE=='undefined'||!document.getElementById('t-cours')||typeof ATELIERS==='undefined'||typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
+if(typeof WahSeance=='undefined'||typeof WahExercices=='undefined'||typeof WahEpreuves=='undefined'||typeof EPREUVES=='undefined'||typeof VOIX_METHODE=='undefined'||!document.getElementById('t-cours')||typeof ATELIERS==='undefined'||typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
 else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -57,6 +57,9 @@ const enc=f=>{const o=new Uint8Array(f.length);for(let i=0;i<f.length;i++){let x
 const dec=b=>{const s=atob(b),o=new Float32Array(s.length);for(let i=0;i<o.length;i++){const u=~s.charCodeAt(i)&255,e=u>>4&7,x=((u&15)<<3)+132<<e;o[i]=(u&128?132-x:x-132)/32767}return o};
 const wav=f=>{const v=new DataView(new ArrayBuffer(44+f.length*2)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+f.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,f.length*2,true);for(let i=0;i<f.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,f[i]))*32767,true);return URL.createObjectURL(new Blob([v],{type:'audio/wav'}))};
 const load=async ar=>{const v=V,k=cle(ar);if(k&&!mem[k]){const d=await v.lit(k).catch(()=>null);if(v!=V)return;if(d?.a&&!mem[k])mem[k]=wav(dec(d.a))}return mem[k]};
+// Safari n'autorise un son que pendant un toucher. Le premier toucher joue donc un silence : la même balise pourra ensuite parler plus tard (« En direct », réflexe…).
+let ouvert=0;const deverrouille=()=>{if(ouvert||!S.snd||!au.paused)return;ouvert=1;au.src='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==';au.play().catch(e=>{if(e?.name=='NotAllowedError')ouvert=0})};
+for(const n of['touchend','click'])document.addEventListener(n,deverrouille,true);
 const playU=(u,slow)=>new Promise(r=>{au.onended=au.onpause=()=>r(true);au.onerror=()=>r(false);au.src=u;au.defaultPlaybackRate=au.playbackRate=slow?.7:1;au.play().catch(e=>r(e?.name=='AbortError'))});
 const say=async(ar,slow)=>{if(!S.snd)return;hush();const me=run,u=real(ar)?mem[cle(ar)]||await load(ar):null;if(run!=me)return;if(u)return playU(u,slow);if(gen(ar)){const g=PK[cid(ar)]||await genU(ar);if(run!=me||g&&(await playU(g,slow)||run!=me))return}if(voice)return synth(ar.replace(/ڨ/g,'گ'),voice,slow?.55:.85);if(tts)return ctts(ar.replace(/ڨ/g,'گ'),slow?.7:.95)};
 const sayFr=async t=>{if(!S.snd)return;hush();t=t.replace(/\(.*?\)/g,'');if(frv)return synth(t,frv,1);if(tts)return ctts(t,1)};
@@ -95,7 +98,7 @@ const draw=()=>{
  [...TABS,['fam']].forEach(t=>$('t-'+t[0]).hidden=tab!=t[0]);
  ({path:dPath,cours:seance.dCours,rev:dRev,lex:dLex,fam:dFam,me:dMe})[tab]()};
 const dPath=()=>{
- seance.dJour();
+ (seance.dJour(),seance.dEp());
  const c=curI(),n=NODES[c],u=n&&COURSE[n.u];
  const chapter=n?NODES.filter(x=>x.u===n.u):NODES;
  const count=chapter.filter(x=>isDone(x.id)).length;
@@ -355,7 +358,7 @@ const recallAnswer=e=>{
 
 // ---- Méthode (seance.js)
 const seance=WahSeance.creer({$,esc,svg,spk,can:ar=>real(ar)||gen(ar),load,foot:(h,c)=>foot(h,c),micro:{get url(){return micro.url},jette:()=>micro.jette(),arreter:()=>micro.arreter()},micB:()=>micB(),
- say:(ar,lent)=>{ftok++;return say(ar,lent)},tais:()=>{ftok++;hush()},bip:beep,etat:()=>S,jour:()=>day(),garde:()=>save(),gagne:n=>{gain(n);save()},sonActif:()=>S.snd,ouvre:x=>{ftok++;hush();open(x)},ferme:()=>close()});
+ say:(ar,lent)=>{ftok++;return say(ar,lent)},courant:()=>Q,tais:()=>{ftok++;hush()},bip:beep,etat:()=>S,jour:()=>day(),garde:()=>save(),gagne:n=>{gain(n);save()},sonActif:()=>S.snd,ouvre:x=>{ftok++;hush();open(x)},ferme:()=>close()});
 // Clavier d'iPhone : la fenêtre de leçon suit la partie visible de l'écran, le bouton reste au-dessus des touches
 if(window.visualViewport){const cale=()=>{const v=visualViewport,s=$('ses');s.style.height=v.height+'px';s.style.top=v.offsetTop+'px';s.style.bottom='auto'};visualViewport.addEventListener('resize',cale);visualViewport.addEventListener('scroll',cale)}
 
@@ -368,7 +371,7 @@ const btn=(t,dis)=>`<button class="cta" id="act" ${dis?'disabled':''}>${t}</butt
 const bub=(dz,ar,noSay)=>`<div class="say"><div class="bub">${noSay?'':spk(ar)}<div><span class="dz">${esc(dz)}</span><span class="ar">${ar}</span></div></div></div>`;
 const soft=()=>['dlg','free','voix','study','meth'].includes(Q.kind);
 const hd=()=>{$('pbar').style.width=(Q.kind=='voix'?0:Q.kind=='free'?Q.i/Q.items.length:Q.kind=='dlg'?Q.i/COURSE[Q.u].d.l.length:Q.stage=='intro'?0:Math.min(1,Q.ok/Q.n))*100+'%';$('hearts').innerHTML=soft()?'':Array.from({length:Q.max},(_,i)=>`<i class="${i<Q.h?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label',soft()?'':Q.h+' erreurs possibles')};
-const show=()=>{if(Q.kind=='meth')return seance.montre(Q);if(Q.kind==='study'&&Q.stage)return studyView();if(Q.kind==='scene')return sceneView();hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if(Q.stage=='end')return end();if(Q.stage=='rec')return recitV();if(Q.kind=='dlg')return dlg();if(Q.kind=='free')return free();if(Q.kind=='voix')return vox();
+const show=()=>{$('ses').className=Q.ep?'ep-'+Q.ep:'';if(Q.kind=='meth')return seance.montre(Q);if(Q.kind==='study'&&Q.stage)return studyView();if(Q.kind==='scene')return sceneView();hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if(Q.stage=='end')return end();if(Q.stage=='rec')return recitV();if(Q.kind=='dlg')return dlg();if(Q.kind=='free')return free();if(Q.kind=='voix')return vox();
  const e=Q.ex[Q.i];Q.st={v:null,done:false,pick:[]};let b='<h2>'+esc(e.h)+'</h2>';
  if(e.t==='sense'||e.t==='form')return recallView(e);
  if(e.t==='mc'){
