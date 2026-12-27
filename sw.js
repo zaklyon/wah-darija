@@ -2,7 +2,7 @@
 // (voix, polices, bibliothèques, icônes) sont dans un cache à part, gardé d'une version à l'autre.
 // Code modifié : augmenter C. Fichier lourd modifié ou remplacé : augmenter V.
 const C='wah-3',V='wah-lourd-1';
-const CODE=['./','style.css','cours.js','config.js','etat.js','synchro.js','memoire.js','app.js','manifest.webmanifest'];
+const CODE=['./','style.css','cours.js','config.js','etat.js','synchro.js','memoire.js','micro.js','app.js','manifest.webmanifest'];
 const LOURD=['vendor/supabase.js','icons/192.png','fonts/alexandria-arabic-wght-normal.woff2','fonts/alexandria-latin-wght-normal.woff2','fonts/alexandria-latin-ext-wght-normal.woff2','fonts/reem-kufi-arabic-700-normal.woff2',...[...Array(16).keys()].map(i=>'voix/'+i+'.json')];
 const lourd=u=>/\/(voix|fonts|vendor|icons)\//.test(u.pathname),nu=u=>u.origin+u.pathname;
 self.addEventListener('install',e=>e.waitUntil((async()=>{

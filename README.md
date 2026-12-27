@@ -8,6 +8,7 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 - `etat.js` : progression, gains par appareil et fusion (fonctions pures)
 - `synchro.js` : envoi au serveur, conflits et nouveaux essais
 - `memoire.js` : copie locale, un emplacement et un compteur par onglet
+- `micro.js` : réponse orale pendant une leçon, jetée dès qu'on en sort
 - `cours.js` : les leçons, à modifier pour ajouter des mots ou des chapitres
 - `voix/` : une voix par mot et par phrase, un fichier par chapitre
 - `config.js` : adresse et clé **publique** du projet Supabase
