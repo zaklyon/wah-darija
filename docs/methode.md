@@ -41,4 +41,4 @@ Un palier par jour au maximum. Prochaine révision à 1, 3, 7, 16 puis 35 jours.
 - Les conversations suivent des réponses prévues. Une réponse juste mais inattendue peut être refusée : le bouton « même sens, dit autrement » la rattrape.
 - Aucune évaluation de la prononciation.
 - Voix de synthèse, pas de voix de Mosta. Les phrases composées à la demande n'ont pas de son.
-- Tests sous WebKit et dans le simulateur d'iPhone, pas sur un iPhone physique.
+- Safari iOS 26.2 (iPhone simulé d'Apple) affiche et enchaîne tout, décode les voix et garde la progression. Mais ce simulateur ne sait pas relever le doigt, même sur une page témoin avec un seul bouton : le toucher réel, le clavier, le micro et le haut-parleur restent à essayer sur un vrai iPhone.
