@@ -28,10 +28,10 @@ const libre=()=>$('ses').hidden&&!$('dlg').open&&!/^(INPUT|SELECT)$/.test(docume
 let arevoir=false;const rafraichir=()=>{arevoir=!libre();if(!arevoir)draw()},libere=()=>setTimeout(()=>arevoir&&rafraichir());
 $('dlg').addEventListener('close',libere);document.addEventListener('focusout',libere);
 const save=()=>{reprend();ecrit();sync?.modifie()};
-const relie=id=>{sync?.arreter();cloud='attente';const bon=({data,error})=>{if(error)throw error;return data};
+const relie=id=>{sync?.arreter();cloud='attente';const bon=({data,error})=>{if(error)throw error;return data},moi=async()=>{const{data}=await sb.auth.getSession();if(data?.session?.user.id!=id)throw Error('session absente')}; // jamais écrire dans le compte d'un autre
  sync=WahSynchro.creer({canon,lire:()=>S,absorber:x=>{S=merge(S,x);reprend();ecrit();rafraichir()},statut:x=>{cloud=x;if(tab=='me')rafraichir()},
-  charger:async()=>{const d=bon(await sb.from('progress').select('state,version,data').eq('user_id',id).maybeSingle());return{version:Number(d?.version||0),etat:d?.state||null,ancien:d?.data||null}},
-  ecrire:async(e,v)=>{const[d]=bon(await sb.rpc('save_progress',{p_state:e,p_version:v}));return{ok:d.ok,version:Number(d.version),etat:d.state}}});sync.relire()};
+  charger:async()=>{await moi();const d=bon(await sb.from('progress').select('state,version,data').eq('user_id',id).maybeSingle());return{version:Number(d?.version||0),etat:d?.state||null,ancien:d?.data||null}},
+  ecrire:async(e,v)=>{await moi();const[d]=bon(await sb.rpc('save_progress',{p_state:e,p_version:v}));return{ok:d.ok,version:Number(d.version),etat:d.state}}});sync.relire()};
 // Vocaux des proches (vocaux.js). V = ceux du compte ouvert ; une opération qui attend garde le V de son départ.
 const mem={},lache=k=>{if(mem[k])URL.revokeObjectURL(mem[k]);delete mem[k]},lacheTout=()=>Object.keys(mem).forEach(lache);
 const idb=new Promise((ok,no)=>{try{const q=indexedDB.open('wah',1);q.onupgradeneeded=()=>q.result.createObjectStore('voix');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});idb.catch(()=>{});
@@ -289,14 +289,22 @@ const dFam=done=>{const h=x=>$('t-fam').innerHTML='<h2>Famille</h2>'+x,inv=invit
 const shareIt=async(t,u,b)=>{try{if(navigator.share)return await navigator.share({title:'Wah, darija de Mosta',text:t,url:u})}catch(e){if(e?.name=='AbortError')return}try{await navigator.clipboard.writeText(t+' '+u);b.textContent='Lien copié'}catch(e){modal(`<p style="overflow-wrap:anywhere">${esc(u)}</p><div class="row"><button class="ghost" data-x>Fermer</button></div>`)}};
 // Changement de personne : chacun sa copie. La progression sans compte n'est reprise qu'à la création d'un compte.
 // Rien de ce que faisait la personne précédente ne doit servir à la suivante : leçon, micro, lecture, fenêtre de confirmation.
-// Au chargement, retrouver sa propre session n'est pas un changement : une leçon déjà commencée continue.
-let connu=false;
 const quitte=()=>{if(Q)close();micro.jette();hush();au.onpause?.();au.removeAttribute('src');au.load();$('ex').innerHTML='';foot('')};
-const session=async s=>{const u=s?.user,change=connu;connu=true;if((u?.id||null)==(me?.id||null))return;if($('dlg').open)$('dlg').close();$('dlg').innerHTML='';if(change||Q?.kind=='voix')quitte();sync?.arreter();sync=null;fam=null;board=[];famSt='';
+const session=async s=>{const u=s?.user;if((u?.id||null)==(me?.id||null))return;if($('dlg').open)$('dlg').close();$('dlg').innerHTML='';quitte();sync?.arreter();sync=null;fam=null;board=[];famSt='';
  if(u){me={id:u.id,email:u.email,name:u.user_metadata?.name||'Moi'};const q=':'+u.id;let take=false;try{take=localStorage.getItem('wah-take')==u.email?.toLowerCase()}catch(e){}jdel('wah-take');
   if(take&&!M.cles('wah2'+q).length&&!jget('wah1'+q)){M.deplacer('wah2','wah2'+q);const g=jget('wah1');if(g){jset('wah1'+q,g);jdel('wah1')}}qui=q;ouvreVoix();if(take)try{V.recueille()}catch(e){}}else{me=null;qui='';ouvreVoix()}
  readS();if($('ses').hidden)draw();if(u){relie(u.id);const{data}=await sb.from('profiles').select('name').eq('id',u.id).maybeSingle();if(data&&me?.id==u.id){me.name=data.name;rafraichir()}}};
-const sortir=async()=>{sync?.arreter();await sb.auth.signOut({scope:'local'});return session(null)};
+// Hors connexion avec un jeton expiré, Supabase refuse de déconnecter : on retire la session nous-mêmes, et on ignore
+// le renouvellement qui aboutirait après coup (parti).
+let parti='',cleSes='';
+const sortir=async()=>{sync?.arreter();parti=me?.id||'';await Promise.race([sb.auth.signOut({scope:'local'}).catch(()=>{}),wait(4000)]);jdel(cleSes);return session(null)};
+// Profil déjà connu de l'appareil, lu sans réseau. L'attendre de Supabase peut durer plusieurs secondes, ou ne jamais arriver
+// hors connexion : la leçon partirait alors dans le profil sans compte.
+const memorise=()=>{const u=jget(cleSes)?.user;return u?.id?{user:u}:null};
+const recoit=async(ev,s)=>{
+ if(parti&&s?.user.id==parti&&/TOKEN_REFRESHED|INITIAL/.test(ev)){jdel(cleSes);sb.auth.signOut({scope:'local'}).catch(()=>{});return}parti='';
+ if(!s&&me&&memorise()?.user.id==me.id)return; // pas de réseau pour renouveler le jeton : la même personne est toujours là
+ await session(s);if(ev=='TOKEN_REFRESHED')sync?.relire();if(ev=='PASSWORD_RECOVERY'&&s&&me?.id==s.user.id)nouveauM()};
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button.cta,button.ghost');b.disabled=true;try{
  if(f.id=='fa'){const up=!!f.dataset.up,email=$('aE').value.trim(),password=$('aP').value;$('aM').textContent='';if(up)localStorage.setItem('wah-take',email.toLowerCase());const r=up?await sb.auth.signUp({email,password,options:{data:{name:$('aN').value.trim()}}}):await sb.auth.signInWithPassword({email,password});
   if(r.error){try{localStorage.removeItem('wah-take')}catch(x){}throw r.error}if(!r.data.session){$('aM').textContent='Compte créé. Confirme ton adresse avec le lien reçu par e-mail, puis connecte-toi.';return}await session(r.data.session);$('dlg').close();if(invite()){tab='fam';draw()}}
@@ -325,8 +333,9 @@ addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire()
 // Page ressortie du cache du navigateur : son verrou a pu être repris par une autre, elle change de compteur
 addEventListener('pageshow',e=>{if(e.persisted){M.ouvrir('wah2'+qui);reprend();rafraichir();sync?.relire()}});
 addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend();rafraichir();sync?.modifie()});
-{const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){sb=supabase.createClient(c.url,c.key);let perime=/error_code=otp_expired/.test(location.hash);if(perime)history.replaceState(null,'',location.pathname);
- sb.auth.onAuthStateChange((ev,s)=>setTimeout(async()=>{await session(s);if(ev=='PASSWORD_RECOVERY'&&me?.id==s?.user.id)nouveauM();else if(perime){perime=false;modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}},0))}}
+{const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){cleSes='sb-'+c.url.replace(/^https?:\/\//,'').split('.')[0]+'-auth-token';sb=supabase.createClient(c.url,c.key,{auth:{storageKey:cleSes}});session(memorise());
+ if(/error_code=otp_expired/.test(location.hash)){history.replaceState(null,'',location.pathname);modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}
+ sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>recoit(ev,s),0))}}
 draw();hash();
 
 {const u=String(NODES[curI()]?.u??0);if(Object.values(GEN).includes(u))pack(u)}
