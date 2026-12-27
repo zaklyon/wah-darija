@@ -28,3 +28,18 @@ Garder une forme partagée avec d'autres régions quand elle s'entend aussi à M
 - **Nouveau contenu** : l'ajouter à la fin d'une leçon ou du cours, jamais au milieu : les étapes sont repérées par leur position. Puis `npm run identifiants`.
 
 `npm test` échoue si un identifiant disparaît, si une étape change de place ou si une voix manque.
+
+## Cours et transformations
+
+Les 48 fiches dans `ateliers.js` suivent les leçons, dans le même ordre. Les tournures courtes et les exercices de transformation sont des modèles pédagogiques. Ils ne constituent pas une transcription d’enregistrements de locuteurs de Mostaganem. Chaque fiche reprend un exemple sonore de la leçon. Les formes nouvelles des tableaux n’ont pas toutes de voix.
+
+Repères consultés dans [Moscoso García, 2021, étude d’une méthode écrite à Mostaganem dans les années 1970](https://rodin.uca.es/bitstream/handle/10498/25575/7977-Texto%20del%20art%C3%ADculo-37083-1-10-20210803.pdf?isAllowed=y&sequence=1).
+
+- § 2.2.1 et 2.2.4 – marques du féminin et du pluriel, variations des verbes.
+- § 2.2.8 – emploi de ghadi et possibilité de situer une action future par le contexte.
+- § 2.3.2 – pronoms personnels et formes suffixées.
+- § 2.4.1 à 2.4.4 – possession, ra- et négation nominale.
+
+Les exemples utilisent la transcription pratique du cours. Les tableaux de « voir » et « travailler » réemploient les modèles de `cours.js`. Les autres paradigmes et les consignes restent à confronter à l’usage actuel en famille. Ne pas traiter une forme absente du corrigé comme nécessairement fausse.
+
+Pour la relecture, faire varier une seule chose à la fois (personne, nombre, temps ou polarité), demander une formulation spontanée avant de montrer le modèle, puis vérifier les deux variantes à l’oral. Dans une réponse écrite, séparer par | les variantes acceptées. Ne pas supprimer les finales qui changent la personne.

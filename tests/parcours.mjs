@@ -57,6 +57,33 @@ try{
   assert.equal(await page.innerText('#hLesson'),'Ça va ?');
   await page.ctx.close();dit('accueil mobile et entraînement oral sans modifier les points ni le suivi');
  }
+ // Catalogue, correction de personne, rappel différé et réponse sans clavier.
+ {
+  const page=await appareil(),before=await etat(page);
+  await page.setViewportSize({width:320,height:680});
+  await page.click('#subjects [data-subject="0"]');
+  await page.click('[data-sheet="29"]');
+  assert.equal(await page.locator('.sheet dd').count(),8);
+  assert.match(await page.innerText('.sheet'),/tekhdmi/);
+  await page.click('[data-train]');
+  await page.fill('#attempt','tekhdem');await page.click('#act');
+  assert.match(await page.innerText('#ex'),/tu · homme/);
+  assert.match(await page.innerText('.answer'),/tekhdmi/);
+  await page.click('[data-g="0"]');
+  await page.fill('#attempt','tekhdmou');await page.click('#act');
+  assert.match(await page.innerText('#ex'),/Forme reconnue/);
+  await page.click('[data-g="2"]');
+  assert.match(await page.innerText('.task'),/femme/);
+  await page.fill('#attempt','TEKHDMI !');await page.click('#act');await page.click('[data-g="2"]');
+  assert.equal(await page.locator('.recap').count(),2);
+  await page.click('#quit');assert.deepEqual(await etat(page),before);
+  await page.click('#next');assert.match(await page.innerText('.sheet'),/Saluer et répondre/);
+  await page.click('#act');assert.ok(await page.isVisible('.recall'));
+  assert.equal(await page.locator('[data-o]').count(),0);
+  await page.click('#act');assert.ok(await page.isVisible('.answer'));
+  await page.click('[data-g="2"]');await joue(page);assert.equal(await xp(page),15);
+  await page.ctx.close();dit('cours libres, accord, reprise ciblée et leçon sans QCM');
+ }
  // Les situations restent accessibles même si le parcours est encore vierge.
  {
   const page=await appareil(),turn=k=>page.click('[data-turn="'+k+'"]');
@@ -64,17 +91,22 @@ try{
   await page.setViewportSize({width:320,height:680});
   await page.click('[data-scene="0"]');
   assert.match(await page.innerText('.task'),/prix au kilo/);
-  await turn('help');await page.click('[data-pick="1"]');
-  assert.match(await page.innerText('.contrast'),/trop cher/);
-  assert.match(await page.innerText('.example'),/Ch7al el-kilo/);
-  assert.match(await page.innerText('.tip'),/combien/);
-  await turn('next');
-  for(let i=0;i<2;i++){await turn('reveal');await turn('known')}
+  await turn('help');assert.match(await page.innerText('.tip'),/Ch7al/);
+  assert.equal(await page.locator('[data-pick]').count(),0);
+  await turn('reveal');assert.match(await page.innerText('.example'),/Ch7al el-kilo/);
+  await turn('again');for(let i=0;i<2;i++){await turn('reveal');await turn('known')}
   await turn('retry');assert.match(await page.innerText('.eyebrow'),/1 sur 1/);
-  await turn('help');await page.click('[data-pick="0"]');await turn('next');
+  await turn('reveal');await turn('known');
   assert.equal(await page.locator('[data-turn=retry]').count(),0);
   await turn('swap');assert.equal(await page.locator('[data-pick]').count(),3);
   assert.ok(await page.isVisible('.situation [data-slow]'));
+  assert.ok((await page.locator('[data-pick]').allInnerTexts()).every(s=>s.includes('kilo')));
+  await page.getByText('Combien le demi-kilo ?', {exact:true}).click();
+  assert.match(await page.innerText('.contrast'),/demi-kilo/);
+  assert.match(await page.innerText('.tip'),/combien/);
+  await turn('next');await page.click('[data-pick="0"]');await turn('next');
+  await page.click('[data-pick="0"]');await turn('next');await turn('retry');
+  assert.match(await page.innerText('.eyebrow'),/1 sur 1/);
   await page.click('#quit');await page.click('#moreLabel');
   await page.click('[data-scene="15"]');await turn('reveal');
   assert.match(await page.innerText('.example'),/asli men Mosta/);
@@ -217,7 +249,7 @@ try{
  await sort(p);await revient('LinaB');assert.match(await vues('0-0'),/: 1 sur 11/);dit('vocaux : voix privée et voix partagée gardées toutes les deux, message exact');await p.ctx.close();
  // 6. Hors connexion, avec le vrai service worker
  p=await appareil('allow');for(let i=0;i<80&&!await p.evaluate(async()=>!!navigator.serviceWorker.controller&&!!await caches.match('voix/15.json'));i++)await p.waitForTimeout(150);
- await p.ctx.setOffline(true);await p.reload();await p.waitForTimeout(300);await p.click('[data-scene="2"]');await p.click('[data-turn="reveal"]');assert.match(await p.innerText('.example'),/Nehder/);await p.click('#quit');await p.click('#next');assert.equal(await p.evaluate(()=>fetch('voix/9.json').then(r=>r.json()).then(x=>x.length>30)),true);await joue(p);assert.equal(await xp(p),15);dit('mode avion : rechargement, voix et leçon');
+ await p.ctx.setOffline(true);await p.reload();await p.waitForTimeout(300);await p.click('#subjects [data-subject="1"]');await p.click('[data-sheet="1"]');await p.click('[data-train]');await p.waitForSelector('#attempt');await p.click('#quit');await p.click('[data-scene="2"]');await p.click('[data-turn="reveal"]');assert.match(await p.innerText('.example'),/Nehder/);await p.click('#quit');await p.click('#next');assert.equal(await p.evaluate(()=>fetch('voix/9.json').then(r=>r.json()).then(x=>x.length>30)),true);await joue(p);assert.equal(await xp(p),15);dit('mode avion : rechargement, voix et leçon');
  assert.deepEqual(err,[]);dit('aucune erreur JavaScript');
 }finally{await nav.close();s.fermer()}
 process.exit(0);

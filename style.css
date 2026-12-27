@@ -169,3 +169,28 @@ nav button svg{width:23px;height:23px}nav button[aria-current=true]{color:var(--
  #quick,#others{display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .situations button{margin:0}#quick button:last-child{grid-column:1/-1}
 }
+/* Cours et transformations */
+.school{margin-top:22px}
+.school h2{font-size:22px;margin-bottom:12px}
+.subjects,.seg.subjects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.subjects button{font-size:clamp(11px,3.2vw,15px);padding:10px 0;font-weight:600;min-height:48px}
+#subjects button{background:var(--soft);border:1px solid var(--line);border-radius:11px;color:var(--link)}
+#subjects button:active{border-color:var(--link)}
+@media(max-width:350px){.subjects,.seg.subjects{grid-template-columns:1fr}.subjects button{font-size:14px}}
+.subjects+.aside{margin:12px auto}
+.studyList button{width:100%;display:block;text-align:left;border-bottom:1px solid var(--line);padding:14px 0;font-weight:600}
+.studyList small{display:block;color:var(--mute);font-weight:400;margin-bottom:3px}
+.sheet{margin:12px 0 18px;line-height:1.55}
+.sheet h3{font-size:23px;margin-bottom:10px}
+.sheet dl{margin:16px 0}
+.sheet dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sheet dt{color:var(--mute);font-size:14px}
+.sheet dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.sample{padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:14px 0}
+.sample b{color:var(--link)}.sample .ar{font-size:19px}
+.sample .pls{margin-top:10px}.sample .pls button{font-size:14px;padding:8px 12px}
+.wordsTitle{font-size:17px;margin:24px 0 6px}
+#body .recall h2{font-size:23px;line-height:1.35;color:var(--ink);font-weight:600}
+.recall input{margin-top:16px}
+.recall .attempt,.sample .answer{font-size:21px;font-weight:600;overflow-wrap:anywhere}
+.recap{margin:18px 0}.recap strong{display:block;margin-top:8px;color:var(--link)}

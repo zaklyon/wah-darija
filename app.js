@@ -1,5 +1,5 @@
 // Page et scripts viennent de deux versions différentes (cache du navigateur) : on recharge une fois.
-if(typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
+if(typeof ATELIERS==='undefined'||!document.getElementById('subjects')||typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
 else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -107,7 +107,7 @@ const dPath=()=>{
  $('quickReview').textContent=pending>1?`${pending} mots à revoir aujourd’hui`:'1 mot à revoir aujourd’hui';
  $('path').innerHTML=COURSE.map((u,ui)=>{const ns=NODES.filter(n=>n.u==ui),far=NODES.indexOf(ns[0])>c;
  return `${u.n?`<div class="lvl"><b>${u.n[0]}</b>${u.n[1]}</div>`:''}<div class="unit ${far?'far':''}"><div class="uh"><div><h2>${ui+1}. ${u.t}</h2><p>${u.p}</p></div><span class="kufi" aria-hidden="true">${BIG[ui]}</span></div>
- ${far?`<p class="sum">${u.l.map(l=>l.t).join(', ')}${u.r?', un récit':''} et un dialogue</p><button class="skip" data-skip="${ui}">Passer le test pour commencer ici</button>`:ns.map(n=>{const gi=NODES.indexOf(n),st=isDone(n.id)?'done':gi==c?'now':'lock';
+ ${far?`<p class="sum">${u.l.map(l=>l.t).join(', ')}${u.r?', un récit':''} et un dialogue</p><button class="skip" data-skip="${ui}">Test écrit pour commencer ici</button>`:ns.map(n=>{const gi=NODES.indexOf(n),st=isDone(n.id)?'done':gi==c?'now':'lock';
  return `<button class="les ${st}" data-node="${gi}"><i>${svg(st=='done'?'check':st=='lock'?'lock':'play')}</i><span class="t">${n.d?'Dialogue':n.r?'Récit':n.t}<small>${n.d?esc(u.d.n):n.r?esc(n.t):u.l[n.l].w.length+' mots, '+u.l[n.l].s.length+' phrases'}</small></span>${st=='now'?`<em>${c?'En cours':'Départ'}</em>`:st=='lock'?'<span class="sr" hidden>Verrouillé</span>':''}</button>`}).join('')}</div>`}).join('')};
 const lv=k=>{const b=S.w[k]?.b||0;return `<span class="lv" title="Niveau ${b} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=b?'on':''}"></i>`).join('')}</span>`};
 const dRev=()=>{const seen=Object.keys(S.w).filter(k=>BY[k]),d=due(),weak=seen.filter(k=>S.w[k].b<2).length;
@@ -158,34 +158,43 @@ const dMe=()=>{const w=[...Array(7)].map((_,i)=>{const d=day(i-6);return{v:S.day
  <div class="row" style="margin-top:16px"><button class="ghost" id="share">Partager l'app</button><button class="ghost" id="reset">Remettre à zéro</button></div>`};
 
 // ---- Exercices (objets simples)
-const pcs=s=>s.replace(' (rural)','').split(', '),same=(a,b)=>pcs(a.fr).some(x=>pcs(b.fr).includes(x));
-const oth=(w,f,n)=>{const near=WORDS.filter(x=>x[f]!=w[f]&&!same(x,w)&&x.u==w.u),all=near.length>=n?near:WORDS.filter(x=>x[f]!=w[f]&&!same(x,w));return pick(all,n).map(x=>x[f])};
 const mk={
- df:w=>({t:'mc',h:'Que veut dire ce mot ?',dz:w.dz,ar:w.ar,o:shuf([w.fr,...oth(w,'fr',3)]),a:w.fr,k:w.k,say:w.ar}),
- fd:w=>({t:'mc',h:`Comment dit-on « ${w.fr} » ?`,o:shuf([w.dz,...oth(w,'dz',3)]),a:w.dz,k:w.k,dzo:1,sol:w.ar,say2:w.ar}),
- ls:w=>({t:'mc',h:'Que veut dire ce que tu entends ?',ls:1,o:shuf([w.fr,...oth(w,'fr',3)]),a:w.fr,k:w.k,say:w.ar,dz:w.dz,ar:w.ar}),
  ty:w=>({t:'ty',h:'Écris en darija',fr:w.fr,a:w.dz,ar:w.ar,k:w.k}),
  sp:x=>({t:'sp',h:'Dis-le en darija, à voix haute',dz:x.dz,ar:x.ar,fr:x.fr,k:x.k,a:x.dz}),
  pr:ws=>({t:'pr',h:'Associe les paires',au:ws.every(w=>can(w.ar)),p:ws.map(w=>[w.dz,w.fr,w.k,w.ar]),L:shuf(ws.map(w=>w.k)),R:shuf(ws.map(w=>w.k))}),
- bd:(s,pool)=>{const tk=tok(s[0]);return{t:'bd',h:'Traduis cette phrase',fr:s[2],a:s[0],ar:s[1],b:shuf([...tk,...pick([...new Set(pool)].filter(x=>!tk.includes(x)),3)])}},
- st:(s,ss)=>({t:'mc',h:'Que veut dire cette phrase ?',dz:s[0],ar:s[1],say:s[1],o:shuf([s[2],...pick(ss.filter(x=>x[2]!=s[2]),2).map(x=>x[2])]),a:s[2]}),
- fl:(s,pool)=>{const tk=tok(s[0]),c=tk.map((x,i)=>i).filter(i=>tk[i].length>2),i=c[Math.random()*c.length|0];return{t:'mc',h:'Complète la phrase',fr:s[2],gap:tk.map((x,j)=>j==i?null:x),o:shuf([tk[i],...pick([...new Set(pool)].filter(x=>!tk.includes(x)&&x.length>2),2)]),a:tk[i],full:s[0],ar:s[1],say2:s[1]}}};
+ bd:s=>({t:'bd',h:'Reconstruis la phrase',fr:s[2],a:s[0],ar:s[1],b:shuf(tok(s[0]))})
+};
 const tok=s=>s.replace(/[?!.,…]/g,'').split(/\s+/).filter(Boolean).map(x=>/^(Mosta|Yacine|Tigditt|Fransa)$/.test(x)?x:x.toLowerCase());
-const uPool=u=>COURSE[u].l.flatMap(l=>l.s.flatMap(s=>tok(s[0])));
 const hear=()=>S.snd&&(voice||tts||Object.keys(GEN).length);
-const hw=w=>can(w.ar)?mk.ls(w):mk.df(w),hp=(s,all)=>can(s[1])?{...mk.st(s,all),ls:1,h:'Que veut dire ce que tu entends ?'}:mk.st(s,all);
-const lesson=(ui,li)=>{const l=COURSE[ui].l[li],W=shuf(WORDS.filter(w=>w.u==ui&&w.l==li)),P=uPool(ui),s=shuf(l.s),all=COURSE[ui].l.flatMap(x=>x.s),sp=mk.sp;
- return[hw(W[0]),hw(W[1]),sp(W[0]),hw(W[2]),mk.pr(W.slice(0,5)),hp(s[0],all),sp(sen(s[0])),sp(W[3]),hw(W[4]),hw(W[5]),hp(s[1],all),sp(sen(s[1])),...(W[6]?[hw(W[6]),sp(W[6])]:[]),hp(s[2],all),sp(sen(s[2])),...(W[7]?[hw(W[7])]:[]),hp(s[3],all),sp(sen(s[3])),...(S.ecr?[mk.fd(W[1]),mk.bd(s[0],P),mk.fl(s[1],P),mk.ty(W[2])]:[])]};
+const hw=x=>({t:'sense',h:'Retrouve le sens en français',dz:x.dz,fr:x.fr,ar:x.ar,k:x.k,a:x.dz,say:x.ar});
+const drillsFor=index=>ATELIERS.fiches[index].drills.map(([prompt,answers,why])=>({
+ t:'form',h:'Construis ta réponse',fr:prompt,answers,why,dz:answers.split('|')[0],index
+}));
+const lesson=(ui,li)=>{
+ const l=COURSE[ui].l[li],words=shuf(WORDS.filter(w=>w.u===ui&&w.l===li));
+ const phrases=shuf(l.s).map(sen),[first,second]=drillsFor(ui*3+li);
+ // Décaler la production pour qu’elle ne soit pas une simple répétition de l’audio.
+ return [hw(words[0]),hw(words[1]),mk.sp(words[0]),hw(words[2]),first,
+  hw(phrases[0]),mk.sp(words[1]),...words.slice(3).map((w,i)=>i%2?hw(w):mk.sp(w)),
+  hw(phrases[1]),mk.sp(phrases[0]),second,hw(phrases[2]),mk.sp(phrases[1]),
+  ...phrases.slice(3).map(mk.sp),mk.sp(phrases[2]),
+  ...(S.ecr?[mk.ty(words[0]),mk.bd(l.s[0]),mk.ty(words[2])]:[])];
+};
 const review=()=>{let w=shuf(due());if(w.length<10)w=[...w,...shuf(WORDS.filter(x=>S.w[x.k]&&!w.includes(x))).sort((a,b)=>S.w[a.k].b-S.w[b.k].b)].slice(0,10);w=w.slice(0,12);
- return w.map((x,i)=>S.ecr&&i%4==3?mk.ty(x):S.w[x.k].b>=3||i%2?mk.sp(x):hw(x)).concat(w.length>4?[mk.pr(w.slice(0,5))]:[])};
-const test=ui=>{const W=pick(WORDS.filter(w=>w.u<ui),7),all=COURSE.slice(Math.max(0,ui-3),ui).flatMap(u=>u.l.flatMap(l=>l.s));return shuf([...W.map(hw),...pick(all,6).map(x=>hp(x,all))])};
+ return w.map((x,i)=>S.ecr&&i%4==3?mk.ty(x):S.w[x.k].b>=3||i%2?mk.sp(x):hw(x))};
+// Le test de saut de chapitre garde des réponses vérifiables.
+const test=ui=>{
+ const W=pick(WORDS.filter(w=>w.u<ui),7);
+ const all=COURSE.slice(Math.max(0,ui-3),ui).flatMap(u=>u.l.flatMap(l=>l.s)).filter(s=>tok(s[0]).length>=3);
+ return shuf([...W.map(mk.ty),...pick(all,6).map(mk.bd)]);
+};
 const recit=ui=>{const R=COURSE[ui].r;return[...R.q.map(q=>({t:'mc',h:q[0],re:ui,o:shuf(q.slice(1)),a:q[1]})),...pick(R.l,3).map(x=>mk.sp(sen(x)))]};
 const freeSet=()=>{const ph=NODES.filter(n=>n.l!=null&&isDone(n.id)).flatMap(n=>COURSE[n.u].l[n.l].s.map(sen)),w=[...new Set([...shuf(due()),...shuf(WORDS.filter(x=>S.w[x.k]))])];return shuf([...w.slice(0,8),...pick(ph,8)]).map(x=>({dz:x.dz,ar:x.ar,fr:x.fr}))};
 
 // Les situations sont accessibles à tout moment. Aucune écriture de progression.
 const phraseByText=new Map(COURSE.flatMap(u=>u.l.flatMap(l=>l.s.map(s=>[s[0],sen(s)]))));
 const scenes=SITUATIONS.map(([name,goal,steps])=>({
- name,goal,steps:steps.map(([text,cue,note])=>({...phraseByText.get(text),cue,note}))
+ name,goal,steps:steps.map(([text,cue,note,near])=>({...phraseByText.get(text),cue,note,near}))
 }));
 const listScenes=()=>{
  const link=(s,i)=>`<button data-scene="${i}"><span>${esc(s.name)}<small>${esc(s.goal)}</small></span><span aria-hidden="true">›</span></button>`;
@@ -218,19 +227,18 @@ const sceneView=()=>{
   html+=`<h2 class="task" tabindex="-1">${listen?(can(x.ar)?'Que veut dire cette phrase ?':'Lis cette phrase en darija.') :esc(x.cue)}</h2>`;
   if(listen){
    html+=can(x.ar)?pls(x.ar,'Écouter')+`<details><summary>Voir le texte</summary>${bub(x.dz,x.ar,true)}</details>`:bub(x.dz,x.ar,true);
-  }else if(!q.choices){
-   html+='<p>Essaie à voix haute ou dans ta tête. Le micro reste coupé.</p><button class="ghost switchMode" data-turn="help">Proposer trois réponses</button>';
+   html+='<div class="opts">'+shuf([x.fr,...x.near].map((fr,i)=>`<button class="opt" data-pick="${i}">${esc(fr)}</button>`)).join('')+'</div>';
+  }else{
+   html+='<p>Essaie à voix haute ou dans ta tête. Le micro reste coupé.</p>'+
+    (q.choices?`<div class="tip">Commence par « ${esc(x.dz.split(' ')[0])}… »</div>`:'<button class="ghost switchMode" data-turn="help">Un indice</button>');
   }
-  if(listen||q.choices){
-   html+='<div class="opts">'+shuf(s.steps.map((c,i)=>`<button class="opt" data-pick="${i}">${esc(listen?c.fr:c.dz)}${listen?'':`<span class="ar" lang="ar">${esc(c.ar)}</span>`}</button>`)).join('')+'</div>';
-  }
-  foot(listen||q.choices?'<p class="aside">Choisis une réponse pour voir l’explication.</p>':'<button class="cta" data-turn="reveal">Comparer avec le modèle</button>');
+  foot(listen?'<p class="aside">Écoute les détails avant de choisir.</p>':'<button class="cta" data-turn="reveal">Comparer avec le modèle</button>');
   load(x.ar);
  }else{
-  const self=q.answer===-1,good=q.answer===idx,chosen=s.steps[q.answer];
+  const self=q.answer===-1,good=q.answer===0,chosen=x.near[q.answer-1];
   html+=`<h2 class="task" tabindex="-1">${self?'Une réponse possible':good?'Bien vu !':'Compare les deux sens'}</h2>
    <p>${esc(x.cue)}</p>
-   ${self||good?'':`<div class="contrast"><b>Ton choix</b><p>${esc(chosen.dz)} · ${esc(chosen.fr)}</p></div>`}
+   ${self||good?'':`<div class="contrast"><b>Ton choix</b><p>${esc(chosen)}</p></div>`}
    <div class="example"><strong class="dz">${esc(x.dz)}</strong> <span class="ar" lang="ar">${esc(x.ar)}</span>
     <p>${esc(x.fr)}</p>${pls(x.ar,'Écouter')}</div>
    <div class="tip">${esc(x.note)}</div>`;
@@ -255,13 +263,89 @@ const sceneAction=(action,pick)=>{
   if(action==='help')q.choices=true;
   else if(action==='say'||action==='hear'){q.mode=action;q.choices=false}
   else if(action==='reveal')q.answer=-1;
-  else if(pick!=null&&s.steps[pick])q.answer=+pick;
+  else if(pick!=null&&q.mode==='hear'&&[0,1,2].includes(+pick))q.answer=+pick;
   else return;
  }else if(['again','known','next'].includes(action)){
-  if(action==='again'||(action==='next'&&q.answer!==idx))q.again.push(idx);
+  if(action==='again'||(action==='next'&&q.answer!==0))q.again.push(idx);
   q.i++;q.answer=null;q.choices=false;
  }else return;
  sceneView();
+};
+
+// Bibliothèque libre. Elle partage le contenu et les exercices du parcours.
+const subjects=['Conjugaison','Grammaire','Vocabulaire'];
+const subjectButtons=selected=>subjects.map((s,i)=>`<button data-subject="${i}" aria-pressed="${selected===i}">${s}</button>`).join('');
+const sheet=index=>{
+ const f=ATELIERS.fiches[index],l=COURSE[Math.floor(index/3)].l[index%3],x=l.s[f.audio];
+ return `<article class="sheet"><p class="eyebrow">${f.type}</p><h3>${esc(f.title)}</h3>
+  <p>${esc(f.rule)}</p>
+  <dl>${f.models.map(([fr,dz])=>`<div><dt>${esc(fr)}</dt><dd>${esc(dz)}</dd></div>`).join('')}</dl>
+  <div class="sample"><b>${esc(x[0])}</b> <span class="ar" lang="ar">${esc(x[1])}</span><p>${esc(x[2])}</p>${pls(x[1],'Écouter')}</div>
+  </article>`;
+};
+const studyList=subject=>{
+ const list=ATELIERS.fiches.map((f,i)=>f.type===subjects[subject]?i:null).filter(i=>i!==null);
+ $('ex').innerHTML=`<h2 class="tt">Mes cours</h2><div class="seg subjects">${subjectButtons(subject)}</div>
+  <p class="aside">${list.length} cours en accès libre</p>
+  <div class="studyList">${list.map(i=>`<button data-sheet="${i}"><small>${esc(COURSE[Math.floor(i/3)].l[i%3].t)}</small>${esc(ATELIERS.fiches[i].title)}</button>`).join('')}</div>`;
+ foot('<button class="ghost" data-study-close>Retour au parcours</button>');
+};
+const studyView=()=>{
+ const {subject,index,stage}=Q;
+ $('hearts').innerHTML='';$('hearts').setAttribute('aria-label','Sans pénalité');
+ $('pbar').style.width=stage==='recap'?'100%':'0%';$('body').scrollTop=0;
+ if(stage==='list')return studyList(subject);
+ const f=ATELIERS.fiches[index],back=`<button class="skip" data-subject="${subject}">← Tous les cours de ${f.type.toLowerCase()}</button>`;
+ if(stage==='sheet'){
+  const l=COURSE[Math.floor(index/3)].l[index%3];
+  $('ex').innerHTML=back+sheet(index)+`<h3 class="wordsTitle">Les mots de la leçon</h3>`+
+   l.w.map(([dz,ar,fr])=>`<div class="li">${spk(ar)}<div class="m"><b>${esc(dz)}</b> <span class="ar" lang="ar">${esc(ar)}</span><p>${esc(fr)}</p></div></div>`).join('');
+  foot('<button class="cta" data-train>À toi de parler</button>');
+ }else{
+  const next=ATELIERS.fiches.findIndex((a,i)=>i>index&&a.type===f.type);
+  $('ex').innerHTML=back+`<h2 class="tt">${esc(f.title)}</h2>
+   <div class="tip">Reprends ces deux phrases sans regarder, puis change un détail pour parler de toi ou d’un proche.</div>`+
+   f.drills.map(([prompt,answers])=>`<div class="recap"><p>${esc(prompt)}</p><strong>${esc(answers.split('|')[0])}</strong></div>`).join('')+
+   `<button class="ghost" data-train>Refaire les exercices</button>`;
+  foot(next<0?'<button class="cta" data-study-close>Terminer</button>':`<button class="cta" data-sheet="${next}">Cours suivant</button>`);
+ }
+};
+const studyAction=d=>{
+ if(d.studyClose!=null)return close();
+ ftok++;hush();
+ if(d.subject!=null)return open({kind:'study',stage:'list',subject:+d.subject});
+ if(Q?.kind!=='study')return;
+ if(d.sheet!=null)return open({kind:'study',stage:'sheet',subject:Q.subject,index:+d.sheet});
+ if(d.train!=null)return open({kind:'study',subject:Q.subject,index:Q.index,ex:drillsFor(Q.index)});
+};
+const recallView=e=>{
+ const prompt=e.t==='form';
+ $('ex').innerHTML=`<div class="recall"><p class="eyebrow">${prompt?esc(ATELIERS.fiches[e.index].type):'Compréhension'}</p>
+  <h2 class="task">${prompt?esc(e.fr):can(e.ar)?'Écoute, puis dis ce que tu as compris.':'Que signifie cette expression ?'}</h2>
+  ${prompt?`<p>Réponds à voix haute ou écris en lettres latines.</p>
+   <input class="inp" id="attempt" aria-label="Ta réponse en darija" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Ta réponse (facultatif)">
+   <details><summary>Un indice</summary><p>${esc(e.dz.split(' ')[0].slice(0,1))}… · ${e.dz.split(' ').length===1?'un mot':e.dz.split(' ').length+' mots'} dans le modèle</p></details>`:
+   can(e.ar)?pls(e.ar,'Réécouter')+`<details><summary>Voir le texte</summary>${bub(e.dz,e.ar,true)}</details>`:bub(e.dz,e.ar,true)}
+  </div>`;
+ foot(btn(prompt?'Comparer ma réponse':'Voir le sens'));
+ if(!prompt&&can(e.ar))speak(e.ar);
+};
+const recallAnswer=e=>{
+ const prompt=e.t==='form',attempt=prompt?$('attempt').value.trim():'';
+ const ok=attempt&&ATELIERS.accepts(attempt,e.answers);
+ Q.st.rev=1;
+ const other=prompt&&attempt&&!ok?ATELIERS.fiches[e.index].models.filter(([,dz])=>ATELIERS.accepts(attempt,dz)).map(([meaning])=>meaning):[];
+ $('body').scrollTop=0;
+ $('ex').innerHTML=`<div class="recall"><h2 class="task">${prompt?esc(e.fr):'Tu as entendu ou lu'}</h2>
+  ${attempt?`<p>Ta réponse</p><p class="attempt">${esc(attempt)}</p>`:''}
+  ${other.length?`<p>Cette forme correspond à « ${esc(other.join(' » ou « '))} » dans le tableau.</p>`:''}
+  <div class="sample"><b>${prompt?(ok?'Forme reconnue':'Modèle du cours'):esc(e.dz)}</b>
+   ${prompt?'':`<span class="ar" lang="ar">${esc(e.ar)}</span>`}
+   <p class="answer">${prompt?esc(e.answers.split('|').join(' / ')):esc(e.fr)}</p>
+   ${prompt?'':pls(e.ar)}</div>
+  ${prompt?`<div class="tip">${esc(e.why)}</div>${attempt&&!ok?'<p>Une autre formulation peut convenir. Compare la personne, le temps et le sens avant de continuer.</p>':''}`:''}
+  </div>`;
+ foot('<div class="judgement"><button class="ghost" data-g="0">À revoir</button><button class="cta" data-g="2">Je savais</button></div>');
 };
 
 // ---- Session
@@ -271,20 +355,21 @@ const close=()=>{Q=null;ftok++;hush();micro.jette();videSeg();$('ses').hidden=tr
 const foot=(h,c='')=>{$('foot').innerHTML=h;$('ft').className=c};
 const btn=(t,dis)=>`<button class="cta" id="act" ${dis?'disabled':''}>${t}</button>`;
 const bub=(dz,ar,noSay)=>`<div class="say"><div class="bub">${noSay?'':spk(ar)}<div><span class="dz">${esc(dz)}</span><span class="ar">${ar}</span></div></div></div>`;
-const soft=()=>['dlg','free','voix'].includes(Q.kind);
-const hd=()=>{$('pbar').style.width=(Q.kind=='voix'?0:Q.kind=='free'?Q.i/Q.items.length:Q.kind=='dlg'?Q.i/COURSE[Q.u].d.l.length:Q.stage=='intro'?0:Math.min(1,Q.ok/Q.n))*100+'%';$('hearts').innerHTML=soft()?'':Array.from({length:Q.max},(_,i)=>`<i class="${i<Q.h?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label',Q.kind=='dlg'?'':Q.h+' erreurs possibles')};
-const show=()=>{if(Q.kind==='scene')return sceneView();hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if(Q.stage=='end')return end();if(Q.stage=='rec')return recitV();if(Q.kind=='dlg')return dlg();if(Q.kind=='free')return free();if(Q.kind=='voix')return vox();
+const soft=()=>['dlg','free','voix','study'].includes(Q.kind);
+const hd=()=>{$('pbar').style.width=(Q.kind=='voix'?0:Q.kind=='free'?Q.i/Q.items.length:Q.kind=='dlg'?Q.i/COURSE[Q.u].d.l.length:Q.stage=='intro'?0:Math.min(1,Q.ok/Q.n))*100+'%';$('hearts').innerHTML=soft()?'':Array.from({length:Q.max},(_,i)=>`<i class="${i<Q.h?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label',soft()?'':Q.h+' erreurs possibles')};
+const show=()=>{if(Q.kind==='study'&&Q.stage)return studyView();if(Q.kind==='scene')return sceneView();hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if(Q.stage=='end')return end();if(Q.stage=='rec')return recitV();if(Q.kind=='dlg')return dlg();if(Q.kind=='free')return free();if(Q.kind=='voix')return vox();
  const e=Q.ex[Q.i];Q.st={v:null,done:false,pick:[]};let b='<h2>'+esc(e.h)+'</h2>';
- if(e.t=='mc'){if(e.ls)b+=`<div class="say">${pls(e.say)}<button class="skip" id="cant">Voir le texte</button></div>`;
-  else if(e.gap)b+=`<p style="margin-bottom:12px">${esc(e.fr)}</p><p class="dz" style="font-size:28px;line-height:1.5;margin-bottom:22px">${e.gap.map(x=>x===null?'<span class="blank" id="gap">&nbsp;</span>':esc(x)).join(' ')}</p>`;
-  else if(e.dz)b+=bub(e.dz,e.ar);
-  if(e.re!=null&&hear())b+=`<button class="ghost" data-re="${e.re}" style="margin-bottom:18px">Réécouter le récit</button>`;b+=`<div class="opts">${e.o.map((o,i)=>`<button class="opt" data-o="${i}">${e.dzo&&DZ[o]?`<span class="ar">${DZ[o].ar}</span>`:''}${esc(o)}</button>`).join('')}</div>`}
- if(e.t=='ty')b+=`<div class="say"><div class="bub"><span class="dz">${esc(e.fr)}</span></div></div><input class="inp" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Lettres latines ou arabes" aria-label="Ta réponse"><p style="margin-top:10px;color:var(--mute);font-size:15px">Les petites différences d'orthographe sont acceptées.</p>`;
+ if(e.t==='sense'||e.t==='form')return recallView(e);
+ if(e.t==='mc'){
+  if(hear())b+=`<button class="ghost" data-re="${e.re}" style="margin-bottom:18px">Réécouter le récit</button>`;
+  b+='<div class="opts">'+e.o.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')+'</div>';
+ }
+ if(e.t=='ty')b+=`<div class="say"><div class="bub"><span class="dz">${esc(e.fr)}</span></div></div><input class="inp" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Lettres latines ou arabes" aria-label="Ta réponse"><p style="margin-top:10px;color:var(--mute);font-size:15px">Les petites différences d’orthographe sont acceptées.</p>`;
  if(e.t=='bd')b+=`<div class="say"><div class="bub"><span class="dz" style="font-size:24px">${esc(e.fr)}</span></div></div><div class="line" id="line"></div><div class="bank" id="bank">${e.b.map((x,i)=>`<button class="chip" data-c="${i}">${esc(x)}</button>`).join('')}</div>`;
  if(e.t=='sp'){micro.jette();b+=`<p class="ask">${esc(e.fr)}</p><div id="rep">${micB()}</div>`}
  if(e.t=='pr'){const f=k=>e.p.find(x=>x[2]==k);b+='<div class="pairs">'+e.L.map((k,i)=>`<button class="opt ${e.au?'lis':''}" data-p="L${i}"><b>${e.au?svg('play')+'Écouter '+(i+1):esc(f(k)[0])}</b></button><button class="opt" data-p="R${i}">${esc(f(e.R[i])[1])}</button>`).join('')+'</div>'}
  $('ex').innerHTML=b;foot(e.t=='pr'?'':e.t=='sp'?btn(can(e.ar)?'Écouter la réponse':'Voir la réponse'):btn('Vérifier',true));
- if(e.say&&!e.quiet)speak(e.say);if(e.t=='ty'&&matchMedia('(pointer:fine)').matches)$('ans').focus()};
+ if(e.t=='ty'&&matchMedia('(pointer:fine)').matches)$('ans').focus()};
 const recitV=()=>{const R=COURSE[Q.u].r;$('ex').innerHTML=`<h2 class="tt">${esc(R.t)}</h2><p style="margin-bottom:18px">${hear()?"Écoute l'histoire en entier, sans lire. Tu réponds ensuite à trois questions.":'Lis cette histoire, puis réponds à trois questions.'}</p>${hear()?`<div class="row pls"><button class="cta" data-re="${Q.u}">${svg('play')}Écouter le récit</button><button class="ghost" data-re="${Q.u}" data-slow="1">Plus lent</button></div>`:''}<details style="margin-top:14px" ${hear()?'':'open'}><summary>Voir le texte</summary>${R.l.map(x=>`<div class="li">${spk(x[1])}<div class="m"><span class="dz">${esc(x[0])}</span> <span class="ar">${x[1]}</span><p>${esc(x[2])}</p></div></div>`).join('')}</details>`;foot(btn('Répondre aux questions'));R.l.forEach(x=>load(x[1]))};
 // Entraînement oral libre. Les réponses et le tri restent dans la leçon ouverte.
 // Les exemples de mise en situation renvoient aux phrases du cours par leur sens.
@@ -339,26 +424,40 @@ const practice=action=>{
  $('practiceTitle').parentElement.focus({preventScroll:true});
  foot(btn('Passer aux exercices'));
 };
-const intro=()=>{const l=COURSE[Q.u].l[Q.l];$('ex').innerHTML=`<p class="eyebrow">${esc(COURSE[Q.u].p)} · Leçon ${Q.l+1}</p><h2 class="tt">${esc(l.t)}</h2><div class="tip">${esc(l.tip)}</div>${l.g?`<div class="conj">${l.g.map(x=>`<span>${esc(x[0])}</span><b>${esc(x[1])}</b>`).join('')}</div>`:''}<div class="warmup">${hear()?`<button class="ghost" id="rept">${svg('spk')}Écouter les mots</button>`:''}${l.s.length?`<button id="practice" data-practice="start">${svg('chat')}Dire ${l.s.length} phrases</button>`:''}</div>${WORDS.filter(w=>w.u==Q.u&&w.l==Q.l).map(w=>`<div class="li">${spk(w.ar)}<div class="m"><span class="dz">${esc(w.dz)}</span> <span class="ar">${w.ar}</span><p>${esc(w.fr)}</p></div>${src(w.s)}</div>`).join('')}<button class="skip" data-voix="${Q.u}-${Q.l}" style="margin-top:12px">Ajouter la voix d'un proche</button>`;foot(btn('Commencer'));items(Q.u,Q.l).forEach(x=>load(x.ar))};
+const intro=()=>{const l=COURSE[Q.u].l[Q.l];$('ex').innerHTML=`<p class="eyebrow">${esc(COURSE[Q.u].p)} · Leçon ${Q.l+1}</p><h2 class="tt">${esc(l.t)}</h2><div class="tip">${esc(l.tip)}</div>${sheet(Q.u*3+Q.l)}<div class="warmup">${hear()?`<button class="ghost" id="rept">${svg('spk')}Écouter les mots</button>`:''}${l.s.length?`<button id="practice" data-practice="start">${svg('chat')}Dire ${l.s.length} phrases</button>`:''}</div>${WORDS.filter(w=>w.u==Q.u&&w.l==Q.l).map(w=>`<div class="li">${spk(w.ar)}<div class="m"><span class="dz">${esc(w.dz)}</span> <span class="ar">${w.ar}</span><p>${esc(w.fr)}</p></div>${src(w.s)}</div>`).join('')}<button class="skip" data-voix="${Q.u}-${Q.l}" style="margin-top:12px">Ajouter la voix d'un proche</button>`;foot(btn('Commencer'));items(Q.u,Q.l).forEach(x=>load(x.ar))};
 const norm=s=>plain(s).replace(/['’\- ?!.]/g,'').replace(/kh/g,'x').replace(/sh|ch/g,'c').replace(/dj/g,'j').replace(/gh/g,'G').replace(/3/g,'a').replace(/7/g,'h').replace(/[9k]/g,'q').replace(/ou|w|o/g,'u').replace(/y/g,'i').replace(/[ea]/g,'a').replace(/(.)\1+/g,'$1');
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=c}return p[b.length]};
 const arN=s=>s.replace(/[\u064b-\u0652؟!، ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه');
-const typed=(v,e)=>{if(/[\u0600-\u06ff]/.test(v))return arN(v)==arN(e.ar)||WORDS.some(w=>w.fr==e.fr&&arN(v)==arN(w.ar));const n=norm(v);if(!n)return false;const ex=WORDS.some(w=>w.k!=e.k&&w.fr!=e.fr&&norm(w.dz)==n);return [e.a,S.mine[e.k]?.v,...WORDS.filter(w=>w.fr==e.fr).map(w=>w.dz)].filter(Boolean).some(a=>{const m=norm(a);return n==m||!ex&&m.length>3&&lev(n,m)<=1})};
+// Une personne différente n’est pas une simple faute de frappe.
+const studyForms=new Set(ATELIERS.fiches.flatMap(f=>f.models.flatMap(([,dz])=>dz.split(' / ').map(norm))));
+const typed=(v,e)=>{if(/[\u0600-\u06ff]/.test(v))return arN(v)==arN(e.ar)||WORDS.some(w=>w.fr==e.fr&&arN(v)==arN(w.ar));const n=norm(v);if(!n)return false;const ex=studyForms.has(n)||WORDS.some(w=>w.k!=e.k&&w.fr!=e.fr&&norm(w.dz)==n);return [e.a,S.mine[e.k]?.v,...WORDS.filter(w=>w.fr==e.fr).map(w=>w.dz)].filter(Boolean).some(a=>{const m=norm(a);return n==m||!ex&&m.length>3&&lev(n,m)<=1})};
 const result=(ok,sol,ar)=>{const e=Q.ex[Q.i];Q.st.done=true;beep(ok);if(e.k)grade(e.k,ok);if(ok)Q.ok++;else{Q.err++;Q.h--;const w=BY[e.k],m=w?[w.dz,w.fr,w.ar]:e.t=='bd'?[e.a,e.fr,e.ar]:e.full?[e.full,e.fr,e.ar]:[e.dz,e.a,e.ar];if(e.re==null&&!Q.miss?.some(x=>x[0]==m[0]))(Q.miss??=[]).push(m);if(Q.h>0)Q.ex.push({...e,again:1})}save();hd();
  foot(`<div class="fb"><div><h3>${ok?'Juste':'Pas ça'}</h3><p>${ok&&!sol?'':(ok?'':'Réponse : ')+esc(sol||'')} ${ar?`<span class="ar">${ar}</span>`:''}</p></div>${ar?spk(ar):''}</div>${btn(Q.h>0?'Continuer':'Voir le résultat')}`,ok?'good':'bad');$('act').focus({preventScroll:true})};
 const items=(u,l)=>[...WORDS.filter(w=>w.u==u&&w.l==l).map(w=>({dz:w.dz,ar:w.ar,fr:w.fr})),...COURSE[u].l[l].s.map(sen)];
 // Parler : on dit la phrase, on entend le modèle, on s'évalue
 const model=x=>`<p class="dz ask">${esc(x.dz)}</p><p class="ar" style="font-size:26px;text-align:left">${x.ar}</p>${FEM[x.dz]?`<p class="fem">Une femme dit : <b>${esc(FEM[x.dz])}</b></p>`:''}${pls(x.ar)}${micro.url?'<button class="ghost" id="mine2" style="margin-top:10px">Me réécouter</button>':''}`;
-const rate=g=>{const e=Q.ex[Q.i];if(e.k&&g!=1)grade(e.k,g==2);if(g==2||e.again)Q.ok++;else Q.ex.push({...e,again:1});if(!g){Q.err++;if(!Q.miss.some(x=>x[0]==e.dz))Q.miss.push([e.dz,e.fr,e.ar])}save();Q.i++;Q.i>=Q.ex.length?finish():show()};
+const rate=g=>{
+ const e=Q.ex[Q.i],study=Q.kind==='study';
+ if(!Q.st.rev||Q.st.done)return;
+ Q.st.done=true;ftok++;hush();
+ if(e.k&&g!==1)grade(e.k,g===2);
+ if(g===2||e.again)Q.ok++;else Q.ex.push({...e,again:1});
+ if(!g){Q.err++;if(!Q.miss.some(x=>x[0]===e.dz))Q.miss.push([e.dz,e.fr,e.ar||''])}
+ if(!study)save();
+ Q.i++;
+ if(Q.i<Q.ex.length)return show();
+ if(study){Q.stage='recap';return show()}
+ finish();
+};
 let mic=false;const videSeg=()=>{seg.forEach(x=>x.u&&URL.revokeObjectURL(x.u));seg=[]};
 const micB=()=>mic?'<button class="ghost" id="rec">M\'enregistrer</button>':'';
 const micro=WahMicro.creer({demander:()=>navigator.mediaDevices.getUserMedia({audio:true}),enregistreur:st=>new MediaRecorder(st),creeUrl:(l,type)=>URL.createObjectURL(new Blob(l,{type})),oteUrl:u=>URL.revokeObjectURL(u)});
 const recGo=async b=>{if(micro.enCours)return micro.arreter();hush();const r=await micro.demarrer(()=>{if(b.isConnected){b.textContent='Recommencer';b.classList.remove('on')}else if($('rep')&&Q?.st?.rev)$('rep').innerHTML=model(Q.ex[Q.i])});
  if(r=='ok'){b.textContent='Arrêter';b.classList.add('on')}else if(r=='refus'){mic=false;b.replaceWith(Object.assign(document.createElement('p'),{textContent:"Le micro n'est pas disponible ici. Dis-le à voix haute puis compare."}))}};
 const check=()=>{const e=Q.ex[Q.i];if(e.re!=null){ftok++;hush()}
+ if(e.t==='sense'||e.t==='form')return recallAnswer(e);
  if(e.t=='sp'){Q.st.rev=1;micro.arreter();$('rep').innerHTML=model(e);say(e.ar);return foot('<p style="margin-bottom:10px;color:var(--mute)">Tu l\'as dit comment ?</p><div class="rate"><button class="ghost" data-g="0">Je ne savais pas</button><button class="ghost" data-g="1">Presque</button><button class="cta" data-g="2">Bien dit</button></div>')}
- if(e.t=='mc'){const v=e.o[Q.st.v],ok=v==e.a;document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(e.o[i]==e.a)b.classList.add('good');else if(i==Q.st.v)b.classList.add('bad')});if(e.gap)$('gap').textContent=e.a;if(e.say2)speak(e.say2);
-  result(ok,e.gap?e.full+' = '+e.fr:e.dz?e.dz+' = '+e.a:e.a,e.sol||e.ar)}
+ if(e.t=='mc'){const v=e.o[Q.st.v],ok=v==e.a;document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(e.o[i]==e.a)b.classList.add('good');else if(i==Q.st.v)b.classList.add('bad')});result(ok,e.a)}
  if(e.t=='ty'){$('ans').disabled=true;const ok=typed($('ans').value,e);speak(e.ar);result(ok,e.a,e.ar)}
  if(e.t=='bd'){const a=tok(e.a).join(' '),ok=Q.st.pick.map(i=>e.b[i]).join(' ')==a;document.querySelectorAll('.chip').forEach(b=>b.disabled=true);speak(e.ar);result(ok,e.a,e.ar)}};
 const line=()=>{const e=Q.ex[Q.i];$('line').innerHTML=Q.st.pick.map((c,j)=>`<button class="chip" data-r="${j}">${esc(e.b[c])}</button>`).join('');document.querySelectorAll('#bank .chip').forEach((b,i)=>{const u=Q.st.pick.includes(i);b.classList.toggle('used',u)});$('act').disabled=!Q.st.pick.length};
@@ -394,8 +493,8 @@ const vreserve=L=>{const{pris:p,restent:r}=V.reserve(L.map(x=>cid(x.ar))),noms=[
 const finish=()=>{Q.stage='end';ftok++;const win=soft()||Q.h>0;Q.win=win;Q.xp=0;if(win){Q.xp=Q.kind=='dlg'?15:Q.kind=='free'?10:Q.kind=='pairs'?6:10+(Q.err?0:5);
   if(Q.id!=null)S.done[Q.id]=Math.max(S.done[Q.id]||0,Q.xp);if(Q.kind=='skip')NODES.filter(n=>n.u<Q.u).forEach(n=>S.done[n.id]??=1);
   if(Q.kind=='les')WORDS.filter(w=>w.u==Q.u&&w.l==Q.l).forEach(w=>S.w[w.k]??={b:1,d:day(1),t:Date.now()});gain(Q.xp);save()}show()};
-const end=()=>{const pc=Q.n?Math.round(Q.ok/(Q.ok+Q.err)*100):null;$('ex').innerHTML=`<div class="end">${pc!=null?`<div class="pc">${pc}%</div>`:''}<h2 class="tt">${Q.win?(Q.kind=='dlg'?'Dialogue terminé':Q.kind=='free'?'Séance terminée':Q.kind=='skip'?'Test réussi':Q.err?'Terminé':'Aucune erreur'):"Trop d'erreurs"}</h2><p>${Q.win?(Q.kind=='skip'?`Tu commences au chapitre « ${COURSE[Q.u].t} ».`:''):Q.kind=='skip'?"Ce niveau est encore un peu haut. Reprends les leçons d'avant.":'Les mots ratés passent dans tes révisions.'}</p>${Q.win?`<div class="st" style="margin-top:18px"><div><b>+${Q.xp}</b>points</div><div><b>${strk()}</b>${strk()>1?'jours de suite':'jour de suite'}</div></div>`:''}${Q.miss?.length?`<h3 style="font-size:18px;margin:32px 0 4px">À revoir</h3>${Q.miss.map(m=>`<div class="li">${spk(m[2])}<div class="m"><span class="dz">${esc(m[0])}</span> <span class="ar">${m[2]}</span><p>${esc(m[1])}</p></div></div>`).join('')}`:''}</div>`;foot(btn(Q.win?'Continuer':'Revenir au parcours'));if(Q.win)beep(true)};
-const act=()=>{if(!Q||Q.kind==='scene')return;if(Q.stage=='end')return close();if(Q.stage=='intro'||Q.stage=='rec'){delete Q.practice;ftok++;hush();Q.stage='';return show()}if(Q.kind=='voix')return seg.length?vsave():close();if(Q.kind=='free'){Q.play=!Q.play;if(Q.play)return loop();ftok++;hush();Q.rev=Q.wait=0;return free()}
+const end=()=>{const pc=Q.n?Math.round(Q.ok/(Q.ok+Q.err)*100):null;$('ex').innerHTML=`<div class="end">${pc!=null?`<div class="pc">${pc}%</div>`:''}<h2 class="tt">${Q.win?(Q.kind=='dlg'?'Dialogue terminé':Q.kind=='free'?'Séance terminée':Q.kind=='skip'?'Test réussi':Q.err?'Terminé':'Aucune erreur'):"Trop d'erreurs"}</h2><p>${Q.win?(Q.kind=='skip'?`Tu commences au chapitre « ${COURSE[Q.u].t} ».`:''):Q.kind=='skip'?"Ce niveau est encore un peu haut. Reprends les leçons d'avant.":'Les mots ratés passent dans tes révisions.'}</p>${Q.win?`<div class="st" style="margin-top:18px"><div><b>+${Q.xp}</b>points</div><div><b>${strk()}</b>${strk()>1?'jours de suite':'jour de suite'}</div></div>`:''}${Q.miss?.length?`<h3 style="font-size:18px;margin:32px 0 4px">À revoir</h3>${Q.miss.map(m=>`<div class="li">${m[2]?spk(m[2]):''}<div class="m"><span class="dz">${esc(m[0])}</span> <span class="ar">${m[2]}</span><p>${esc(m[1])}</p></div></div>`).join('')}`:''}</div>`;foot(btn(Q.win?'Continuer':'Revenir au parcours'));if(Q.win)beep(true)};
+const act=()=>{if(!Q||Q.kind==='scene'||(Q.kind==='study'&&Q.stage))return;if(Q.stage=='end')return close();if(Q.stage=='intro'||Q.stage=='rec'){delete Q.practice;ftok++;hush();Q.stage='';return show()}if(Q.kind=='voix')return seg.length?vsave():close();if(Q.kind=='free'){Q.play=!Q.play;if(Q.play)return loop();ftok++;hush();Q.rev=Q.wait=0;return free()}
  if(Q.kind=='dlg'){if(!COURSE[Q.u].d.l[Q.i])return finish();if(!Q.rev)Q.rev=1;else{Q.rev=0;Q.i++}return dlg(true)}
  if(!Q.st.done)return check();if(Q.h<=0)return finish();Q.i++;Q.i>=Q.ex.length?finish():show()};
 const tell=(u,slow)=>seq(COURSE[u].r.l.map(x=>x[1]),slow?900:450,null,slow);
@@ -404,6 +503,7 @@ const modal=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
 const wordM=k=>{const w=BY[k];modal(`<div class="row" style="margin:0;flex-wrap:nowrap">${spk(w.ar)}<div><div class="dz">${esc(w.dz)}</div><span class="ar">${w.ar}</span></div></div><p style="margin:10px 0">${esc(w.fr)}</p>${src(w.s)}<p style="margin:16px 0 6px;font-weight:600"><label for="mine">Ta famille dit autrement ?</label></p><input class="inp" id="mine" maxlength="60" autocapitalize="off" value="${esc(S.mine[k]?.v||'')}" placeholder="Sa version"><div class="row"><button class="cta" data-mine="${esc(k)}">Enregistrer</button><button class="ghost" data-x>Fermer</button></div>`)};
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(ev.target==$('dlg'))$('dlg').close();return}const d=b.dataset;
+ if(d.subject!=null||d.sheet!=null||d.train!=null||d.studyClose!=null)return studyAction(d);
  if(d.scene!=null)return beginScene(+d.scene);
  if(d.turn||d.pick!=null)return sceneAction(d.turn,d.pick);
  if(b.id==='quickReview'){tab='rev';draw();return scrollTo(0,0)}
@@ -424,7 +524,6 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id=='quit'){if(!Q||Q.stage||soft())return close();return modal('<h3 style="font-size:24px">Quitter la leçon ?</h3><p style="margin-top:8px">Tu perdras ta progression dans cette leçon.</p><div class="row"><button class="cta" data-x>Rester</button><button class="ghost" id="leave">Quitter</button></div>')}
  if(b.id=='leave'){$('dlg').close();return close()}
  if(b.id=='next'){const n=NODES[curI()];if(n)return start(n);tab='rev';draw();return scrollTo(0,0)}
- if(b.id=='cant'){const e=Q.ex[Q.i];e.ls=0;e.quiet=1;e.h=e.k?'Que veut dire ce mot ?':'Que veut dire cette phrase ?';return show()}
  if(d.x!=null)return $('dlg').close();
  if(d.tab){tab=d.tab;draw();return scrollTo(0,0)}
  if(d.node){const i=+d.node,n=NODES[i];if(i<=curI()||isDone(n.id))return start(n);return modal(`<h3 style="font-size:24px">Pas encore ouvert</h3><p style="margin-top:8px">Termine les étapes d'avant${n.u?', ou passe le test du chapitre pour sauter ici':''}.</p><div class="row">${n.u&&NODES.findIndex(x=>x.u==n.u)>curI()?`<button class="cta" data-skip="${n.u}">Passer le test</button>`:''}<button class="ghost" data-x>Fermer</button></div>`)}
@@ -447,7 +546,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
 });
 document.addEventListener('change',e=>{if(e.target.id=='vf'&&e.target.files[0])vfile(e.target.files[0]);if(e.target.dataset?.sg)seg[+e.target.dataset.sg].j=+e.target.value});
 document.addEventListener('input',e=>{if(e.target.id=='q')dLex();if(e.target.id=='ans')$('act').disabled=!e.target.value.trim()});
-document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='ans'&&!$('act').disabled){e.preventDefault();act()}else if(e.key=='Enter'&&e.target.id=='mine')document.querySelector('[data-mine]').click();else if(e.key=='Escape'&&Q&&!$('dlg').open)$('quit').click()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&['ans','attempt'].includes(e.target.id)&&!$('act').disabled){e.preventDefault();act()}else if(e.key=='Enter'&&e.target.id=='mine')document.querySelector('[data-mine]').click();else if(e.key=='Escape'&&Q&&!$('dlg').open)$('quit').click()});
 
 const boot=d=>{if(d?.tab)tab=d.tab;draw();if(d?.Q){Q=d.Q;Q.play=false;$('ses').hidden=false;document.body.style.overflow='hidden';if(Q.st?.done&&Q.ex&&!Q.stage){Q.i++;if(Q.i>=Q.ex.length)return finish()}show()}};
 // ---- Compte et famille
@@ -521,7 +620,7 @@ addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend
 {const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){cleSes='sb-'+c.url.replace(/^https?:\/\//,'').split('.')[0]+'-auth-token';sb=supabase.createClient(c.url,c.key,{auth:{storageKey:cleSes}});session(memorise());
  if(/error_code=otp_expired/.test(location.hash)){history.replaceState(null,'',location.pathname);modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}
  sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>recoit(ev,s),0))}}
-listScenes();draw();hash();
+$('subjects').innerHTML=subjectButtons(-1);listScenes();draw();hash();
 
 {const u=String(NODES[curI()]?.u??0);if(Object.values(GEN).includes(u))pack(u)}
 mic=!!navigator.mediaDevices?.getUserMedia&&!!window.MediaRecorder;
