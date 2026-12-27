@@ -1,5 +1,5 @@
 // Page et scripts viennent de deux versions différentes (cache du navigateur) : on recharge une fois.
-if(typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
+if(typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
 else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -139,7 +139,7 @@ const freeSet=()=>{const ph=NODES.filter(n=>n.l!=null&&isDone(n.id)).flatMap(n=>
 // ---- Session
 let Q=null,ftok=0,seg=[]; // {kind,id,i,ex,n,h,err,st}
 const open=o=>{Q={i:0,h:5,err:0,ok:0,st:null,...o};Q.n=Q.ex?.length||0;Q.max=Q.h;Q.miss=[];$('ses').hidden=false;document.body.style.overflow='hidden';show()};
-const close=()=>{Q=null;ftok++;hush();recStop();videSeg();oublie();$('ses').hidden=true;document.body.style.overflow='';draw()};
+const close=()=>{Q=null;ftok++;hush();micro.jette();videSeg();$('ses').hidden=true;document.body.style.overflow='';draw()};
 const foot=(h,c='')=>{$('foot').innerHTML=h;$('ft').className=c};
 const btn=(t,dis)=>`<button class="cta" id="act" ${dis?'disabled':''}>${t}</button>`;
 const bub=(dz,ar,noSay)=>`<div class="say"><div class="bub">${noSay?'':spk(ar)}<div><span class="dz">${esc(dz)}</span><span class="ar">${ar}</span></div></div></div>`;
@@ -153,7 +153,7 @@ const show=()=>{hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if
   if(e.re!=null&&hear())b+=`<button class="ghost" data-re="${e.re}" style="margin-bottom:18px">Réécouter le récit</button>`;b+=`<div class="opts">${e.o.map((o,i)=>`<button class="opt" data-o="${i}">${e.dzo&&DZ[o]?`<span class="ar">${DZ[o].ar}</span>`:''}${esc(o)}</button>`).join('')}</div>`}
  if(e.t=='ty')b+=`<div class="say"><div class="bub"><span class="dz">${esc(e.fr)}</span></div></div><input class="inp" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Lettres latines ou arabes" aria-label="Ta réponse"><p style="margin-top:10px;color:var(--mute);font-size:15px">Les petites différences d'orthographe sont acceptées.</p>`;
  if(e.t=='bd')b+=`<div class="say"><div class="bub"><span class="dz" style="font-size:24px">${esc(e.fr)}</span></div></div><div class="line" id="line"></div><div class="bank" id="bank">${e.b.map((x,i)=>`<button class="chip" data-c="${i}">${esc(x)}</button>`).join('')}</div>`;
- if(e.t=='sp'){oublie();b+=`<p class="ask">${esc(e.fr)}</p><div id="rep">${micB()}</div>`}
+ if(e.t=='sp'){micro.jette();b+=`<p class="ask">${esc(e.fr)}</p><div id="rep">${micB()}</div>`}
  if(e.t=='pr'){const f=k=>e.p.find(x=>x[2]==k);b+='<div class="pairs">'+e.L.map((k,i)=>`<button class="opt ${e.au?'lis':''}" data-p="L${i}"><b>${e.au?svg('play')+'Écouter '+(i+1):esc(f(k)[0])}</b></button><button class="opt" data-p="R${i}">${esc(f(e.R[i])[1])}</button>`).join('')+'</div>'}
  $('ex').innerHTML=b;foot(e.t=='pr'?'':e.t=='sp'?btn(can(e.ar)?'Écouter la réponse':'Voir la réponse'):btn('Vérifier',true));
  if(e.say&&!e.quiet)speak(e.say);if(e.t=='ty'&&matchMedia('(pointer:fine)').matches)$('ans').focus()};
@@ -167,14 +167,15 @@ const result=(ok,sol,ar)=>{const e=Q.ex[Q.i];Q.st.done=true;beep(ok);if(e.k)grad
  foot(`<div class="fb"><div><h3>${ok?'Juste':'Pas ça'}</h3><p>${ok&&!sol?'':(ok?'':'Réponse : ')+esc(sol||'')} ${ar?`<span class="ar">${ar}</span>`:''}</p></div>${ar?spk(ar):''}</div>${btn(Q.h>0?'Continuer':'Voir le résultat')}`,ok?'good':'bad');$('act').focus({preventScroll:true})};
 const items=(u,l)=>[...WORDS.filter(w=>w.u==u&&w.l==l).map(w=>({dz:w.dz,ar:w.ar,fr:w.fr})),...COURSE[u].l[l].s.map(sen)];
 // Parler : on dit la phrase, on entend le modèle, on s'évalue
-const model=x=>`<p class="dz ask">${esc(x.dz)}</p><p class="ar" style="font-size:26px;text-align:left">${x.ar}</p>${FEM[x.dz]?`<p class="fem">Une femme dit : <b>${esc(FEM[x.dz])}</b></p>`:''}${pls(x.ar)}${myRec?'<button class="ghost" id="mine2" style="margin-top:10px">Me réécouter</button>':''}`;
+const model=x=>`<p class="dz ask">${esc(x.dz)}</p><p class="ar" style="font-size:26px;text-align:left">${x.ar}</p>${FEM[x.dz]?`<p class="fem">Une femme dit : <b>${esc(FEM[x.dz])}</b></p>`:''}${pls(x.ar)}${micro.url?'<button class="ghost" id="mine2" style="margin-top:10px">Me réécouter</button>':''}`;
 const rate=g=>{const e=Q.ex[Q.i];if(e.k&&g!=1)grade(e.k,g==2);if(g==2||e.again)Q.ok++;else Q.ex.push({...e,again:1});if(!g){Q.err++;if(!Q.miss.some(x=>x[0]==e.dz))Q.miss.push([e.dz,e.fr,e.ar])}save();Q.i++;Q.i>=Q.ex.length?finish():show()};
-let mic=false,rec=null,myRec='';const oublie=()=>{if(myRec)URL.revokeObjectURL(myRec);myRec=''},videSeg=()=>{seg.forEach(x=>x.u&&URL.revokeObjectURL(x.u));seg=[]};
+let mic=false;const videSeg=()=>{seg.forEach(x=>x.u&&URL.revokeObjectURL(x.u));seg=[]};
 const micB=()=>mic?'<button class="ghost" id="rec">M\'enregistrer</button>':'';
-const recStop=()=>{try{if(rec?.state=='recording')rec.stop()}catch(e){}};
-const recGo=async b=>{if(rec?.state=='recording')return recStop();hush();try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];rec=new MediaRecorder(st);rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());oublie();myRec=URL.createObjectURL(new Blob(ch,{type:rec.mimeType}));if(b.isConnected){b.textContent='Recommencer';b.classList.remove('on')}else if($('rep')&&Q?.st?.rev)$('rep').innerHTML=model(Q.ex[Q.i])};rec.start();b.textContent='Arrêter';b.classList.add('on')}catch(e){mic=false;b.replaceWith(Object.assign(document.createElement('p'),{textContent:"Le micro n'est pas disponible ici. Dis-le à voix haute puis compare."}))}};
+const micro=WahMicro.creer({demander:()=>navigator.mediaDevices.getUserMedia({audio:true}),enregistreur:st=>new MediaRecorder(st),creeUrl:(l,type)=>URL.createObjectURL(new Blob(l,{type})),oteUrl:u=>URL.revokeObjectURL(u)});
+const recGo=async b=>{if(micro.enCours)return micro.arreter();hush();const r=await micro.demarrer(()=>{if(b.isConnected){b.textContent='Recommencer';b.classList.remove('on')}else if($('rep')&&Q?.st?.rev)$('rep').innerHTML=model(Q.ex[Q.i])});
+ if(r=='ok'){b.textContent='Arrêter';b.classList.add('on')}else if(r=='refus'){mic=false;b.replaceWith(Object.assign(document.createElement('p'),{textContent:"Le micro n'est pas disponible ici. Dis-le à voix haute puis compare."}))}};
 const check=()=>{const e=Q.ex[Q.i];if(e.re!=null){ftok++;hush()}
- if(e.t=='sp'){Q.st.rev=1;recStop();$('rep').innerHTML=model(e);say(e.ar);return foot('<p style="margin-bottom:10px;color:var(--mute)">Tu l\'as dit comment ?</p><div class="rate"><button class="ghost" data-g="0">Je ne savais pas</button><button class="ghost" data-g="1">Presque</button><button class="cta" data-g="2">Bien dit</button></div>')}
+ if(e.t=='sp'){Q.st.rev=1;micro.arreter();$('rep').innerHTML=model(e);say(e.ar);return foot('<p style="margin-bottom:10px;color:var(--mute)">Tu l\'as dit comment ?</p><div class="rate"><button class="ghost" data-g="0">Je ne savais pas</button><button class="ghost" data-g="1">Presque</button><button class="cta" data-g="2">Bien dit</button></div>')}
  if(e.t=='mc'){const v=e.o[Q.st.v],ok=v==e.a;document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(e.o[i]==e.a)b.classList.add('good');else if(i==Q.st.v)b.classList.add('bad')});if(e.gap)$('gap').textContent=e.a;if(e.say2)speak(e.say2);
   result(ok,e.gap?e.full+' = '+e.fr:e.dz?e.dz+' = '+e.a:e.a,e.sol||e.ar)}
  if(e.t=='ty'){$('ans').disabled=true;const ok=typed($('ans').value,e);speak(e.ar);result(ok,e.a,e.ar)}
@@ -228,7 +229,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.vis!=null){Q.vis[d.vis]=1;return dlg()}
  if(d.seg!=null){hush();return playU(seg[+d.seg].u)}
  if(d.voix){const[u,l]=d.voix.split('-').map(Number);ftok++;hush();videSeg();return open({kind:'voix',u,l})}
- if(b.id=='rec')return recGo(b);if(b.id=='mine2'){hush();return playU(myRec)}
+ if(b.id=='rec')return recGo(b);if(b.id=='mine2'){hush();return playU(micro.url)}
  if(b.id=='replay'){const L=COURSE[Q.u].d.l;return seq(L.map(x=>x[3]),500,i=>document.querySelectorAll('.chat>div').forEach((x,j)=>x.style.outline=i==j?'2px solid var(--hot)':''))}
  if(b.id=='rept')return seq(items(Q.u,Q.l).slice(0,COURSE[Q.u].l[Q.l].w.length).flatMap(x=>[x.ar,x.ar]),1600,i=>document.querySelectorAll('#ex .li').forEach((x,j)=>x.style.background=i>=0&&i>>1==j?'var(--soft)':''));
  if(b.id=='copy'){const L=items(Q.u,Q.l),t="Salam ! J'apprends le darija de Mosta. Tu peux m'envoyer un seul vocal où tu dis ces "+L.length+" lignes dans l'ordre, à ta façon, avec 2 secondes de silence entre chaque ? Sa77it !\n\n"+L.map((x,i)=>(i+1)+'. '+x.dz+' ('+x.fr+')').join('\n');return navigator.clipboard.writeText(t).then(()=>b.textContent='Message copié',()=>{$('vmsg').textContent=t;$('vmsg').style.whiteSpace='pre-wrap'})}
@@ -275,7 +276,7 @@ const acct=()=>!sb?'':me?`<div class="box"><p>Connecté en tant que <b>${esc(me.
 const authM=up=>{modal(`<form id="fa" data-up="${up?1:''}"><h3>${up?'Créer un compte':'Se connecter'}</h3>${up?'<label class="fld" for="aN">Prénom</label><input class="inp" id="aN" autocomplete="given-name" maxlength="30" required>':''}<label class="fld" for="aE">E-mail</label><input class="inp" id="aE" type="email" autocomplete="email" required><label class="fld" for="aP">Mot de passe${up?' (8 caractères minimum)':''}</label><input class="inp" id="aP" type="password" autocomplete="${up?'new':'current'}-password" minlength="${up?8:1}" required><p class="err" id="aM" role="alert"></p><button class="cta" id="aB" style="width:100%">${up?'Créer mon compte':'Me connecter'}</button><div class="row" style="justify-content:space-between"><button type="button" class="skip" data-auth="${up?'in':'up'}">${up?"J'ai déjà un compte":'Créer un compte'}</button><button type="button" class="skip" data-x>Fermer</button></div>${!up&&window.WAH_CONFIG?.mail?'<button type="button" class="skip" id="oubli">Mot de passe oublié ?</button>':''}</form>`)};
 const oubliM=()=>modal(`<form id="fo"><h3>Mot de passe oublié</h3><p style="margin-top:8px">Tu vas recevoir un lien pour en choisir un nouveau.</p><label class="fld" for="oE">E-mail</label><input class="inp" id="oE" type="email" autocomplete="email" required value="${esc($('aE')?.value||'')}"><p class="err" role="alert"></p><p id="oM" role="status"></p><div class="row"><button class="cta">Envoyer le lien</button><button type="button" class="ghost" data-x>Fermer</button></div></form>`);
 const nouveauM=()=>modal('<form id="fp"><h3>Nouveau mot de passe</h3><label class="fld" for="pP">Mot de passe (8 caractères minimum)</label><input class="inp" id="pP" type="password" autocomplete="new-password" minlength="8" required><p class="err" role="alert"></p><button class="cta" style="width:100%">Enregistrer</button></form>');
-const famLoad=async()=>{if(!sb||!me){fam=null;board=[];return}famSt='load';try{await sync?.envoyer();const[a,b]=await Promise.all([sb.rpc('my_group'),sb.rpc('group_board')]);if(a.error||b.error)throw a.error||b.error;fam=a.data[0]||null;board=b.data||[];famSt='ok'}catch(e){famSt='err'}if(tab=='fam'&&$('ses').hidden&&!$('dlg').open)dFam(1)};
+const famLoad=async()=>{if(!sb||!me){fam=null;board=[];return}const id=me.id;famSt='load';try{await sync?.envoyer();const[a,b]=await Promise.all([sb.rpc('my_group'),sb.rpc('group_board')]);if(me?.id!=id)return;if(a.error||b.error)throw a.error||b.error;fam=a.data[0]||null;board=b.data||[];famSt='ok'}catch(e){if(me?.id!=id)return;famSt='err'}if(tab=='fam'&&$('ses').hidden&&!$('dlg').open)dFam(1)};
 const link=()=>location.href.split('#')[0]+'#rejoindre-'+fam.code;
 const dFam=done=>{const h=x=>$('t-fam').innerHTML='<h2>Famille</h2>'+x,inv=invite();
  if(!sb)return h('<div class="box"><p>Les comptes ne sont pas encore activés sur ce site.</p></div>');
@@ -287,7 +288,11 @@ const dFam=done=>{const h=x=>$('t-fam').innerHTML='<h2>Famille</h2>'+x,inv=invit
  <div class="box"><h3 style="margin-top:0">Inviter quelqu'un</h3><p>Envoie le lien, ou donne ce code :</p><p class="code">${esc(fam.code)}</p><div class="row"><button class="cta" id="inv">Envoyer l'invitation</button><button class="skip" id="leaveF">Quitter la famille</button></div></div>`)};
 const shareIt=async(t,u,b)=>{try{if(navigator.share)return await navigator.share({title:'Wah, darija de Mosta',text:t,url:u})}catch(e){if(e?.name=='AbortError')return}try{await navigator.clipboard.writeText(t+' '+u);b.textContent='Lien copié'}catch(e){modal(`<p style="overflow-wrap:anywhere">${esc(u)}</p><div class="row"><button class="ghost" data-x>Fermer</button></div>`)}};
 // Changement de personne : chacun sa copie. La progression sans compte n'est reprise qu'à la création d'un compte.
-const session=async s=>{const u=s?.user;if((u?.id||null)==(me?.id||null))return;sync?.arreter();sync=null;fam=null;board=[];famSt='';hush();if(Q?.kind=='voix')close();
+// Rien de ce que faisait la personne précédente ne doit servir à la suivante : leçon, micro, lecture, fenêtre de confirmation.
+// Au chargement, retrouver sa propre session n'est pas un changement : une leçon déjà commencée continue.
+let connu=false;
+const quitte=()=>{if(Q)close();micro.jette();hush();au.onpause?.();au.removeAttribute('src');au.load();$('ex').innerHTML='';foot('')};
+const session=async s=>{const u=s?.user,change=connu;connu=true;if((u?.id||null)==(me?.id||null))return;if($('dlg').open)$('dlg').close();$('dlg').innerHTML='';if(change||Q?.kind=='voix')quitte();sync?.arreter();sync=null;fam=null;board=[];famSt='';
  if(u){me={id:u.id,email:u.email,name:u.user_metadata?.name||'Moi'};const q=':'+u.id;let take=false;try{take=localStorage.getItem('wah-take')==u.email?.toLowerCase()}catch(e){}jdel('wah-take');
   if(take&&!M.cles('wah2'+q).length&&!jget('wah1'+q)){M.deplacer('wah2','wah2'+q);const g=jget('wah1');if(g){jset('wah1'+q,g);jdel('wah1')}}qui=q;ouvreVoix();if(take)try{V.recueille()}catch(e){}}else{me=null;qui='';ouvreVoix()}
  readS();if($('ses').hidden)draw();if(u){relie(u.id);const{data}=await sb.from('profiles').select('name').eq('id',u.id).maybeSingle();if(data&&me?.id==u.id){me.name=data.name;rafraichir()}}};
@@ -320,7 +325,8 @@ addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire()
 // Page ressortie du cache du navigateur : son verrou a pu être repris par une autre, elle change de compteur
 addEventListener('pageshow',e=>{if(e.persisted){M.ouvrir('wah2'+qui);reprend();rafraichir();sync?.relire()}});
 addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend();rafraichir();sync?.modifie()});
-{const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){sb=supabase.createClient(c.url,c.key);sb.auth.onAuthStateChange((ev,s)=>setTimeout(async()=>{await session(s);if(ev=='PASSWORD_RECOVERY')nouveauM()},0));if(/error_code=otp_expired/.test(location.hash)){history.replaceState(null,'',location.pathname);modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}}}
+{const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){sb=supabase.createClient(c.url,c.key);let perime=/error_code=otp_expired/.test(location.hash);if(perime)history.replaceState(null,'',location.pathname);
+ sb.auth.onAuthStateChange((ev,s)=>setTimeout(async()=>{await session(s);if(ev=='PASSWORD_RECOVERY'&&me?.id==s?.user.id)nouveauM();else if(perime){perime=false;modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}},0))}}
 draw();hash();
 
 {const u=String(NODES[curI()]?.u??0);if(Object.values(GEN).includes(u))pack(u)}
