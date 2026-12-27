@@ -1,8 +1,8 @@
 // Hors connexion : tout est mis en cache. Le code est revérifié à chaque ouverture ; les fichiers lourds
 // (voix, polices, bibliothèques, icônes) sont dans un cache à part, gardé d'une version à l'autre.
 // Code modifié : augmenter C. Fichier lourd modifié ou remplacé : augmenter V.
-const C='wah-7',V='wah-lourd-1';
-const CODE=['./','style.css','situations.js','ateliers.js','cours.js','config.js','etat.js','synchro.js','memoire.js','vocaux.js','micro.js','app.js','manifest.webmanifest'];
+const C='wah-8',V='wah-lourd-1';
+const CODE=['./','style.css','situations.js','ateliers.js','langue.js','correction.js','methode.js','themes.js','conversations.js','exercices.js','suivi.js','voix-methode.js','seance.js','cours.js','config.js','etat.js','synchro.js','memoire.js','vocaux.js','micro.js','app.js','manifest.webmanifest'];
 const LOURD=['vendor/supabase.js','icons/192.png','fonts/alexandria-arabic-wght-normal.woff2','fonts/alexandria-latin-wght-normal.woff2','fonts/alexandria-latin-ext-wght-normal.woff2','fonts/reem-kufi-arabic-700-normal.woff2',...[...Array(16).keys()].map(i=>'voix/'+i+'.json')];
 const lourd=u=>/\/(voix|fonts|vendor|icons)\//.test(u.pathname),nu=u=>u.origin+u.pathname;
 self.addEventListener('install',e=>e.waitUntil((async()=>{

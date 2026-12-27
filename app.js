@@ -1,5 +1,5 @@
 // Page et scripts viennent de deux versions différentes (cache du navigateur) : on recharge une fois.
-if(typeof ATELIERS==='undefined'||!document.getElementById('subjects')||typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
+if(typeof WahSeance=='undefined'||typeof WahExercices=='undefined'||typeof VOIX_METHODE=='undefined'||!document.getElementById('t-cours')||typeof ATELIERS==='undefined'||typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
 else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -41,7 +41,7 @@ let V;const ouvreVoix=()=>{lacheTout();V=coffres.ouvrir(qui.slice(1))};ouvreVoix
 // ---- Voix : un proche enregistré d'abord, sinon voix arabe du téléphone
 const cid=t=>{t=MEME_VOIX[t]||t;let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return'v'+h.toString(36)};
 // Voix algérienne enregistrée d'avance : voix/<chapitre>.json, une ligne par phrase {id, a: mp3 en base64}
-const GEN={},PK={},PQ={};Object.entries({0:'v121o457 v14i1prn v1695n3z v17a4h2n v1b59bic v1e1i48j v1k4ggrq v1khr0ca v1ovj2b2 v1p4lrwx v1ptuwoc v1q57hvq v1qiwqek v1tbs7i2 v1xtdrer v1yoj7b4 v36rnzb v36vd1j v36vd21 v36vkbx v3hb8m v654g2o v6m0zpi vf3f4v vg1mwna viitg50 vo3ojsn vtdcidw vtenkua vwa7je4 vww7z vxuwklj vy5wqwv vy5xemo vy5y72s vy6470b vy6j73f vy7h3oq vy7jk19',1:'v15o8e8f v16fe0bm v19y4qxu v1emueet v1fixdls v1ofrmjo v1oohujq v1p4aa8e v1p6eak9 v1q5asl8 v1q5at85 v1qd4xew v1tdap31 v1tlf946 v1wjs0vp v1xz91ql v1yvm8on v36rqjt v36rstn v36rut8 v36ry01 v36t2vq v36vmpy vb5itnm vbgolyd vpdekwv vr71e26 vukuhjm vy5wr8b vy646si vy64cnq vy64cnz vy6bbda vy6bykd vy6cwg2 vy6d09k vy6i1hk vy6i4i3 vy7gjsv vy9ubq4',2:'v100c0gu v1478ag0 v1any331 v1cz9nay v1db2qoj v1ecdufm v1q3ir9x v1q3nbnx v1qe75t4 v1qeva72 v1qgh9xr v1qgjh0v v1qka497 v1spwili v1tpfplv v1u0fw5y v1y69pa1 v36rdbn v36t0ar v36vckn v7t63sr v8gugxd v907bhm vdux06v vex0zc6 vhv7n0a vlkxwup vp01cxj vy5wrnp vy5wvf0 vy5yb1g vy60jim vy62eq8 vy6479y vy6dpec vy6enp3 vy6fkj0 vy6h4gv vy9tlzc vzei0ue',3:'v164vifw v1bd53k4 v1ctzomg v1f8avk3 v1fjx5ld v1jrxzgh v1k1o8rb v1q03r50 v1q3nbb2 v1qd2a2j v1qe87d9 v1qrrj8f v1qt4mit v1tbs5tt v1v1010d v36bryf v36rawn v36rsve v36rswh v36rxwx v36vbhl v3h8sn v7d4174 vj0v1t1 vlfuw75 vofr573 vp3ef5m vp3n65s vqxe4l vrcco5 vt4tq18 vy5xi6t vy6cwdq vy6i0h3 vy6l3ft vy7jj2o vy9m129 vy9mi32 vy9mqbn vy9n33e vy9ojhp vyzizn1',4:'v13a4sc8 v14xyn1v v1aud13d v1cofcn1 v1dlbnrz v1lpe92r v1lyt1yg v1mvhbjp v1qcnfg5 v1qdvrvv v1qhvb82 v1rb5uuz v1rfqqur v1rycnsf v1t9v0yk v1unc524 v1vxgl1j v36rd9t v36rtya v36rui9 v36vc0g v36vcat v36vcub v36vmqp v4bf6qp vb83jr4 vduxd1n vfhrxls vkz3j5p vs8e3id vsl2v2b vvvjt9y vwzlduy vxa93lq vy3njge vy64b31 vy6emy9 vy6fnej vy6gjb0 vy6ktq9 vy9kn6e vy9mejb vzxoifl',5:'v10w1nxr v15fwqkl v1bciu7p v1cvqi1s v1kdvbox v1lrnn6t v1n5ecuv v1pzq8j4 v1qacs2k v1qe79iq v1qf7lno v1qrfn5t v1rdyy17 v1rg0xee v1tlgp7w v1tll5km v2scj1s v36rcj7 v36rjry v36rtmb v36ryhn v36s0nb v36v8ze v426t5r vb4hkqs vb94aph vb99yhd vbtvimc vdbjqvz vkw9ako vmlgew5 vp1unwq vr7pf7m vukl0f vxsqlc7 vxw3zf9 vy5y54x vy64sa9 vy6iqq1 vy6j86v vy7izqv vy9j29e vy9v2bi vzp34qg',6:'v10yk3tn v119bcp2 v14dat8e v14k0ien v14mz4oh v17epbfr v1d1i1hi v1d6mdhk v1dg7ykq v1jra3kq v1k75oo1 v1qf7bcp v1qi09i4 v1qieszx v1qk580q v1rqi1l5 v1rr8l3e v1tcqii3 v1tept0t v1urhc1v v1v9tyff v1xr3xpl v1yea2y9 v36ov4e v36rwt8 v36vkda v3b8upn v3hbe4 vlp2fzf vsyla65 vwik8y vwqrb0u vy64ajv vy653j0 vy6kl4s vy7jbnd vy9izts vy9j1oa vy9m8bb vy9p4iv vyguetk vzx3i0u',7:'v107int0 v115jfgq v119rh16 v13tjll2 v19jqgus v1e07fvs v1fkat0b v1i16ry7 v1j1gog v1ps9l2z v1q070pa v1qglxwt v1rehkwy v1rfq918 v1rg410y v1rgar4j v1tdicnt v1umi3ga v1vv4k3r v1ww5m0r v1wzym61 v1y2smgd v1y6bh0x v36ounv v36rs4g v36rxrc v36vfmy v81alkr vgs7vst vi4nakv vn8cchx vnf400v vnlmb78 vo40tez voanh58 vueqnum vvx4fxi vxpk1p1 vy62hhy vy6gyuu vy7h4hv',8:'v12j5mga v13ui663 v19tcix5 v1bdwz4b v1inft6j v1iojqqx v1kou2k8 v1kuabuj v1ovz9wr v1sq2cv5 v1tft5vg v1tfwn2h v1tri3hd v1twsk5i v36rwnr v36s1cq v36vfkb v36vg0a v3h7da v5u0xn0 v5w53ul v7mzdcl v7xug9p vdsnf8f vgkmwgn vh32lg7 vhb16is vikmq9k viwzzq3 vmk3gg7 vn37z5i volei9a vt3leac vuxhyfh vwu1ehk vy3o7ji vy5wr3q vy6cixo vy6gw65 vy6hvs0 vy6i5yt vy7iwhg vy9lhz8 vy9mafk vy9pl4y',9:'v11fgfqn v1699rt9 v1782inp v1bltt1d v1cj92sj v1d78h0j v1dsveof v1f0u1qn v1g78pbe v1humv1w v1kv3x9j v1l5b25l v1oa3mhm v1pzxcek v1qrflt2 v1qrfsmc v1tb6gff v1tcoz45 v1vlhqud v1vpyx89 v1wmpmsy v36rtz2 vavf627 vb4zudl vb9m8az ve9de5g velhdm9 vg6awlx vh94vrl vjtmm3e vn0pynu vnusx83 vp3oqxk vq9hf9c vy5y76a vy6e1xg vy6efy2 vy6jgln vy6u5gp vy9j01r vy9l8up vy9m7fr vy9mxj7 vy9v28k vy9vr1b',10:'v103s0in v13cc32w v13h3a73 v15itw4m v19s2bob v1a1j44n v1cctfoe v1ipr7ok v1lyqvvz v1pbc40z v1po53a v1q4o1ck v1qqndxb v1t9szup v1t9szwj v1wl5d9k v1xswe2n v36rh7o v36rqi8 v36vc1e v36veos v3jgj6b v5o6yv9 v7gj08b v9o6hzk van9y2s vck63mg vd7exgd viamiy6 vj1aiz vljk27b vmf6q6x vtiupfz vy638hz vy6gzbo vy6jixd vy6shl4 vy7h36l vy9ocz9 vy9pe15 vy9pmzg vy9tm3q vy9v20j vycryu vzu6odw',11:'v10mtj2 v17b36gf v195k8j2 v1h2a0qa v1ii8gba v1k4i4xt v1k6mypx v1pztow2 v1qgjvtr v1qn1pk2 v1qrgcee v1r75wmj v1s904i7 v1so8kwa v1tcq3ta v1tjx26g v1tp7fml v1ujyb1i v1v0sif9 v1vuev14 v2hmve3 v36rs6j v8mlz0k v8rssx7 vb91xve vb966zf veyjec1 vglpjsx viac0jf vjyczyc vm8efpz vmtysgs vowm1nd vqhszai vrt44wx vtcl85z vuodr35 vvii4h9 vwej1we vy5wove vy66ffl vy6czfy vy7iw8j vy9kjdv vy9ol49',12:'v10rr4ff v13dhgya v17v5acp v189xvjp v1fwc1xq v1iinok1 v1kx9faj v1nw8urm v1p0ji9m v1qeguoa v1qrga9k v1qtos06 v1re2z9i v1sjj8x5 v1tcqdfg v1unm4df v30h3dy v36riv2 v9ioemp vbip1lx vemqwgz veqic2v vhvafgg vi81qav viedi24 vl9jox2 vljrcf8 vsxamh0 vujr95g vvriufu vvumha9 vwu19es vxek1k9 vy4030c vy5ysuk vy6478r vy6e34l vy6i4ya vy7jiw8 vy9mpmx vy9uoje vz4tmk8 vzg9v0x vzwz4wg vzx1u9s',13:'v157nt8 v15at227 v17fd0h6 v19hz6rr v19rz4wk v1cxkywj v1dmcm30 v1e0efpr v1fr2kth v1fxvh45 v1gm09xo v1hwum6y v1ifkmhk v1jb5gvt v1nlm01p v1pygb8w v1qdgwso v1qh4h3 v1qiw76g v1qybhz5 v1rfragz v1rfrai8 v1teru53 v1tjgg8d v1w8hwbe v36v8tt v5sruck v7lx291 v7tos5z vb8rjq2 vbriu80 vdmuo3r vi2ch8a vie8kz3 vkpmvnu vlxebrc vlxrg55 vpq6xf0 vrf29t1 vy6dqjh vy6e460 vy9j6mh vy9msfy vy9ud6i vygev3v',14:'v12x3yk7 v14dqiev v14wbcgc v1776re1 v18frtiy v18qmw4k v18zpv4d v1c9vy1r v1g7bgoe v1gfe8ig v1pno3x6 v1pyapa1 v1qcbsi4 v1qdjbaw v1qrfqxu v1qrfv56 v1qrg6s3 v1qrgbvh v1r80kc8 v1xigre4 v1xwt5i0 v1yqkadq v1yv0tze v250fez v36t2ml v3hbkw v4rzb09 v4tgyao v7esumz va9mepr vaas5x5 vb94105 vcjnzbf vgoqb64 vhbechr vhdy6m7 vkzahbo vlal77k vnfj7p8 vufw7p4 vw31p8s vy62jd2 vy64el5 vy9ktdf vy9m0dd',15:'v145158t v16spwaj v1hlnoy8 v1jn5xhq v1m39odv v1no6niu v1nuzuj7 v1qc9p3f v1qrfbxw v1qzieb9 v1re0pvo v1rg1fbe v1tfbvvi v1unl6nz v1uw6y4g v1x7uyvg v2hqq30 v5so2jp v5z1u9s vahqiqi vb952wy vdriol vevrkvw vgj5is7 vgj9b3p vh2oyc0 vhm1x7a vid38pr vitrpo vkyzebh vp5k0wf vrhxiad vrp0vl vtuxzrk vvj6211 vw0xop9 vy3oft2 vy6capp vy7h4rj vy9og39 vy9p3zi vy9pmvq vy9tb2u vyh1eht vyjuf4e vzwyvp0 vzx20il'}).forEach(([u,k])=>k.split(' ').forEach(i=>GEN[i]=u));
+const GEN={},PK={},PQ={};Object.entries({...VOIX_METHODE,0:'v121o457 v14i1prn v1695n3z v17a4h2n v1b59bic v1e1i48j v1k4ggrq v1khr0ca v1ovj2b2 v1p4lrwx v1ptuwoc v1q57hvq v1qiwqek v1tbs7i2 v1xtdrer v1yoj7b4 v36rnzb v36vd1j v36vd21 v36vkbx v3hb8m v654g2o v6m0zpi vf3f4v vg1mwna viitg50 vo3ojsn vtdcidw vtenkua vwa7je4 vww7z vxuwklj vy5wqwv vy5xemo vy5y72s vy6470b vy6j73f vy7h3oq vy7jk19',1:'v15o8e8f v16fe0bm v19y4qxu v1emueet v1fixdls v1ofrmjo v1oohujq v1p4aa8e v1p6eak9 v1q5asl8 v1q5at85 v1qd4xew v1tdap31 v1tlf946 v1wjs0vp v1xz91ql v1yvm8on v36rqjt v36rstn v36rut8 v36ry01 v36t2vq v36vmpy vb5itnm vbgolyd vpdekwv vr71e26 vukuhjm vy5wr8b vy646si vy64cnq vy64cnz vy6bbda vy6bykd vy6cwg2 vy6d09k vy6i1hk vy6i4i3 vy7gjsv vy9ubq4',2:'v100c0gu v1478ag0 v1any331 v1cz9nay v1db2qoj v1ecdufm v1q3ir9x v1q3nbnx v1qe75t4 v1qeva72 v1qgh9xr v1qgjh0v v1qka497 v1spwili v1tpfplv v1u0fw5y v1y69pa1 v36rdbn v36t0ar v36vckn v7t63sr v8gugxd v907bhm vdux06v vex0zc6 vhv7n0a vlkxwup vp01cxj vy5wrnp vy5wvf0 vy5yb1g vy60jim vy62eq8 vy6479y vy6dpec vy6enp3 vy6fkj0 vy6h4gv vy9tlzc vzei0ue',3:'v164vifw v1bd53k4 v1ctzomg v1f8avk3 v1fjx5ld v1jrxzgh v1k1o8rb v1q03r50 v1q3nbb2 v1qd2a2j v1qe87d9 v1qrrj8f v1qt4mit v1tbs5tt v1v1010d v36bryf v36rawn v36rsve v36rswh v36rxwx v36vbhl v3h8sn v7d4174 vj0v1t1 vlfuw75 vofr573 vp3ef5m vp3n65s vqxe4l vrcco5 vt4tq18 vy5xi6t vy6cwdq vy6i0h3 vy6l3ft vy7jj2o vy9m129 vy9mi32 vy9mqbn vy9n33e vy9ojhp vyzizn1',4:'v13a4sc8 v14xyn1v v1aud13d v1cofcn1 v1dlbnrz v1lpe92r v1lyt1yg v1mvhbjp v1qcnfg5 v1qdvrvv v1qhvb82 v1rb5uuz v1rfqqur v1rycnsf v1t9v0yk v1unc524 v1vxgl1j v36rd9t v36rtya v36rui9 v36vc0g v36vcat v36vcub v36vmqp v4bf6qp vb83jr4 vduxd1n vfhrxls vkz3j5p vs8e3id vsl2v2b vvvjt9y vwzlduy vxa93lq vy3njge vy64b31 vy6emy9 vy6fnej vy6gjb0 vy6ktq9 vy9kn6e vy9mejb vzxoifl',5:'v10w1nxr v15fwqkl v1bciu7p v1cvqi1s v1kdvbox v1lrnn6t v1n5ecuv v1pzq8j4 v1qacs2k v1qe79iq v1qf7lno v1qrfn5t v1rdyy17 v1rg0xee v1tlgp7w v1tll5km v2scj1s v36rcj7 v36rjry v36rtmb v36ryhn v36s0nb v36v8ze v426t5r vb4hkqs vb94aph vb99yhd vbtvimc vdbjqvz vkw9ako vmlgew5 vp1unwq vr7pf7m vukl0f vxsqlc7 vxw3zf9 vy5y54x vy64sa9 vy6iqq1 vy6j86v vy7izqv vy9j29e vy9v2bi vzp34qg',6:'v10yk3tn v119bcp2 v14dat8e v14k0ien v14mz4oh v17epbfr v1d1i1hi v1d6mdhk v1dg7ykq v1jra3kq v1k75oo1 v1qf7bcp v1qi09i4 v1qieszx v1qk580q v1rqi1l5 v1rr8l3e v1tcqii3 v1tept0t v1urhc1v v1v9tyff v1xr3xpl v1yea2y9 v36ov4e v36rwt8 v36vkda v3b8upn v3hbe4 vlp2fzf vsyla65 vwik8y vwqrb0u vy64ajv vy653j0 vy6kl4s vy7jbnd vy9izts vy9j1oa vy9m8bb vy9p4iv vyguetk vzx3i0u',7:'v107int0 v115jfgq v119rh16 v13tjll2 v19jqgus v1e07fvs v1fkat0b v1i16ry7 v1j1gog v1ps9l2z v1q070pa v1qglxwt v1rehkwy v1rfq918 v1rg410y v1rgar4j v1tdicnt v1umi3ga v1vv4k3r v1ww5m0r v1wzym61 v1y2smgd v1y6bh0x v36ounv v36rs4g v36rxrc v36vfmy v81alkr vgs7vst vi4nakv vn8cchx vnf400v vnlmb78 vo40tez voanh58 vueqnum vvx4fxi vxpk1p1 vy62hhy vy6gyuu vy7h4hv',8:'v12j5mga v13ui663 v19tcix5 v1bdwz4b v1inft6j v1iojqqx v1kou2k8 v1kuabuj v1ovz9wr v1sq2cv5 v1tft5vg v1tfwn2h v1tri3hd v1twsk5i v36rwnr v36s1cq v36vfkb v36vg0a v3h7da v5u0xn0 v5w53ul v7mzdcl v7xug9p vdsnf8f vgkmwgn vh32lg7 vhb16is vikmq9k viwzzq3 vmk3gg7 vn37z5i volei9a vt3leac vuxhyfh vwu1ehk vy3o7ji vy5wr3q vy6cixo vy6gw65 vy6hvs0 vy6i5yt vy7iwhg vy9lhz8 vy9mafk vy9pl4y',9:'v11fgfqn v1699rt9 v1782inp v1bltt1d v1cj92sj v1d78h0j v1dsveof v1f0u1qn v1g78pbe v1humv1w v1kv3x9j v1l5b25l v1oa3mhm v1pzxcek v1qrflt2 v1qrfsmc v1tb6gff v1tcoz45 v1vlhqud v1vpyx89 v1wmpmsy v36rtz2 vavf627 vb4zudl vb9m8az ve9de5g velhdm9 vg6awlx vh94vrl vjtmm3e vn0pynu vnusx83 vp3oqxk vq9hf9c vy5y76a vy6e1xg vy6efy2 vy6jgln vy6u5gp vy9j01r vy9l8up vy9m7fr vy9mxj7 vy9v28k vy9vr1b',10:'v103s0in v13cc32w v13h3a73 v15itw4m v19s2bob v1a1j44n v1cctfoe v1ipr7ok v1lyqvvz v1pbc40z v1po53a v1q4o1ck v1qqndxb v1t9szup v1t9szwj v1wl5d9k v1xswe2n v36rh7o v36rqi8 v36vc1e v36veos v3jgj6b v5o6yv9 v7gj08b v9o6hzk van9y2s vck63mg vd7exgd viamiy6 vj1aiz vljk27b vmf6q6x vtiupfz vy638hz vy6gzbo vy6jixd vy6shl4 vy7h36l vy9ocz9 vy9pe15 vy9pmzg vy9tm3q vy9v20j vycryu vzu6odw',11:'v10mtj2 v17b36gf v195k8j2 v1h2a0qa v1ii8gba v1k4i4xt v1k6mypx v1pztow2 v1qgjvtr v1qn1pk2 v1qrgcee v1r75wmj v1s904i7 v1so8kwa v1tcq3ta v1tjx26g v1tp7fml v1ujyb1i v1v0sif9 v1vuev14 v2hmve3 v36rs6j v8mlz0k v8rssx7 vb91xve vb966zf veyjec1 vglpjsx viac0jf vjyczyc vm8efpz vmtysgs vowm1nd vqhszai vrt44wx vtcl85z vuodr35 vvii4h9 vwej1we vy5wove vy66ffl vy6czfy vy7iw8j vy9kjdv vy9ol49',12:'v10rr4ff v13dhgya v17v5acp v189xvjp v1fwc1xq v1iinok1 v1kx9faj v1nw8urm v1p0ji9m v1qeguoa v1qrga9k v1qtos06 v1re2z9i v1sjj8x5 v1tcqdfg v1unm4df v30h3dy v36riv2 v9ioemp vbip1lx vemqwgz veqic2v vhvafgg vi81qav viedi24 vl9jox2 vljrcf8 vsxamh0 vujr95g vvriufu vvumha9 vwu19es vxek1k9 vy4030c vy5ysuk vy6478r vy6e34l vy6i4ya vy7jiw8 vy9mpmx vy9uoje vz4tmk8 vzg9v0x vzwz4wg vzx1u9s',13:'v157nt8 v15at227 v17fd0h6 v19hz6rr v19rz4wk v1cxkywj v1dmcm30 v1e0efpr v1fr2kth v1fxvh45 v1gm09xo v1hwum6y v1ifkmhk v1jb5gvt v1nlm01p v1pygb8w v1qdgwso v1qh4h3 v1qiw76g v1qybhz5 v1rfragz v1rfrai8 v1teru53 v1tjgg8d v1w8hwbe v36v8tt v5sruck v7lx291 v7tos5z vb8rjq2 vbriu80 vdmuo3r vi2ch8a vie8kz3 vkpmvnu vlxebrc vlxrg55 vpq6xf0 vrf29t1 vy6dqjh vy6e460 vy9j6mh vy9msfy vy9ud6i vygev3v',14:'v12x3yk7 v14dqiev v14wbcgc v1776re1 v18frtiy v18qmw4k v18zpv4d v1c9vy1r v1g7bgoe v1gfe8ig v1pno3x6 v1pyapa1 v1qcbsi4 v1qdjbaw v1qrfqxu v1qrfv56 v1qrg6s3 v1qrgbvh v1r80kc8 v1xigre4 v1xwt5i0 v1yqkadq v1yv0tze v250fez v36t2ml v3hbkw v4rzb09 v4tgyao v7esumz va9mepr vaas5x5 vb94105 vcjnzbf vgoqb64 vhbechr vhdy6m7 vkzahbo vlal77k vnfj7p8 vufw7p4 vw31p8s vy62jd2 vy64el5 vy9ktdf vy9m0dd',15:'v145158t v16spwaj v1hlnoy8 v1jn5xhq v1m39odv v1no6niu v1nuzuj7 v1qc9p3f v1qrfbxw v1qzieb9 v1re0pvo v1rg1fbe v1tfbvvi v1unl6nz v1uw6y4g v1x7uyvg v2hqq30 v5so2jp v5z1u9s vahqiqi vb952wy vdriol vevrkvw vgj5is7 vgj9b3p vh2oyc0 vhm1x7a vid38pr vitrpo vkyzebh vp5k0wf vrhxiad vrp0vl vtuxzrk vvj6211 vw0xop9 vy3oft2 vy6capp vy7h4rj vy9og39 vy9p3zi vy9pmvq vy9tb2u vyh1eht vyjuf4e vzwyvp0 vzx20il'}).forEach(([u,k])=>k.split(' ').forEach(i=>GEN[i]=u));
 const gen=ar=>cid(ar) in GEN,pack=u=>PQ[u]??=fetch('voix/'+u+'.json').then(r=>r.ok?r.json():Promise.reject()).then(l=>l.forEach(x=>{const s=atob(x.a),b=new Uint8Array(s.length);for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i);PK[x.id]=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))})).catch(()=>{delete PQ[u]});
 const genU=async ar=>{const i=cid(ar);if(!PK[i])await pack(GEN[i]);return PK[i]};
 const cle=ar=>V.trouve(cid(ar)),real=ar=>!!cle(ar),can=ar=>!!(S.snd&&(voice||tts||real(ar)||gen(ar)));
@@ -70,14 +70,16 @@ const isDone=id=>id in S.done,curI=()=>{const i=NODES.findIndex(n=>!isDone(n.id)
 const strk=()=>S.last>=day(-1)?S.streak:0;
 const gain=xp=>{reprend();WahEtat.gain(S,M.id,xp,day());ecrit()}; // lire, ajouter et enregistrer d'un seul tenant
 const GAP=[0,1,2,4,9,21];
-const grade=(k,ok)=>{const w=S.w[k]||{b:0};const b=ok?Math.min(5,w.b+1):Math.max(0,w.b-2);S.w[k]={b,d:day(ok?GAP[b]:0),t:Date.now()}};
+const grade=(k,ok,seul)=>{const w=S.w[k]||{b:0};const b=ok?Math.min(seul?Math.max(3,w.b):5,w.b+1):Math.max(0,w.b-2); // seul : la personne s'est jugée elle-même, on plafonne à 3
+ S.w[k]={b,d:day(ok?GAP[b]:0),t:Date.now()}};
 const due=()=>WORDS.filter(w=>S.w[w.k]&&S.w[w.k].d<=day());
 
 // ---- Dessin des onglets
 let tab='path',lexMode='all';
-const TABS=[['path','Parcours'],['rev','Réviser'],['lex','Lexique'],['fam','Famille'],['me','Moi']];
+const TABS=[['path','Accueil'],['cours','Cours'],['rev','Réviser'],['lex','Lexique'],['me','Moi']];
 const navIcon=key=>{
  const paths={
+  cours:'M4 5h7v15H4zM13 5h7v15h-7zM6.5 9h2M15.5 9h2',
   path:'M6 17a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5ZM8.5 19.5H17a4 4 0 1 0 0-8H7A3.5 3.5 0 0 1 7 4.5h8.5M18 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5Z',
   rev:'M3 10a9 9 0 1 1 1.5 7M3 4v6h6M12 7v5l3 2',
   lex:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
@@ -87,12 +89,13 @@ const navIcon=key=>{
  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
 };
 const draw=()=>{
- const d=S.days[day()]||0;$('hStreak').textContent=strk();$('who').textContent=me?me.name:'Connexion';$('who').hidden=!sb;$('hXp').textContent=S.xp;$('hGoal').textContent=d+'/'+S.goal;$('hBar').style.width=Math.min(100,d/S.goal*100)+'%';
+ const d=S.days[day()]||0,ac=seance.compte();$('hSol').textContent=ac.solides;$('hSur').textContent=ac.sur;$('hStreak').textContent=strk();$('who').textContent=me?me.name:'Connexion';$('who').hidden=!sb;$('hXp').textContent=S.xp;$('hGoal').textContent=d+'/'+S.goal;$('hBar').style.width=Math.min(100,d/S.goal*100)+'%';
  document.documentElement.classList.toggle('noar',!S.arab);setSnd();
- $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" aria-current="${tab==t[0]}">${navIcon(t[0])}${t[1]}</button>`).join('');
- TABS.forEach(t=>$('t-'+t[0]).hidden=tab!=t[0]);
- ({path:dPath,rev:dRev,lex:dLex,fam:dFam,me:dMe})[tab]()};
+ $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" aria-current="${tab==t[0]||tab=='fam'&&t[0]=='me'}">${navIcon(t[0])}${t[1]}</button>`).join('');
+ [...TABS,['fam']].forEach(t=>$('t-'+t[0]).hidden=tab!=t[0]);
+ ({path:dPath,cours:seance.dCours,rev:dRev,lex:dLex,fam:dFam,me:dMe})[tab]()};
 const dPath=()=>{
+ seance.dJour();
  const c=curI(),n=NODES[c],u=n&&COURSE[n.u];
  const chapter=n?NODES.filter(x=>x.u===n.u):NODES;
  const count=chapter.filter(x=>isDone(x.id)).length;
@@ -111,7 +114,7 @@ const dPath=()=>{
  return `<button class="les ${st}" data-node="${gi}"><i>${svg(st=='done'?'check':st=='lock'?'lock':'play')}</i><span class="t">${n.d?'Dialogue':n.r?'Récit':n.t}<small>${n.d?esc(u.d.n):n.r?esc(n.t):u.l[n.l].w.length+' mots, '+u.l[n.l].s.length+' phrases'}</small></span>${st=='now'?`<em>${c?'En cours':'Départ'}</em>`:st=='lock'?'<span class="sr" hidden>Verrouillé</span>':''}</button>`}).join('')}</div>`}).join('')};
 const lv=k=>{const b=S.w[k]?.b||0;return `<span class="lv" title="Niveau ${b} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=b?'on':''}"></i>`).join('')}</span>`};
 const dRev=()=>{const seen=Object.keys(S.w).filter(k=>BY[k]),d=due(),weak=seen.filter(k=>S.w[k].b<2).length;
- $('t-rev').innerHTML=`<h2>Réviser</h2>${seen.length<4?`<div class="box"><div><p>Termine ta première leçon : tes mots reviendront ici juste avant que tu les oublies.</p></div></div>`:
+ $('t-rev').innerHTML=`<h2>Réviser</h2>${seance.revise()}<h3>Les mots du parcours oral</h3>${seen.length<4?`<div class="box"><div><p>Termine ta première leçon : tes mots reviendront ici juste avant que tu les oublies.</p></div></div>`:
  `<div class="box"><div class="big">${d.length}</div><p>${d.length>1?'mots à revoir':'mot à revoir'} aujourd'hui, sur ${seen.length} rencontrés${weak?`, dont ${weak} encore fragiles`:''}.</p><div class="row" style="margin-top:14px"><button class="cta" data-rev="srs">${d.length?'Réviser maintenant':'Réviser quand même'}</button></div></div>
  ${hear()?`<div class="box"><h3 style="margin-top:0">Mains libres</h3><p>Avec un casque, en marchant : tu entends le français, tu réponds à voix haute, puis tu entends le darija deux fois. Garde l'écran allumé.</p><div class="row" style="margin-top:12px"><button class="cta" data-rev="free">Lancer une séance</button></div></div>`:''}
  <div class="box"><h3 style="margin-top:0">Paires</h3><p>Trois grilles à associer, avec tes propres mots.</p><div class="row" style="margin-top:12px"><button class="ghost" data-rev="pairs">Commencer</button></div></div>`}`};
@@ -148,7 +151,7 @@ const dLex=()=>{
 };
 const dMe=()=>{const w=[...Array(7)].map((_,i)=>{const d=day(i-6);return{v:S.days[d]||0,n:new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}}),mx=Math.max(S.goal,...w.map(x=>x.v));
  const L=NODES.filter(n=>isDone(n.id)).length,sgm=(n,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-set="${n}" data-v="${v}" aria-pressed="${String(S[n])==String(v)}">${t}</button>`).join('')}</div>`;
- $('t-me').innerHTML=`<h2>Moi</h2>${acct()}<div class="box"><div class="st"><div><b>${strk()}</b>${strk()>1?'jours de suite':'jour de suite'}</div><div><b>${L}/${NODES.length}</b>étapes</div><div><b>${Object.keys(S.w).length}</b>mots</div></div>
+ $('t-me').innerHTML=`<h2>Moi</h2>${acct()}<button class="cours" data-tab="fam"><span class="t">Ma famille<small>Le classement de la semaine et les invitations</small></span><span aria-hidden="true">›</span></button><div class="box"><div class="st"><div><b>${strk()}</b>${strk()>1?'jours de suite':'jour de suite'}</div><div><b>${L}/${NODES.length}</b>étapes</div><div><b>${Object.keys(S.w).filter(k=>BY[k]).length}</b>mots</div></div>
  <h3>Points sur 7 jours</h3><div class="week">${w.map(x=>`<div>${x.v||''}<i style="height:${x.v/mx*76}px"></i>${x.n}</div>`).join('')}</div></div>
  <div class="box"><h3 style="margin-top:0">Objectif par jour</h3>${sgm('goal',[[15,'15 pts'],[30,'30 pts'],[60,'60 pts']])}<h3>Écriture arabe</h3>${sgm('arab',[[true,'Affichée'],[false,'Masquée']])}<h3>Exercices écrits</h3>${sgm('ecr',[[false,'Non'],[true,'Oui']])}<h3>Son</h3>${sgm('snd',[[true,'Activé'],[false,'Coupé']])}<p style="margin-top:10px;font-size:15px;color:var(--mute)">${hear()?"La voix est une voix de synthèse algérienne. Pour le vrai accent, ajoute la voix d'un proche ci-dessous.":"Aucune voix arabe n'est disponible sur cet appareil : l'app fonctionne sans le son."}</p></div>
  <div class="box"><h3 style="margin-top:0">Vraies voix</h3><p>Un proche lit une leçon dans un vocal, et l'app remplace la voix de synthèse par la sienne. Ces vocaux restent sur cet appareil, ils ne sont jamais envoyés en ligne.</p><details><summary>Choisir une leçon</summary>${NODES.filter(n=>n.l!=null).map(n=>{const L=items(n.u,n.l);return`<button class="li" data-voix="${n.u}-${n.l}"><span class="m">${esc(n.t)}</span><span style="color:var(--mute);font-size:15px">${L.filter(x=>real(x.ar)).length}/${L.length}</span></button>`}).join('')}</details></div>
@@ -330,23 +333,31 @@ const recallView=e=>{
  foot(btn(prompt?'Comparer ma réponse':'Voir le sens'));
  if(!prompt&&can(e.ar))speak(e.ar);
 };
+// Une même forme peut servir à deux personnes : on nomme les deux
+const voisinsFiche=e=>{const l=ATELIERS.fiches[e.index].models.flatMap(([sens,dz])=>dz.split(' / ').map(d=>[d,sens])),bonnes=e.answers.split('|'),pareil=(a,b)=>WahCorrection.ecart(a,b)<.3;
+ return l.filter(([d])=>!bonnes.some(b=>pareil(b,d))).map(([d])=>({dz:[d],code:'forme',dit:`Cette forme correspond à « ${[...new Set(l.filter(x=>pareil(x[0],d)).map(x=>x[1]))].join(' » ou « ')} » dans le tableau.`}))};
 const recallAnswer=e=>{
  const prompt=e.t==='form',attempt=prompt?$('attempt').value.trim():'';
- const ok=attempt&&ATELIERS.accepts(attempt,e.answers);
+ const z=attempt?WahCorrection.darija(attempt,{ok:e.answers.split('|'),voisins:voisinsFiche(e)}):null,ok=!!z?.juste;
  Q.st.rev=1;
- const other=prompt&&attempt&&!ok?ATELIERS.fiches[e.index].models.filter(([,dz])=>ATELIERS.accepts(attempt,dz)).map(([meaning])=>meaning):[];
  $('body').scrollTop=0;
  $('ex').innerHTML=`<div class="recall"><h2 class="task">${prompt?esc(e.fr):'Tu as entendu ou lu'}</h2>
   ${attempt?`<p>Ta réponse</p><p class="attempt">${esc(attempt)}</p>`:''}
-  ${other.length?`<p>Cette forme correspond à « ${esc(other.join(' » ou « '))} » dans le tableau.</p>`:''}
+  ${z?.dit||z?.note?`<p>${esc(z.dit||z.note)}</p>`:''}
   <div class="sample"><b>${prompt?(ok?'Forme reconnue':'Modèle du cours'):esc(e.dz)}</b>
    ${prompt?'':`<span class="ar" lang="ar">${esc(e.ar)}</span>`}
    <p class="answer">${prompt?esc(e.answers.split('|').join(' / ')):esc(e.fr)}</p>
    ${prompt?'':pls(e.ar)}</div>
-  ${prompt?`<div class="tip">${esc(e.why)}</div>${attempt&&!ok&&!other.length?'<p>Une autre formulation peut convenir. Compare la personne, le temps et le sens avant de continuer.</p>':''}`:''}
+  ${prompt?`<div class="tip">${esc(e.why)}</div>`:''}
   </div>`;
- foot('<div class="judgement"><button class="ghost" data-g="0">À revoir</button><button class="cta" data-g="2">Je savais</button></div>');
+ foot(attempt?`<button class="cta" data-g="${ok?2:0}">Continuer</button>`:'<div class="judgement"><button class="ghost" data-g="0">À revoir</button><button class="cta" data-g="2">Je savais</button></div>');
 };
+
+// ---- Méthode (seance.js)
+const seance=WahSeance.creer({$,esc,svg,spk,can:ar=>real(ar)||gen(ar),load,foot:(h,c)=>foot(h,c),micro:{get url(){return micro.url},jette:()=>micro.jette(),arreter:()=>micro.arreter()},micB:()=>micB(),
+ say:(ar,lent)=>{ftok++;return say(ar,lent)},tais:()=>{ftok++;hush()},bip:beep,etat:()=>S,jour:()=>day(),garde:()=>save(),gagne:n=>{gain(n);save()},sonActif:()=>S.snd,ouvre:x=>{ftok++;hush();open(x)},ferme:()=>close()});
+// Clavier d'iPhone : la fenêtre de leçon suit la partie visible de l'écran, le bouton reste au-dessus des touches
+if(window.visualViewport){const cale=()=>{const v=visualViewport,s=$('ses');s.style.height=v.height+'px';s.style.top=v.offsetTop+'px';s.style.bottom='auto'};visualViewport.addEventListener('resize',cale);visualViewport.addEventListener('scroll',cale)}
 
 // ---- Session
 let Q=null,ftok=0,seg=[]; // {kind,id,i,ex,n,h,err,st}
@@ -355,9 +366,9 @@ const close=()=>{Q=null;ftok++;hush();micro.jette();videSeg();$('ses').hidden=tr
 const foot=(h,c='')=>{$('foot').innerHTML=h;$('ft').className=c};
 const btn=(t,dis)=>`<button class="cta" id="act" ${dis?'disabled':''}>${t}</button>`;
 const bub=(dz,ar,noSay)=>`<div class="say"><div class="bub">${noSay?'':spk(ar)}<div><span class="dz">${esc(dz)}</span><span class="ar">${ar}</span></div></div></div>`;
-const soft=()=>['dlg','free','voix','study'].includes(Q.kind);
+const soft=()=>['dlg','free','voix','study','meth'].includes(Q.kind);
 const hd=()=>{$('pbar').style.width=(Q.kind=='voix'?0:Q.kind=='free'?Q.i/Q.items.length:Q.kind=='dlg'?Q.i/COURSE[Q.u].d.l.length:Q.stage=='intro'?0:Math.min(1,Q.ok/Q.n))*100+'%';$('hearts').innerHTML=soft()?'':Array.from({length:Q.max},(_,i)=>`<i class="${i<Q.h?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label',soft()?'':Q.h+' erreurs possibles')};
-const show=()=>{if(Q.kind==='study'&&Q.stage)return studyView();if(Q.kind==='scene')return sceneView();hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if(Q.stage=='end')return end();if(Q.stage=='rec')return recitV();if(Q.kind=='dlg')return dlg();if(Q.kind=='free')return free();if(Q.kind=='voix')return vox();
+const show=()=>{if(Q.kind=='meth')return seance.montre(Q);if(Q.kind==='study'&&Q.stage)return studyView();if(Q.kind==='scene')return sceneView();hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if(Q.stage=='end')return end();if(Q.stage=='rec')return recitV();if(Q.kind=='dlg')return dlg();if(Q.kind=='free')return free();if(Q.kind=='voix')return vox();
  const e=Q.ex[Q.i];Q.st={v:null,done:false,pick:[]};let b='<h2>'+esc(e.h)+'</h2>';
  if(e.t==='sense'||e.t==='form')return recallView(e);
  if(e.t==='mc'){
@@ -425,12 +436,8 @@ const practice=action=>{
  foot(btn('Passer aux exercices'));
 };
 const intro=()=>{const l=COURSE[Q.u].l[Q.l];$('ex').innerHTML=`<p class="eyebrow">${esc(COURSE[Q.u].p)} · Leçon ${Q.l+1}</p><h2 class="tt">${esc(l.t)}</h2><div class="tip">${esc(l.tip)}</div>${sheet(Q.u*3+Q.l)}<div class="warmup">${hear()?`<button class="ghost" id="rept">${svg('spk')}Écouter les mots</button>`:''}${l.s.length?`<button id="practice" data-practice="start">${svg('chat')}Dire ${l.s.length} phrases</button>`:''}</div>${WORDS.filter(w=>w.u==Q.u&&w.l==Q.l).map(w=>`<div class="li">${spk(w.ar)}<div class="m"><span class="dz">${esc(w.dz)}</span> <span class="ar">${w.ar}</span><p>${esc(w.fr)}</p></div>${src(w.s)}</div>`).join('')}<button class="skip" data-voix="${Q.u}-${Q.l}" style="margin-top:12px">Ajouter la voix d'un proche</button>`;foot(btn('Commencer'));items(Q.u,Q.l).forEach(x=>load(x.ar))};
-const norm=s=>plain(s).replace(/['’\- ?!.]/g,'').replace(/kh/g,'x').replace(/sh|ch/g,'c').replace(/dj/g,'j').replace(/gh/g,'G').replace(/3/g,'a').replace(/7/g,'h').replace(/[9k]/g,'q').replace(/ou|w|o/g,'u').replace(/y/g,'i').replace(/[ea]/g,'a').replace(/(.)\1+/g,'$1');
-const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=c}return p[b.length]};
-const arN=s=>s.replace(/[\u064b-\u0652؟!، ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه');
-// Une personne différente n’est pas une simple faute de frappe.
-const studyForms=new Set(ATELIERS.fiches.flatMap(f=>f.models.flatMap(([,dz])=>dz.split(' / ').map(norm))));
-const typed=(v,e)=>{if(/[\u0600-\u06ff]/.test(v))return arN(v)==arN(e.ar)||WORDS.some(w=>w.fr==e.fr&&arN(v)==arN(w.ar));const n=norm(v);if(!n)return false;const ex=studyForms.has(n)||WORDS.some(w=>w.k!=e.k&&w.fr!=e.fr&&norm(w.dz)==n);return [e.a,S.mine[e.k]?.v,...WORDS.filter(w=>w.fr==e.fr).map(w=>w.dz)].filter(Boolean).some(a=>{const m=norm(a);return n==m||!ex&&m.length>3&&lev(n,m)<=1})};
+const typed=(v,e)=>{const ok=[e.a,...WORDS.filter(w=>w.fr==e.fr).map(w=>w.dz)],pris=new Set(ok);
+ return WahCorrection.darija(v,{ok:[...pris],ar:e.ar,famille:[S.mine[e.k]?.v],voisins:WORDS.filter(w=>w.k!=e.k&&w.fr!=e.fr&&!pris.has(w.dz)).map(w=>({dz:[w.dz],ar:w.ar==e.ar?null:w.ar,code:'mot',dit:''}))}).juste};
 const result=(ok,sol,ar)=>{const e=Q.ex[Q.i];Q.st.done=true;beep(ok);if(e.k)grade(e.k,ok);if(ok)Q.ok++;else{Q.err++;Q.h--;const w=BY[e.k],m=w?[w.dz,w.fr,w.ar]:e.t=='bd'?[e.a,e.fr,e.ar]:e.full?[e.full,e.fr,e.ar]:[e.dz,e.a,e.ar];if(e.re==null&&!Q.miss?.some(x=>x[0]==m[0]))(Q.miss??=[]).push(m);if(Q.h>0)Q.ex.push({...e,again:1})}save();hd();
  foot(`<div class="fb"><div><h3>${ok?'Juste':'Pas ça'}</h3><p>${ok&&!sol?'':(ok?'':'Réponse : ')+esc(sol||'')} ${ar?`<span class="ar">${ar}</span>`:''}</p></div>${ar?spk(ar):''}</div>${btn(Q.h>0?'Continuer':'Voir le résultat')}`,ok?'good':'bad');$('act').focus({preventScroll:true})};
 const items=(u,l)=>[...WORDS.filter(w=>w.u==u&&w.l==l).map(w=>({dz:w.dz,ar:w.ar,fr:w.fr})),...COURSE[u].l[l].s.map(sen)];
@@ -440,7 +447,7 @@ const rate=g=>{
  const e=Q.ex[Q.i],study=Q.kind==='study';
  if(!Q.st.rev||Q.st.done)return;
  Q.st.done=true;ftok++;hush();
- if(e.k&&g!==1)grade(e.k,g===2);
+ if(e.k&&g!==1)grade(e.k,g===2,true);
  if(g===2||e.again)Q.ok++;else Q.ex.push({...e,again:1});
  if(!g){Q.err++;if(!Q.miss.some(x=>x[0]===e.dz))Q.miss.push([e.dz,e.fr,e.ar||''])}
  if(!study)save();
@@ -452,7 +459,7 @@ const rate=g=>{
 let mic=false;const videSeg=()=>{seg.forEach(x=>x.u&&URL.revokeObjectURL(x.u));seg=[]};
 const micB=()=>mic?'<button class="ghost" id="rec">M\'enregistrer</button>':'';
 const micro=WahMicro.creer({demander:()=>navigator.mediaDevices.getUserMedia({audio:true}),enregistreur:st=>new MediaRecorder(st),creeUrl:(l,type)=>URL.createObjectURL(new Blob(l,{type})),oteUrl:u=>URL.revokeObjectURL(u)});
-const recGo=async b=>{if(micro.enCours)return micro.arreter();hush();const r=await micro.demarrer(()=>{if(b.isConnected){b.textContent='Recommencer';b.classList.remove('on')}else if($('rep')&&Q?.st?.rev)$('rep').innerHTML=model(Q.ex[Q.i])});
+const recGo=async b=>{if(micro.enCours)return micro.arreter();hush();const r=await micro.demarrer(()=>{if(b.isConnected){b.textContent='Recommencer';b.classList.remove('on');if(Q?.kind=='meth'&&$('mine2'))$('mine2').hidden=false}else if($('rep')&&Q?.st?.rev)$('rep').innerHTML=model(Q.ex[Q.i])});
  if(r=='ok'){b.textContent='Arrêter';b.classList.add('on')}else if(r=='refus'){mic=false;b.replaceWith(Object.assign(document.createElement('p'),{textContent:"Le micro n'est pas disponible ici. Dis-le à voix haute puis compare."}))}};
 const check=()=>{const e=Q.ex[Q.i];if(e.re!=null){ftok++;hush()}
  if(e.t==='sense'||e.t==='form')return recallAnswer(e);
@@ -503,6 +510,7 @@ const modal=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
 const wordM=k=>{const w=BY[k];modal(`<div class="row" style="margin:0;flex-wrap:nowrap">${spk(w.ar)}<div><div class="dz">${esc(w.dz)}</div><span class="ar">${w.ar}</span></div></div><p style="margin:10px 0">${esc(w.fr)}</p>${src(w.s)}<p style="margin:16px 0 6px;font-weight:600"><label for="mine">Ta famille dit autrement ?</label></p><input class="inp" id="mine" maxlength="60" autocapitalize="off" value="${esc(S.mine[k]?.v||'')}" placeholder="Sa version"><div class="row"><button class="cta" data-mine="${esc(k)}">Enregistrer</button><button class="ghost" data-x>Fermer</button></div>`)};
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(ev.target==$('dlg'))$('dlg').close();return}const d=b.dataset;
+ if(seance.clic(d,b,Q))return;
  if(d.subject!=null||d.sheet!=null||d.train!=null||d.studyClose!=null)return studyAction(d);
  if(d.scene!=null)return beginScene(+d.scene);
  if(d.turn||d.pick!=null)return sceneAction(d.turn,d.pick);
@@ -544,8 +552,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.p)return pair(b);
  
 });
-document.addEventListener('change',e=>{if(e.target.id=='vf'&&e.target.files[0])vfile(e.target.files[0]);if(e.target.dataset?.sg)seg[+e.target.dataset.sg].j=+e.target.value});
-document.addEventListener('input',e=>{if(e.target.id=='q')dLex();if(e.target.id=='ans')$('act').disabled=!e.target.value.trim()});
+document.addEventListener('change',e=>{if(Q?.kind=='meth')return seance.change(e.target,Q);if(e.target.id=='vf'&&e.target.files[0])vfile(e.target.files[0]);if(e.target.dataset?.sg)seg[+e.target.dataset.sg].j=+e.target.value});
+document.addEventListener('input',e=>{if(e.target.id=='q')dLex();if(e.target.id=='ans')$('act').disabled=!e.target.value.trim();if(e.target.id=='mot'&&$('ok'))$('ok').disabled=!e.target.value.trim()});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&['ans','attempt'].includes(e.target.id)&&!$('act').disabled){e.preventDefault();act()}else if(e.key=='Enter'&&e.target.id=='mine')document.querySelector('[data-mine]').click();else if(e.key=='Escape'&&Q&&!$('dlg').open)$('quit').click()});
 
 const boot=d=>{if(d?.tab)tab=d.tab;draw();if(d?.Q){Q=d.Q;Q.play=false;$('ses').hidden=false;document.body.style.overflow='hidden';if(Q.st?.done&&Q.ex&&!Q.stage){Q.i++;if(Q.i>=Q.ex.length)return finish()}show()}};
@@ -589,7 +597,7 @@ const recoit=async(ev,s)=>{
  if(parti&&s?.user.id==parti&&/TOKEN_REFRESHED|INITIAL/.test(ev)){jdel(cleSes);sb.auth.signOut({scope:'local'}).catch(()=>{});return}parti='';
  if(!s&&me&&memorise()?.user.id==me.id)return; // pas de réseau pour renouveler le jeton : la même personne est toujours là
  await session(s);if(ev=='TOKEN_REFRESHED')sync?.relire();if(ev=='PASSWORD_RECOVERY'&&s&&me?.id==s.user.id)nouveauM()};
-document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button.cta,button.ghost');b.disabled=true;try{
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;if(f.id=='rep')return seance.envoie(Q);const b=f.querySelector('button.cta,button.ghost');b.disabled=true;try{
  if(f.id=='fa'){const up=!!f.dataset.up,email=$('aE').value.trim(),password=$('aP').value;$('aM').textContent='';if(up)localStorage.setItem('wah-take',email.toLowerCase());const r=up?await sb.auth.signUp({email,password,options:{data:{name:$('aN').value.trim()}}}):await sb.auth.signInWithPassword({email,password});
   if(r.error){try{localStorage.removeItem('wah-take')}catch(x){}throw r.error}if(!r.data.session){$('aM').textContent='Compte créé. Confirme ton adresse avec le lien reçu par e-mail, puis connecte-toi.';return}await session(r.data.session);$('dlg').close();if(invite()){tab='fam';draw()}}
  if(f.id=='fo'){const{error}=await sb.auth.resetPasswordForEmail($('oE').value.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;$('oM').textContent="Si un compte existe avec cette adresse, le lien vient de partir. Regarde aussi dans les indésirables."}
@@ -620,7 +628,7 @@ addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend
 {const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){cleSes='sb-'+c.url.replace(/^https?:\/\//,'').split('.')[0]+'-auth-token';sb=supabase.createClient(c.url,c.key,{auth:{storageKey:cleSes}});session(memorise());
  if(/error_code=otp_expired/.test(location.hash)){history.replaceState(null,'',location.pathname);modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}
  sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>recoit(ev,s),0))}}
-$('subjects').innerHTML=subjectButtons(-1);listScenes();draw();hash();
+listScenes();draw();hash();
 
 {const u=String(NODES[curI()]?.u??0);if(Object.values(GEN).includes(u))pack(u)}
 mic=!!navigator.mediaDevices?.getUserMedia&&!!window.MediaRecorder;

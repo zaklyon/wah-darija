@@ -1,0 +1,33 @@
+# Safari : son moteur (WebKit) sur tout le parcours de la méthode, puis le vrai Safari d'iOS dans le simulateur d'Apple.
+name: safari
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npm run methode
+        env: {NAVIGATEUR: webkit}
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: sudo safaridriver --enable
+      - run: xcrun simctl list devices available | head -40
+      - run: node tests/iphone.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: ecrans-iphone, path: ecrans/, if-no-files-found: ignore}

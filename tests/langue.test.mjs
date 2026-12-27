@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';import L from '../langue.js';
+const p=(v,t,i,o={})=>L.phrase({v,t,p:i,c:99,...o}).dz[0];
+// Formes relevées telles quelles dans les études citées dans docs/langue.md
+test('formes attestées à Mostaganem et à Oran',()=>{
+ for(const[v,t,i,f]of[['khdem','pres',2,'tekkhedmi'],['g3ed','pres',2,'teggo3di'],['chrob','pres',5,'necchorbou'],['khrej','pres',7,'yekkhorjou'],['dkhel','pres',2,'teddokhli'],['dkhel','pres',1,'tedkhol'],['bda','pres',5,'nebdaw'],['3ta','pres',5,'na3tou'],['chra','pres',5,'nechrou'],['qra','pres',5,'neqrou'],['bgha','pres',7,'yebghou'],['kla','past',7,'klaw'],['rged','past',2,'rgedti'],['ra7','past',1,'ro7t'],
+  ['ftar','pres',0,'neftar'],['ftar','pres',2,'teffetri'],['ftar','pres',5,'neffetrou'],['ftar','past',4,'fetret'],['ftar','past',7,'fetrou'],['nsa','past',4,'nsat'],['nsa','past',7,'nsaw'],['nsa','pres',7,'yensou'],['nsa','pres',2,'tensay'],['chra','past',5,'chrina'],['chra','past',6,'chritou'],['chra','past',7,'chraw'],['fhem','pres',5,'neffehmou']])assert.equal(p(v,t,i),f,v+' '+t+' '+i)});
+test('les huit personnes d’un même temps se distinguent, sauf les paires connues',()=>{
+ for(const v of Object.values(L.V))for(const[t,paires]of[['pres',['1=4']],['past',['0=1']]]){const f=v[t];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)if(f[i]==f[j])assert.ok(paires.includes(i+'='+j)||t=='pres'&&/i$/.test(v.pres[1])&&(i==1||i==2)&&(j==2||j==4),v.id+' '+t+' '+i+j+' '+f[i])}});
+test('négation, futur, en cours, imparfait, verbe après un verbe',()=>{
+ assert.equal(p('chra','past',5,{neg:1}),'ma chrinach');assert.equal(p('ra7','fut',7),'ghadi yrou7ou');assert.equal(p('ra7','fut',0,{neg:1}),'ma ghadich nrou7');assert.equal(p('kla','cont',2),'raki takli');assert.equal(p('kla','cont',2,{neg:1}),'ma rakich takli');assert.equal(p('khdem','impf',5),'kounna nekkhedmou');assert.equal(p('kla','bgha',4),'bghat takoul');assert.equal(p('khdem','lazem',1),'lazem tekhdem');
+ assert.equal(p('ra7','imp',2),'rou7i');assert.equal(p('ra7','impneg',2),'ma trou7ich');assert.equal(p('kla','imp',2),'koli')});
+test('le français des consignes est correct',()=>{
+ const f=(v,t,i,o)=>{const x=L.phrase({v,t,p:i,c:0,...o});return x.fr+x.a};
+ assert.equal(f('chra','past',5,{q:0,neg:1}),'Hier, nous n\'avons pas acheté de pain');assert.equal(f('ra7','past',4),'Elle est allée à la mer');assert.equal(f('khaf','pres',0,{neg:1,c:1}),"Je n'ai pas peur de la mer");assert.equal(f('khaf','impneg',1,{c:1}),"N'aie pas peur de la mer ! (à un homme)");assert.equal(f('chrob','cont',7),"Ils sont en train de boire de l'eau");assert.equal(f('kan','impf',5),'Nous étions à la maison');assert.equal(f('g3ed','imp',1,{c:1}),'Reste ici ! (à un homme)');assert.equal(f('7ell','imp',1),'Ouvre la porte ! (à un homme)');assert.equal(f('bda','past',0),"J'ai commencé le travail");
+ for(const v of Object.values(L.V))for(const t of ['pres','past','fut','impf','cont','bgha','qder','lazem'])for(let i=0;i<8;i++)for(const neg of[0,1])for(let c=0;c<v.co.length;c++){const x=f(v.id,t,i,{neg,c});assert.doesNotMatch(x,/undefined|null|NaN|\bje [aeéêiou]|  |:/i,x)}});
+test('aucune forme marocaine produite par le moteur',()=>{
+ for(const v of Object.values(L.V))for(const t of Object.keys(L.TEMPS))for(let i=0;i<8;i++){if(['imp','impneg'].includes(t)&&(![1,2,6].includes(i)||!v.imp))continue;for(const d of L.phrase({v:v.id,t,p:i,c:0,q:null}).dz)assert.doesNotMatch(d,/\b(ka[nty]e(?!t\b)|daba|dyal|mezyan|zwin|bhal|wakha|jouj)/,d)}});

@@ -61,7 +61,7 @@ try{
  {
   const page=await appareil(),before=await etat(page);
   await page.setViewportSize({width:320,height:680});
-  await page.click('#subjects [data-subject="0"]');
+  await page.click('[data-tab=cours]');await page.click('#t-cours [data-subject="0"]');
   await page.click('[data-sheet="29"]');
   assert.equal(await page.locator('.sheet dd').count(),8);
   assert.match(await page.innerText('.sheet'),/tekhdmi/);
@@ -77,7 +77,7 @@ try{
   await page.fill('#attempt','TEKHDMI !');await page.click('#act');await page.click('[data-g="2"]');
   assert.equal(await page.locator('.recap').count(),2);
   await page.click('#quit');assert.deepEqual(await etat(page),before);
-  await page.click('#next');assert.match(await page.innerText('.sheet'),/Saluer et répondre/);
+  await page.click('[data-tab=path]');await page.click('#next');assert.match(await page.innerText('.sheet'),/Saluer et répondre/);
   await page.click('#act');assert.ok(await page.isVisible('.recall'));
   assert.equal(await page.locator('[data-o]').count(),0);
   await page.click('#act');assert.ok(await page.isVisible('.answer'));
@@ -172,7 +172,7 @@ try{
   await vers(A);await nomDe('MicroA');for(const[ouvre,ok]of[['#kill','#killOk'],['#reset','#wipe']]){await p.click('[data-tab=me]');await p.click(ouvre);await p.waitForSelector(ok);await vers(B);await nomDe('MicroB3');assert.equal(await p.evaluate(()=>document.getElementById('dlg').open),false);assert.equal(await p.locator(ok).count(),0);await vers(A);await nomDe('MicroA')}dit('fenêtre « Supprimer ton compte » fermée au changement de compte');
   // e bis) la famille de A, reçue après l'arrivée de B, ne s'affiche pas chez B
   {await s.b.comme(A.user.id,"select public.create_group('Famille de A')",[]);let lache,tenu=new Promise(r=>lache=r),premier=true,vu;const attendu=new Promise(r=>vu=r);await p.route('**/api',async r=>{if(premier&&/my_group/.test(r.request().postData()||'')){premier=false;vu();await tenu}await r.continue()});
-   await p.click('[data-tab=fam]');await attendu;await vers(B);await nomDe('MicroB3');await p.click('[data-tab=path]');await p.click('[data-tab=fam]');await p.waitForTimeout(400);lache();await p.waitForTimeout(400);assert.doesNotMatch(await p.innerText('body'),/Famille de A/);await p.unroute('**/api');await vers(A);await nomDe('MicroA');dit('famille reçue en retard : pas montrée à la personne suivante')}
+   await p.click('[data-tab=me]');await p.click('#t-me [data-tab=fam]');await attendu;await vers(B);await nomDe('MicroB3');await p.click('[data-tab=path]');await p.click('[data-tab=me]');await p.click('#t-me [data-tab=fam]');await p.waitForTimeout(400);lache();await p.waitForTimeout(400);assert.doesNotMatch(await p.innerText('body'),/Famille de A/);await p.unroute('**/api');await vers(A);await nomDe('MicroA');dit('famille reçue en retard : pas montrée à la personne suivante')}
   // f) quatrième revue : la session initiale tarde (le test la retient). Personne n'est mémorisé, deux réponses et une prise ; B se connecte depuis l'autre onglet
   await p.addInitScript(()=>{window.sessionTardive=new Promise(r=>window.arrive=r)});const deux=async()=>{await micro();await p.evaluate(()=>{});for(let i=0;i<2;i++){await p.click('#act');await p.click('[data-g="2"]');await joue(p,'#rec')}};
   for(const reecoute of[0,1]){await vers(null);await p.reload();await p.waitForTimeout(200);const g0=Object.keys((await etat(p))?.w||{}).length;await deux();const g1=Object.keys((await etat(p)).w).length;assert.ok(g1>g0);await p.click('#rec');await attend(actives,1);await p.waitForTimeout(300);if(reecoute){await p.click('#act');await p.waitForSelector('#mine2')}
@@ -249,7 +249,7 @@ try{
  await sort(p);await revient('LinaB');assert.match(await vues('0-0'),/: 1 sur 11/);dit('vocaux : voix privée et voix partagée gardées toutes les deux, message exact');await p.ctx.close();
  // 6. Hors connexion, avec le vrai service worker
  p=await appareil('allow');for(let i=0;i<80&&!await p.evaluate(async()=>!!navigator.serviceWorker.controller&&!!await caches.match('voix/15.json'));i++)await p.waitForTimeout(150);
- await p.ctx.setOffline(true);await p.reload();await p.waitForTimeout(300);await p.click('#subjects [data-subject="1"]');await p.click('[data-sheet="1"]');await p.click('[data-train]');await p.waitForSelector('#attempt');await p.click('#quit');await p.click('[data-scene="2"]');await p.click('[data-turn="reveal"]');assert.match(await p.innerText('.example'),/Nehder/);await p.click('#quit');await p.click('#next');assert.equal(await p.evaluate(()=>fetch('voix/9.json').then(r=>r.json()).then(x=>x.length>30)),true);await joue(p);assert.equal(await xp(p),15);dit('mode avion : rechargement, voix et leçon');
+ await p.ctx.setOffline(true);await p.reload();await p.waitForTimeout(300);await p.click('[data-tab=cours]');await p.click('#t-cours [data-subject="1"]');await p.click('[data-sheet="1"]');await p.click('[data-train]');await p.waitForSelector('#attempt');await p.click('#quit');await p.click('[data-lecon="nie"]');await p.click('[data-entrainer]');await p.waitForSelector('#mot');await p.click('#quit');await p.click('[data-tab=path]');await p.click('#seance');await p.waitForSelector('#mot');await p.click('#quit');await p.click('[data-scene="2"]');await p.click('[data-turn="reveal"]');assert.match(await p.innerText('.example'),/Nehder/);await p.click('#quit');await p.click('#next');assert.equal(await p.evaluate(()=>fetch('voix/9.json').then(r=>r.json()).then(x=>x.length>30)),true);await joue(p);assert.equal(await xp(p),15);dit('mode avion : rechargement, voix et leçon');
  assert.deepEqual(err,[]);dit('aucune erreur JavaScript');
 }finally{await nav.close();s.fermer()}
 process.exit(0);

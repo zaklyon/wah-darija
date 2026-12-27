@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 const paquets=COURSE.map((_,i)=>paquet(i)),voix=new Map(paquets.flatMap((p,i)=>p.map(x=>[x.id,{u:i,a:x.a}])));
 test('chaque mot, phrase, récit et réplique a sa voix, déclarée dans app.js',()=>{
  assert.deepEqual(textes.filter(x=>!voix.has(cid(x.ar))).map(x=>x.dz),[]);
- const decl=new Map([...app.match(/Object\.entries\(\{(0:.*?)\}\)/)[1].matchAll(/(\d+):'([^']*)'/g)].flatMap(([,u,l])=>l.split(' ').map(i=>[i,+u])));
+ const decl=new Map([...app.match(/Object\.entries\(\{\.\.\.VOIX_METHODE,(0:.*?)\}\)/)[1].matchAll(/(\d+):'([^']*)'/g)].flatMap(([,u,l])=>l.split(' ').map(i=>[i,+u])));
  for(const[id,x]of voix)assert.equal(decl.get(id),x.u,id);assert.equal(decl.size,voix.size);
  const utiles=new Set(textes.map(x=>cid(x.ar)));assert.deepEqual([...voix.keys()].filter(i=>!utiles.has(i)),[],'voix orphelines');
  for(const[id,x]of voix){const b=Buffer.from(x.a,'base64');assert.ok(b.length>2000&&(b.toString('latin1',0,3)=='ID3'||b[0]==0xff),id+' : mp3 illisible')}
