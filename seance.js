@@ -97,7 +97,7 @@ const creer=o=>{
   if(!r.juste&&!r.presque&&Q.bilan==null&&(Q.rev=(Q.rev||0)+1)<=4){const n=E.question(q.lecon,Math.max(0,palier(q.lecon)-1),opts());if(n)Q.ex.splice(Math.min(Q.ex.length,Q.i+4),0,{...n,encore:1})}
   o.garde()};
  const diff=z=>z.mots?z.mots.map(m=>m.faux?`<mark>${esc(m.texte)}</mark>`:esc(m.texte)).join(' '):esc(z.modele);
- const retour=(Q,z,rep,encore)=>{const q=Q.ex[Q.i],bon=z.juste,m=q.modele,f=$('rep');f.querySelectorAll('.aides,.ltr,#ind').forEach(x=>x.remove());$('mot').disabled=true;$('mot').blur();o.bip(bon);
+ const retour=(Q,z,rep,encore)=>{const q=Q.ex[Q.i],bon=z.juste,m=q.modele,f=$('rep');f.querySelectorAll('.aides,#ind').forEach(x=>x.remove());f.querySelectorAll('.ltr').forEach(x=>x.hidden=true);$('mot').disabled=true;$('mot').blur();o.bip(bon);
   const mal=(q.voisins||[]).find(v=>v.dit==z.dit&&v.code=='personne'),pm=mal?.detail?.split(' pour ')[0],ix=['je','tu, à un homme','tu, à une femme','il','elle','nous','vous','ils'].indexOf(pm);
   const rate=z.code!='vide';
   const div=document.createElement('div');div.className='ret '+(bon?'bon':'non');div.innerHTML=`<h3 tabindex="-1">${bon?(z.aide?'Juste, avec un indice':'Juste'):!rate?'La réponse':z.presque?'Presque':'Pas encore'}</h3>${bon?'':rate&&z.dit?`<p class="dit">${esc(z.dit)}</p>`:''}${z.note?`<p>${esc(z.note)}</p>`:''}
@@ -183,7 +183,7 @@ const creer=o=>{
   if(d.passe!=null){if(Q.stage=='conv')repond(Q,'');else corriger(Q,'');return 1}
   if(d.jug!=null){const g=+d.jug;noter(Q,q,{juste:g==2,presque:g==1,genre:'oral',oral:1},null);suite(Q);return 1}
   if(d.suite!=null){Q.essai=0;suite(Q);return 1}
-  if(d.refaire!=null){Q.essai=1;const m=$('mot');$('rep').querySelectorAll('.ret').forEach(x=>x.remove());m.disabled=false;m.value='';m.focus();foot('<button class="cta" id="ok" type="submit" form="rep" disabled>Vérifier</button>');return 1}
+  if(d.refaire!=null){Q.essai=1;const m=$('mot');$('rep').querySelectorAll('.ret').forEach(x=>x.remove());$('rep').querySelectorAll('.ltr').forEach(x=>x.hidden=false);m.disabled=false;m.value='';m.focus();foot('<button class="cta" id="ok" type="submit" form="rep" disabled>Vérifier</button>');return 1}
   if(d.chez!=null){o.etat().mine['p:'+q.modele.dz]={v:Q.r.rep,t:Date.now()};o.garde();b.outerHTML='<p>Noté. Ta version sera acceptée la prochaine fois.</p>';return 1}
   if(d.memesens!=null){const x=Q.fait.at(-1);if(x&&x.q==q){x.juste=true;K.noter(W(),'#'+q.lecon,{juste:true,genre:'oral',oral:1},auj(),Date.now());o.garde()}b.outerHTML='<p>D’accord, compté comme compris.</p>';return 1}
   if(d.tour!=null){Q.i++;conv(Q);return 1}if(d.ombresuite!=null){Q.i++;ombre(Q);return 1}

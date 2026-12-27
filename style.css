@@ -12,7 +12,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Alexandria,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:600;line-height:1.15;margin:0;letter-spacing:-.015em}p{margin:0}.dz{font-weight:600}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
-:focus-visible{outline:2px solid var(--hot);outline-offset:2px}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:0}[hidden]{display:none!important}
 .ar,.kufi{direction:rtl;unicode-bidi:isolate}.kufi{font-family:"Reem Kufi",Alexandria,sans-serif;font-weight:700}.noar .ar{display:none}
 .wrap{max-width:720px;margin:auto;padding-inline:20px}
 .cta{background:var(--blue);color:#fff;font-weight:600;border-radius:10px;padding:12px 22px;min-height:52px}.cta:active{opacity:.85}.cta:disabled{background:var(--soft);color:var(--mute);cursor:default}
