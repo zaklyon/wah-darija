@@ -1,5 +1,5 @@
 // Page et scripts viennent de deux versions différentes (cache du navigateur) : on recharge une fois.
-if(typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
+if(!document.getElementById('hLesson')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
 else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -76,18 +76,36 @@ const due=()=>WORDS.filter(w=>S.w[w.k]&&S.w[w.k].d<=day());
 // ---- Dessin des onglets
 let tab='path',lexMode='all';
 const TABS=[['path','Parcours'],['rev','Réviser'],['lex','Lexique'],['fam','Famille'],['me','Moi']];
+const navIcon=key=>{
+ const paths={
+  path:'M6 17a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5ZM8.5 19.5H17a4 4 0 1 0 0-8H7A3.5 3.5 0 0 1 7 4.5h8.5M18 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5Z',
+  rev:'M3 10a9 9 0 1 1 1.5 7M3 4v6h6M12 7v5l3 2',
+  lex:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+  fam:'M9 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7ZM2 20a7 6 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M18 14q4 1 4 6',
+  me:'M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 1 1 0-9ZM4 21a8 6 0 0 1 16 0'
+ };
+ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
+};
 const draw=()=>{
  const d=S.days[day()]||0;$('hStreak').textContent=strk();$('who').textContent=me?me.name:'Connexion';$('who').hidden=!sb;$('hXp').textContent=S.xp;$('hGoal').textContent=d+'/'+S.goal;$('hBar').style.width=Math.min(100,d/S.goal*100)+'%';
  document.documentElement.classList.toggle('noar',!S.arab);setSnd();
- $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" aria-current="${tab==t[0]}">${t[1]}</button>`).join('');
+ $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" aria-current="${tab==t[0]}">${navIcon(t[0])}${t[1]}</button>`).join('');
  TABS.forEach(t=>$('t-'+t[0]).hidden=tab!=t[0]);
  ({path:dPath,rev:dRev,lex:dLex,fam:dFam,me:dMe})[tab]()};
-const dPath=()=>{const c=curI(),n=NODES[c];$('nextT').textContent=n?(c?'Continuer : ':'Commencer : ')+(n.d?'dialogue':n.r?'récit':n.t):'Réviser mes mots';
- $('hInfo').textContent=n?(c?`Chapitre ${n.u+1} sur ${COURSE.length}, ${COURSE[n.u].t.toLowerCase()}`:`${COURSE.length} chapitres, ${COURSE.reduce((a,u)=>a+u.l.length,0)} leçons`):'Parcours terminé';
+const dPath=()=>{
+ const c=curI(),n=NODES[c],u=n&&COURSE[n.u];
+ const chapter=n?NODES.filter(x=>x.u===n.u):NODES;
+ const count=chapter.filter(x=>isDone(x.id)).length;
+ $('nextT').textContent=n?(c?'Continuer':'Commencer'):'Réviser mes mots';
+ $('hInfo').textContent=n?`Chapitre ${n.u+1} · ${u.t}`:'Parcours terminé';
+ $('hCount').textContent=`${count}/${chapter.length} étapes`;
+ $('steps').innerHTML=n?chapter.map(x=>`<i class="${isDone(x.id)?'done':x===n?'current':''}"></i>`).join(''):'';
+ $('hLesson').textContent=n?(n.d?u.d.n:n.t):'Bravo !';
+ $('hDetail').textContent=n?(n.d?'Dialogue':n.r?'Récit':`${u.l[n.l].w.length} mots · ${u.l[n.l].s.length} phrases`)+` · ${u.p}`:`${COURSE.length} chapitres terminés`;
  $('path').innerHTML=COURSE.map((u,ui)=>{const ns=NODES.filter(n=>n.u==ui),far=NODES.indexOf(ns[0])>c;
  return `${u.n?`<div class="lvl"><b>${u.n[0]}</b>${u.n[1]}</div>`:''}<div class="unit ${far?'far':''}"><div class="uh"><div><h2>${ui+1}. ${u.t}</h2><p>${u.p}</p></div><span class="kufi" aria-hidden="true">${BIG[ui]}</span></div>
  ${far?`<p class="sum">${u.l.map(l=>l.t).join(', ')}${u.r?', un récit':''} et un dialogue</p><button class="skip" data-skip="${ui}">Passer le test pour commencer ici</button>`:ns.map(n=>{const gi=NODES.indexOf(n),st=isDone(n.id)?'done':gi==c?'now':'lock';
- return `<button class="les ${st}" data-node="${gi}"><i>${st=='done'?svg('check'):''}</i><span class="t">${n.d?'Dialogue':n.r?'Récit':n.t}<small>${n.d?esc(u.d.n):n.r?esc(n.t):u.l[n.l].w.length+' mots, '+u.l[n.l].s.length+' phrases'}</small></span>${st=='now'?'<em>En cours</em>':st=='lock'?'<span class="sr" hidden>Verrouillé</span>':''}</button>`}).join('')}</div>`}).join('')};
+ return `<button class="les ${st}" data-node="${gi}"><i>${svg(st=='done'?'check':st=='lock'?'lock':'play')}</i><span class="t">${n.d?'Dialogue':n.r?'Récit':n.t}<small>${n.d?esc(u.d.n):n.r?esc(n.t):u.l[n.l].w.length+' mots, '+u.l[n.l].s.length+' phrases'}</small></span>${st=='now'?`<em>${c?'En cours':'Départ'}</em>`:st=='lock'?'<span class="sr" hidden>Verrouillé</span>':''}</button>`}).join('')}</div>`}).join('')};
 const lv=k=>{const b=S.w[k]?.b||0;return `<span class="lv" title="Niveau ${b} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=b?'on':''}"></i>`).join('')}</span>`};
 const dRev=()=>{const seen=Object.keys(S.w).filter(k=>BY[k]),d=due(),weak=seen.filter(k=>S.w[k].b<2).length;
  $('t-rev').innerHTML=`<h2>Réviser</h2>${seen.length<4?`<div class="box"><div><p>Termine ta première leçon : tes mots reviendront ici juste avant que tu les oublies.</p></div></div>`:
@@ -158,7 +176,60 @@ const show=()=>{hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if
  $('ex').innerHTML=b;foot(e.t=='pr'?'':e.t=='sp'?btn(can(e.ar)?'Écouter la réponse':'Voir la réponse'):btn('Vérifier',true));
  if(e.say&&!e.quiet)speak(e.say);if(e.t=='ty'&&matchMedia('(pointer:fine)').matches)$('ans').focus()};
 const recitV=()=>{const R=COURSE[Q.u].r;$('ex').innerHTML=`<h2 class="tt">${esc(R.t)}</h2><p style="margin-bottom:18px">${hear()?"Écoute l'histoire en entier, sans lire. Tu réponds ensuite à trois questions.":'Lis cette histoire, puis réponds à trois questions.'}</p>${hear()?`<div class="row pls"><button class="cta" data-re="${Q.u}">${svg('play')}Écouter le récit</button><button class="ghost" data-re="${Q.u}" data-slow="1">Plus lent</button></div>`:''}<details style="margin-top:14px" ${hear()?'':'open'}><summary>Voir le texte</summary>${R.l.map(x=>`<div class="li">${spk(x[1])}<div class="m"><span class="dz">${esc(x[0])}</span> <span class="ar">${x[1]}</span><p>${esc(x[2])}</p></div></div>`).join('')}</details>`;foot(btn('Répondre aux questions'));R.l.forEach(x=>load(x[1]))};
-const intro=()=>{const l=COURSE[Q.u].l[Q.l];$('ex').innerHTML=`<h2 class="tt">${esc(l.t)}</h2><div class="tip">${esc(l.tip)}</div>${l.g?`<div class="conj">${l.g.map(x=>`<span>${esc(x[0])}</span><b>${esc(x[1])}</b>`).join('')}</div>`:''}${hear()?`<button class="ghost" id="rept" style="width:100%;margin-bottom:8px">Tout écouter et répéter</button>`:''}${WORDS.filter(w=>w.u==Q.u&&w.l==Q.l).map(w=>`<div class="li">${spk(w.ar)}<div class="m"><span class="dz">${esc(w.dz)}</span> <span class="ar">${w.ar}</span><p>${esc(w.fr)}</p></div>${src(w.s)}</div>`).join('')}<button class="skip" data-voix="${Q.u}-${Q.l}" style="margin-top:12px">Ajouter la voix d'un proche</button>`;foot(btn('Commencer'));items(Q.u,Q.l).forEach(x=>load(x.ar))};
+// Entraînement oral libre. Les réponses et le tri restent dans la leçon ouverte.
+// Les exemples de mise en situation renvoient aux phrases du cours par leur sens.
+const portScenes={
+ 'Salut mon frère':'Tu croises ton frère sur le quai. Salue-le.',
+ "Oui, d'accord":'Un ami te propose une balade en bateau. Accepte.',
+ 'Non, merci':'On te propose un café. Refuse poliment.',
+ 'Bonsoir à vous':'Le soleil se couche. Salue un groupe sur le port.'
+};
+const practice=action=>{
+ if(Q?.stage!=='intro')return;
+ ftok++;hush();
+ const l=COURSE[Q.u].l[Q.l];
+ if(action==='list'){
+  delete Q.practice;intro();$('body').scrollTop=0;$('practice').focus();return;
+ }
+ if(action==='start')Q.practice={cards:l.s.map(sen),index:0,again:[],shown:false};
+ const a=Q.practice;
+ if(!a)return;
+ if(action==='retry'&&a.again.length){
+  a.cards=a.again;a.again=[];a.index=0;a.shown=false;
+ }
+ const current=a.cards[a.index];
+ if(current&&action==='show')a.shown=true;
+ if(current&&a.shown&&(action==='again'||action==='known')){
+  if(action==='again')a.again.push(current);
+  a.index++;a.shown=false;
+ }
+ const x=a.cards[a.index],total=a.cards.length;
+ const scene=x&&Q.u===0&&Q.l===0?portScenes[x.fr]:null;
+ const content=x?`
+  <p class="eyebrow">À toi de parler · ${a.index+1} / ${total}</p>
+  <p class="scene">${esc(scene||'Essaie de le dire en darija à voix haute.')}</p>
+  <h2 class="prompt">${esc(x.fr)}</h2>
+  ${a.shown?`<div class="solution">
+    <strong lang="ar-Latn" class="dz">${esc(x.dz)}</strong>
+    <span class="ar" lang="ar">${esc(x.ar)}</span>
+    ${pls(x.ar,'Écouter')}
+   </div>
+   <div class="choices"><button class="ghost" data-practice="again">À revoir</button><button class="cta" data-practice="known">Je savais</button></div>`:
+   '<button class="cta reveal" data-practice="show">Voir la réponse</button>'}`:
+  `<p class="eyebrow">Fin de la série</p>
+   <h2 class="prompt">${total-a.again.length} sur ${total} en mémoire</h2>
+   ${a.again.length?`<ul>${a.again.map(c=>`<li>${esc(c.fr)}</li>`).join('')}</ul>
+    <button class="cta" data-practice="retry">Reprendre ${a.again.length===1?'cette phrase':'ces '+a.again.length+' phrases'}</button>`:
+    '<p>Tu peux passer aux exercices.</p><button class="ghost" data-practice="start">Refaire la série</button>'}`;
+ $('ex').innerHTML=`<button class="skip" data-practice="list">← Retour aux mots</button>
+  <div class="practice" tabindex="-1" role="group" aria-labelledby="practiceTitle">
+   <h3 id="practiceTitle">${esc(l.t)}</h3>${content}
+  </div><p class="aside">Entraînement libre, sans micro ni points.</p>`;
+ $('body').scrollTop=0;
+ $('practiceTitle').parentElement.focus({preventScroll:true});
+ foot(btn('Passer aux exercices'));
+};
+const intro=()=>{const l=COURSE[Q.u].l[Q.l];$('ex').innerHTML=`<p class="eyebrow">${esc(COURSE[Q.u].p)} · Leçon ${Q.l+1}</p><h2 class="tt">${esc(l.t)}</h2><div class="tip">${esc(l.tip)}</div>${l.g?`<div class="conj">${l.g.map(x=>`<span>${esc(x[0])}</span><b>${esc(x[1])}</b>`).join('')}</div>`:''}<div class="warmup">${hear()?`<button class="ghost" id="rept">${svg('spk')}Écouter les mots</button>`:''}${l.s.length?`<button id="practice" data-practice="start">${svg('chat')}Dire ${l.s.length} phrases</button>`:''}</div>${WORDS.filter(w=>w.u==Q.u&&w.l==Q.l).map(w=>`<div class="li">${spk(w.ar)}<div class="m"><span class="dz">${esc(w.dz)}</span> <span class="ar">${w.ar}</span><p>${esc(w.fr)}</p></div>${src(w.s)}</div>`).join('')}<button class="skip" data-voix="${Q.u}-${Q.l}" style="margin-top:12px">Ajouter la voix d'un proche</button>`;foot(btn('Commencer'));items(Q.u,Q.l).forEach(x=>load(x.ar))};
 const norm=s=>plain(s).replace(/['’\- ?!.]/g,'').replace(/kh/g,'x').replace(/sh|ch/g,'c').replace(/dj/g,'j').replace(/gh/g,'G').replace(/3/g,'a').replace(/7/g,'h').replace(/[9k]/g,'q').replace(/ou|w|o/g,'u').replace(/y/g,'i').replace(/[ea]/g,'a').replace(/(.)\1+/g,'$1');
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=c}return p[b.length]};
 const arN=s=>s.replace(/[\u064b-\u0652؟!، ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه');
@@ -214,7 +285,7 @@ const finish=()=>{Q.stage='end';ftok++;const win=soft()||Q.h>0;Q.win=win;Q.xp=0;
   if(Q.id!=null)S.done[Q.id]=Math.max(S.done[Q.id]||0,Q.xp);if(Q.kind=='skip')NODES.filter(n=>n.u<Q.u).forEach(n=>S.done[n.id]??=1);
   if(Q.kind=='les')WORDS.filter(w=>w.u==Q.u&&w.l==Q.l).forEach(w=>S.w[w.k]??={b:1,d:day(1),t:Date.now()});gain(Q.xp);save()}show()};
 const end=()=>{const pc=Q.n?Math.round(Q.ok/(Q.ok+Q.err)*100):null;$('ex').innerHTML=`<div class="end">${pc!=null?`<div class="pc">${pc}%</div>`:''}<h2 class="tt">${Q.win?(Q.kind=='dlg'?'Dialogue terminé':Q.kind=='free'?'Séance terminée':Q.kind=='skip'?'Test réussi':Q.err?'Terminé':'Aucune erreur'):"Trop d'erreurs"}</h2><p>${Q.win?(Q.kind=='skip'?`Tu commences au chapitre « ${COURSE[Q.u].t} ».`:''):Q.kind=='skip'?"Ce niveau est encore un peu haut. Reprends les leçons d'avant.":'Les mots ratés passent dans tes révisions.'}</p>${Q.win?`<div class="st" style="margin-top:18px"><div><b>+${Q.xp}</b>points</div><div><b>${strk()}</b>${strk()>1?'jours de suite':'jour de suite'}</div></div>`:''}${Q.miss?.length?`<h3 style="font-size:18px;margin:32px 0 4px">À revoir</h3>${Q.miss.map(m=>`<div class="li">${spk(m[2])}<div class="m"><span class="dz">${esc(m[0])}</span> <span class="ar">${m[2]}</span><p>${esc(m[1])}</p></div></div>`).join('')}`:''}</div>`;foot(btn(Q.win?'Continuer':'Revenir au parcours'));if(Q.win)beep(true)};
-const act=()=>{if(!Q)return;if(Q.stage=='end')return close();if(Q.stage=='intro'||Q.stage=='rec'){ftok++;hush();Q.stage='';return show()}if(Q.kind=='voix')return seg.length?vsave():close();if(Q.kind=='free'){Q.play=!Q.play;if(Q.play)return loop();ftok++;hush();Q.rev=Q.wait=0;return free()}
+const act=()=>{if(!Q)return;if(Q.stage=='end')return close();if(Q.stage=='intro'||Q.stage=='rec'){delete Q.practice;ftok++;hush();Q.stage='';return show()}if(Q.kind=='voix')return seg.length?vsave():close();if(Q.kind=='free'){Q.play=!Q.play;if(Q.play)return loop();ftok++;hush();Q.rev=Q.wait=0;return free()}
  if(Q.kind=='dlg'){if(!COURSE[Q.u].d.l[Q.i])return finish();if(!Q.rev)Q.rev=1;else{Q.rev=0;Q.i++}return dlg(true)}
  if(!Q.st.done)return check();if(Q.h<=0)return finish();Q.i++;Q.i>=Q.ex.length?finish():show()};
 const tell=(u,slow)=>seq(COURSE[u].r.l.map(x=>x[1]),slow?900:450,null,slow);
@@ -231,6 +302,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.voix){const[u,l]=d.voix.split('-').map(Number);ftok++;hush();videSeg();return open({kind:'voix',u,l})}
  if(b.id=='rec')return recGo(b);if(b.id=='mine2'){hush();return playU(micro.url)}
  if(b.id=='replay'){const L=COURSE[Q.u].d.l;return seq(L.map(x=>x[3]),500,i=>document.querySelectorAll('.chat>div').forEach((x,j)=>x.style.outline=i==j?'2px solid var(--hot)':''))}
+ if(d.practice)return practice(d.practice);
  if(b.id=='rept')return seq(items(Q.u,Q.l).slice(0,COURSE[Q.u].l[Q.l].w.length).flatMap(x=>[x.ar,x.ar]),1600,i=>document.querySelectorAll('#ex .li').forEach((x,j)=>x.style.background=i>=0&&i>>1==j?'var(--soft)':''));
  if(b.id=='copy'){const L=items(Q.u,Q.l),t="Salam ! J'apprends le darija de Mosta. Tu peux m'envoyer un seul vocal où tu dis ces "+L.length+" lignes dans l'ordre, à ta façon, avec 2 secondes de silence entre chaque ? Sa77it !\n\n"+L.map((x,i)=>(i+1)+'. '+x.dz+' ('+x.fr+')').join('\n');return navigator.clipboard.writeText(t).then(()=>b.textContent='Message copié',()=>{$('vmsg').textContent=t;$('vmsg').style.whiteSpace='pre-wrap'})}
  if(b.id=='vmoi'){let m;try{m=vreserve(items(Q.u,Q.l))}catch(e){m="Ça n'a pas marché. Réessaie."}setSnd();return vox(m)}

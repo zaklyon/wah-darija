@@ -22,6 +22,41 @@ const joue=(p,arret='')=>p.evaluate(async arret=>{const $=x=>document.querySelec
   if($('#act')&&!$('#act').disabled)$('#act').click()}
  throw Error('étape sans fin : '+$('#ex').innerText.slice(0,120))},arret);
 try{
+ // L'entraînement est facultatif. Seules les phrases signalées reviennent au tour suivant.
+ {
+  const page=await appareil(),choix=k=>page.click('[data-practice="'+k+'"]');
+  const etatInitial=await etat(page);
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [320,393,768]){
+   await page.setViewportSize({width,height:844});
+   assert.equal(await page.evaluate(()=>['.top .wrap','.hero','#next','#nav','.les.now'].every(s=>{
+    const el=document.querySelector(s),r=el.getBoundingClientRect();
+    return r.left>=0&&r.right<=innerWidth&&el.scrollWidth<=el.clientWidth+1;
+   })),true,'accueil à '+width+' px');
+  }
+  await page.setViewportSize({width:320,height:640});
+  assert.equal(await page.innerText('#hLesson'),'Premiers mots');
+  await page.click('#next');await choix('start');
+  const phrases=await page.evaluate(()=>COURSE[0].l[0].s);
+  for(const [i,[dz,ar,fr]] of phrases.entries()){
+   assert.equal(await page.innerText('.prompt'),fr);
+   assert.equal(await page.locator('.solution').count(),0);
+   await choix('show');
+   assert.equal(await page.innerText('.solution .dz'),dz);
+   assert.equal(await page.locator('.solution [data-slow]').getAttribute('data-say'),ar);
+   await choix(i===2?'again':'known');
+  }
+  await choix('retry');assert.equal(await page.innerText('.prompt'),phrases[2][2]);
+  await choix('show');await choix('known');assert.equal(await page.locator('[data-practice=retry]').count(),0);
+  assert.match(await page.innerText('.prompt'),/1 sur 1/);
+  await choix('list');assert.ok(await page.isVisible('#rept'));
+  await choix('start');await page.click('#quit');assert.deepEqual(await etat(page),etatInitial);
+  await page.click('#next');assert.ok(await page.isVisible('#practice'));
+  await choix('start');await page.click('#act');assert.equal(await page.locator('.practice').count(),0);
+  await joue(page);assert.equal(await xp(page),15);
+  assert.equal(await page.innerText('#hLesson'),'Ça va ?');
+  await page.ctx.close();dit('accueil mobile et entraînement oral sans modifier les points ni le suivi');
+ }
  // 1. Toutes les étapes, avec exercices écrits, depuis une sauvegarde de l'ancien format
  let p=await appareil();await p.evaluate(()=>localStorage.setItem('wah1',JSON.stringify({r:0,t:1,xp:15,days:{'2026-12-20':15},streak:1,last:'2026-12-20',done:{'0-0':15},w:{salam:{b:3,d:'2026-12-22',t:5}},mine:{salam:{v:'slam',t:6}},goal:60,ecr:true,snd:true})));await p.reload();await p.waitForTimeout(200);
  assert.equal(await xp(p),15);const total=await p.evaluate(()=>COURSE.reduce((a,u)=>a+u.l.length+1+(u.r?1:0),0));
@@ -150,7 +185,7 @@ try{
  await sort(p);await revient('LinaB');assert.match(await vues('0-0'),/: 1 sur 11/);dit('vocaux : voix privée et voix partagée gardées toutes les deux, message exact');await p.ctx.close();
  // 6. Hors connexion, avec le vrai service worker
  p=await appareil('allow');for(let i=0;i<80&&!await p.evaluate(async()=>!!navigator.serviceWorker.controller&&!!await caches.match('voix/15.json'));i++)await p.waitForTimeout(150);
- await p.ctx.setOffline(true);await p.reload();await p.waitForTimeout(300);await p.click('#next');assert.equal(await p.evaluate(()=>fetch('voix/9.json').then(r=>r.json()).then(x=>x.length>30)),true);await joue(p);assert.equal(await xp(p),15);dit('mode avion : rechargement, voix et leçon');
+ await p.ctx.setOffline(true);await p.reload();await p.waitForTimeout(300);await p.evaluate(()=>{const img=new Image();img.src='mosta.webp';return img.decode()});await p.click('#next');assert.equal(await p.evaluate(()=>fetch('voix/9.json').then(r=>r.json()).then(x=>x.length>30)),true);await joue(p);assert.equal(await xp(p),15);dit('mode avion : rechargement, voix et leçon');
  assert.deepEqual(err,[]);dit('aucune erreur JavaScript');
 }finally{await nav.close();s.fermer()}
 process.exit(0);
