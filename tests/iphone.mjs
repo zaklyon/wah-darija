@@ -1,13 +1,19 @@
 // Le vrai Safari d'iOS, dans le simulateur d'iPhone d'Apple (GitHub Actions, machine Mac). Pas un iPhone physique :
 // ni le micro, ni le haut-parleur, ni l'installation sur l'écran d'accueil ne sont vérifiés ici.
-import assert from 'node:assert/strict';import http from 'node:http';import fs from 'node:fs';import {spawn} from 'node:child_process';
+import assert from 'node:assert/strict';import http from 'node:http';import fs from 'node:fs';import {spawn,execFileSync} from 'node:child_process';
 const R=new URL('../',import.meta.url),T={js:'text/javascript',css:'text/css',html:'text/html',json:'application/json',woff2:'font/woff2',png:'image/png',webmanifest:'application/json'};
 const app=fs.readFileSync(new URL('app.js',R),'utf8').replace('// ---- Session\nlet Q=null','window.__q=()=>Q&&Q.ex&&Q.ex[Q.i];\nlet Q=null');
 const page=fs.readFileSync(new URL('index.html',R),'utf8').replace('<script src="','<script>window.fautes=[];addEventListener("error",e=>fautes.push(e.message));addEventListener("unhandledrejection",e=>fautes.push(String(e.reason)))</script><script src="');
 const srv=http.createServer((q,r)=>{const p=q.url.split('?')[0],f=p=='/'?'/index.html':p;let b;try{b=f=='/config.js'?'window.WAH_CONFIG={}':f=='/app.js'?app:f=='/index.html'?page:f=='/sw.js'?(()=>{throw 0})():fs.readFileSync(new URL('.'+f,R))}catch(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'text/plain'});r.end(b)}).listen(8123);
 const D='http://127.0.0.1:4723',dors=ms=>new Promise(r=>setTimeout(r,ms)),pilote=spawn('safaridriver',['-p','4723'],{stdio:'inherit'});await dors(2000);fs.mkdirSync('ecrans',{recursive:true});
 const go=async(m,u,b)=>{const r=await fetch(D+u,{method:m,headers:{'content-type':'application/json'},body:m=='POST'?JSON.stringify(b||{}):undefined}),j=await r.json();if(!r.ok)throw Error(u+' '+JSON.stringify(j.value).slice(0,400));return j.value};
-let S;for(let i=0;i<4&&!S;i++)try{S=await go('POST','/session',{capabilities:{alwaysMatch:{browserName:'safari',platformName:'iOS','safari:useSimulator':true,'safari:deviceType':'iPhone'}}})}catch(e){console.log('essai',i,e.message);await dors(8000)}
+// Un iPhone de chaque version d'iOS, la plus récente d'abord : démarré, puis Safari ouvert, avant de demander la session.
+const sim=(...a)=>execFileSync('xcrun',['simctl',...a],{encoding:'utf8',timeout:400000}),tous=JSON.parse(sim('list','devices','available','-j')).devices;
+const essais=Object.entries(tous).filter(([r])=>/iOS/.test(r)).sort(([a],[b])=>b.localeCompare(a,'en',{numeric:true})).map(([r,l])=>[r.split('.').pop(),l.find(d=>/^iPhone \d+$/.test(d.name))||l.find(d=>/iPhone/.test(d.name))]).filter(x=>x[1]);
+let S;for(const[ios,d]of essais){if(S)break;console.log('démarrage',ios,d.name);
+ try{sim('boot',d.udid);sim('bootstatus',d.udid,'-b');sim('openurl',d.udid,'http://localhost:8123/');await dors(20000)}catch(e){console.log('démarrage raté',String(e.message).slice(0,300));continue}
+ for(let i=0;i<4&&!S;i++)try{S=await go('POST','/session',{capabilities:{alwaysMatch:{browserName:'safari',platformName:'iOS','safari:useSimulator':true,'safari:deviceUDID':d.udid}}})}catch(e){console.log('essai',i,e.message.slice(0,260));await dors(10000)}
+ if(!S)try{sim('shutdown',d.udid)}catch{}}
 assert.ok(S,'pas de simulateur');const c=S.capabilities;console.log('Safari',c.browserVersion,'sur iOS',c['safari:platformVersion']||c.platformVersion,c['safari:deviceName']||'');
 const s='/session/'+S.sessionId,js=(f,...a)=>go('POST',s+'/execute/sync',{script:'return ('+f+')(...arguments)',args:a}),el=async x=>Object.values(await go('POST',s+'/element',{using:'css selector',value:x}))[0];
 const attend=async(x,n=60)=>{for(let i=0;i<n;i++){if(await js(x=>!!document.querySelector(x),x))return;await dors(250)}throw Error('jamais apparu : '+x)};
