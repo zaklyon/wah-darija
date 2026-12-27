@@ -7,6 +7,7 @@
   "parcours": "node tests/parcours.mjs",
   "methode": "node tests/methode.mjs",
   "relecture": "node outils/relecture.mjs",
+  "relecture:methode": "node outils/relecture-methode.mjs",
   "identifiants": "node outils/identifiants.mjs"
  },
  "devDependencies": {

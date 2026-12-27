@@ -49,7 +49,7 @@ Ce classement est le mien. S'il se trompe pour Mosta, il se corrige dans `AILLEU
 
 ## À faire valider en premier
 
-Sept questions fermées, une par leçon concernée. Le plus simple : laisser la personne dire la phrase, **sans lui proposer les deux formes avant**.
+Fiche complète, à imprimer ou à lire au téléphone : `docs/relecture-methode.md`. Elle commence par sept questions, une par leçon concernée. Le plus simple : laisser la personne dire la phrase, **sans lui proposer les deux formes avant**.
 
 | Leçon | Question |
 | --- | --- |
