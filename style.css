@@ -281,7 +281,7 @@ select{font:inherit;color:inherit}
 #t-sce .fil{margin:12px 0}
 /* Chaque lieu a sa lumière */
 #ses.ep-direct.lieu-ville{background:#5c2412;--bg:#5c2412;--paper:#76341d;--soft:#84412a;--line:#a5624b;--mute:#f2d2c4;--link:#ffd9a0}#ses.ep-direct.lieu-maison{background:#0b453d;--bg:#0b453d;--paper:#145a50;--soft:#1b665b;--line:#3b867a;--mute:#c0e2da;--link:#a5ecdc}
-.appel .qui{align-items:center;gap:10px}.appel .qui b{margin-right:auto}.appel>.tetep.g{margin:0 auto 10px}.trioT{display:flex;margin-bottom:10px}.trioT .tetep{margin:0 -8px;border:3px solid var(--bg)}
+.appel .qui{align-items:center;gap:10px}.appel .qui .tetep{color:var(--tc)}.appel .qui b{margin-right:auto}.appel>.tetep.g{margin:0 auto 10px}.trioT{display:flex;margin-bottom:10px}.trioT .tetep{margin:0 -8px;border:3px solid var(--bg)}
 .message .tetep+.tetep{margin-left:-24px;border:2px solid var(--soft)}
 .prevu{fill:none;stroke:var(--hot);stroke-width:5;stroke-dasharray:3 9;stroke-linecap:round}
 #msgC .mdl{padding:0}#msgC p{margin:0}

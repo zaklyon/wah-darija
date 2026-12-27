@@ -35,6 +35,8 @@ try{
  dit('les 23 scénarios joués jusqu’au bout, scénario suivant proposé');await p.click('nav [data-tab=sce]');assert.match(await p.innerText('#t-sce .intro'),/23 joués sur 23/);
  for(let i=0;i<14&&!(vus.manque&&vus.nego);i++){await sc(p,'c-marche');await marche(p,true,vus);await p.click('[data-epf]')}assert.ok(vus.manque&&vus.nego);dit('courses : produit manquant et négociation');
  for(const[g,n]of[['tel',6],['ville',11],['maison',6]]){await p.click(`[data-gr=${g}]`);assert.equal(await p.locator('.sce').count(),n,g)}await p.click('[data-gr=tout]');
+ // Deux trajets de suite : la carte et le titre sont bien ceux du nouveau
+ await sc(p,'g-mer');await p.click('#quit');await sc(p,'g-taxi');assert.match(await p.innerText('.chm'),/Guide le taxi/i);assert.equal(await p.locator('#trace').getAttribute('d'),'M180 360');await p.click('#quit');
  // Les menus mènent partout
  for(const[t,x]of[['cours','cours'],['cours','oral'],['cours','lex'],['me','me'],['me','fam'],['me','reg'],['me','aide']]){await p.click(`nav [data-tab=${t}]`);await p.click(`#sous [data-tab=${x}]`);assert.equal(await p.isVisible('#t-'+x),true);assert.equal(await p.getAttribute(`nav [data-tab=${t}]`,'aria-current'),'true');await net(p,x)}for(const x of['sce','rev','cours','oral','lex','fam']){await p.click('nav [data-tab=path]');await p.click(`#menus [data-tab=${x}]`);assert.equal(await p.isVisible('#t-'+x),true)}dit('menus et sous-menus');let w;
  // 2. Réflexe : à temps, trop tard, reprise

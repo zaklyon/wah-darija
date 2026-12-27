@@ -171,7 +171,7 @@ const creer=o=>{
  const FLE={g:'<path d="M19 19v-5a4 4 0 0 0-4-4H5M9 6l-4 4 4 4"/>',t:'<path d="M12 20V5M7 10l5-5 5 5"/>',d:'<path d="M5 19v-5a4 4 0 0 1 4-4h10M15 6l4 4-4 4"/>'};
  const chemin=Q=>{cran(Q);const s=Q.etapes[Q.i];tete(Q.i/Q.etapes.length);
   if(!s){finSc(Q,Q.err);paye(Q,5+Math.max(0,5-Q.err));const F=Q.C.fin;if(dit(F[1],Q.C.v))setTimeout(()=>ici(Q)&&o.say(F[1],0,Q.C.v),50);return fin(Q,Q.C.guide?'Le taxi est arrivé':Q.err?'Tu es arrivé':'Arrivé sans te tromper',`${modele(F,0,Q.C.v)}${Q.C.guide?`<p class="but">${Q.dits} indication${Q.dits>1?'s':''} bien dite${Q.dits>1?'s':''} sur ${Q.etapes.length}.</p>`:''}<h3>L’itinéraire</h3>${Q.etapes.map(x=>modele(x.dit,0,Q.C.guide?'':Q.C.v)).join('')}`)}
-  if(!$('monde')||!$('ex').querySelector('.chm')){$('ex').innerHTML=`<div class="chm"><p class="eyebrow">${esc(Q.C.nom)}</p>${carteV(Q)}<div class="message" id="msgC"></div><div id="retA" aria-live="polite"></div></div>`;place(Q)}
+  if(!Q.peint||!$('monde')){Q.peint=1;$('ex').innerHTML=`<div class="chm"><p class="eyebrow">${esc(Q.C.nom)}</p>${carteV(Q)}<div class="message" id="msgC"></div><div id="retA" aria-live="polite"></div></div>`;place(Q)}
   if(Q.C.guide)return guide(Q,s);
   const v=Q.C.v,son=dit(s.dit[1],v);$('msgC').innerHTML=son?`${tete1(v)}<button class="cta rond" data-say="${esc(s.dit[1])}" data-voix-de="${v}" aria-label="Réécouter">${svg('play')}</button><button class="ghost" data-say="${esc(s.dit[1])}" data-voix-de="${v}" data-slow="1">Plus lent</button>`:`<b class="dz">${esc(s.dit[0])}</b>`;
   foot(`<div class="trio fl">${[['g','À gauche'],['t','Tout droit'],['d','À droite']].map(([k,n])=>`<button class="cta" data-ec="${k}" aria-label="${n}">${icone(FLE[k])}</button>`).join('')}</div>`);if(son)o.say(s.dit[1],0,v)};
