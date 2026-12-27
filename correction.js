@@ -37,12 +37,13 @@ const seuil=n=>Math.max(.5,Math.min(.78,.075*n));
 const proche=(rep,l)=>l.reduce((m,x)=>{const d=ecart(rep,x);return d<m.d?{d,x}:m},{d:1e9,x:null});
 
 // ---- Mots d'ailleurs : [ce que la personne a écrit, d'où, le mot du cours]
-const AILLEURS=[['daba','ma','derwek'],['dyal','ma','nta3'],['dyali|diali','ma','nta3i'],['dyalek|dialek','ma','nta3ek'],['mezyan|mzyan','ma','mli7'],['zwin','ma','chbab'],['zwina','ma','chbaba'],['chnou|chno|achnou','ma','chta'],['fin|fayn','ma','win'],['bhal|b7al','ma','kima'],['wakha','ma','sa7a'],['jouj|joj','ma','zouj'],['makaynch','ma','makach'],
+const AILLEURS=[['daba','ma','derwek'],['dyal','ma','nta3'],['dyali|diali','ma','nta3i'],['dyalek|dialek','ma','nta3ek'],['mezyan|mzyan','fr','mli7'],['zwin','ma','chbab'],['zwina','ma','chbaba'],['chnou|chno|achnou','ma','chta'],['fin|fayn','ma','win'],['bhal|b7al','fr','kima'],['wakha','fr','sa7a'],['jouj|joj','ma','zouj'],['makaynch','ma','makach'],
  ['douka|dork|dorka|dok','al','derwek'],['kifah','al','ki'],['ih|iih','al','wah'],['rayeh|raye7|rayha|ray7a|ray7in','al','ghadi'],['3lah','al','3lach']];
 // Le « ka- » marocain devant un verbe : kankhdem, katkteb, kayakoul
 const ailleurs=rep=>{for(const m of mots(rep)){const x=AILLEURS.find(a=>a[0].split('|').includes(m));if(x)return{mot:m,de:x[1],ici:x[2]};
   if(m.length>5&&(/^ka[ty][a-z0-9]/.test(m)||/^kan[^aeio]/.test(m))&&!/^(kayen|kayna)/.test(m))return{mot:m,de:'ma',ici:'le verbe seul, sans « ka- »',verbe:m.slice(2)}}return null};
-const NOTE_AILLEURS={ma:x=>`« ${x.mot} » est la forme marocaine. À Mosta : ${x.ici}.`,al:x=>`« ${x.mot} » s'entend plutôt à Alger. À Mosta : ${x.ici}.`};
+// fr = surtout marocain, mais qui peut s'entendre dans l'Ouest algérien : accepté, avec une remarque
+const NOTE_AILLEURS={fr:x=>`« ${x.mot} » s'entend surtout au Maroc, parfois dans l'Ouest. Le cours dit : ${x.ici}. À vérifier avec ta famille.`,ma:x=>`« ${x.mot} » est la forme marocaine. À Mosta : ${x.ici}.`,al:x=>`« ${x.mot} » s'entend plutôt à Alger. À Mosta : ${x.ici}.`};
 
 // Mot par mot : à quoi chaque mot du modèle ressemble-t-il le plus dans la réponse ?
 const enMots=(modele,rep)=>{const M=sons(modele),R=sons(rep).map(x=>x.t),C=[...R,...R.slice(1).map((x,i)=>R[i]+x)],aff=modele.split(/\s+/);
@@ -71,11 +72,11 @@ const juge=(rep,q)=>{
  const faux=W?W.filter(x=>x.faux):[],perdu=faux.filter(x=>x.perdu),pres=m.d<=s*2.2&&n>5,l=x=>x.map(y=>'« '+y.texte.replace(/[,.!?]/g,'')+' »').join(', ');
  if(faux.length&&faux.length<W.length)return{juste:false,presque:pres&&faux.length==1&&!perdu.length,code:perdu.length?'manque':'forme',dit:perdu.length?`Je ne retrouve pas ${l(perdu)}.`:`À revoir : ${l(faux)}.`,modele:q.ok[0],mots:W};
  return{juste:false,presque:pres,code:pres?'forme':'inconnu',dit:pres?'Tu es tout près : compare la fin et le milieu du mot.':W?.length==1?"Ce n'est pas le mot attendu.":'Je ne reconnais pas cette phrase. Si elle se dit chez toi, compare le sens et la personne.',modele:q.ok[0]}};
-// Un mot d'ailleurs ? On rejoue la réponse avec le mot du cours. D'Alger : juste, avec une remarque. Du Maroc : à reprendre.
+// Un mot d'ailleurs ? On rejoue la réponse avec le mot du cours. D'Alger, ou partagé avec l'Ouest : juste, avec une remarque. Du Maroc : à reprendre.
 const darija=(rep,q)=>{rep=String(rep||'').trim();const z=juge(rep,q);if(estArabe(rep))return z;const pays=ailleurs(rep);if(!pays)return z;
  const note=NOTE_AILLEURS[pays.de](pays);if(z.juste)return pays.verbe||z.exact?z:{...z,note};
  const y=juge(rep.split(/\s+/).map(m=>mots(m)[0]==pays.mot?pays.verbe||pays.ici:m).join(' '),q);
- return!y.juste?{...z,note}:pays.de=='al'?{...y,note}:{...y,juste:false,presque:true,code:'ailleurs',dit:note,note:''}};
+ return!y.juste?{...z,note}:pays.de!='ma'?{...y,note}:{...y,juste:false,presque:true,code:'ailleurs',dit:note,note:''}};
 
 // ---- Correction en français : tournures équivalentes acceptées, personne ou temps confondu nommé
 const FAC=new Set(['la','le','les','un','une','des','du','de','d','l','a','au','aux','en','y','ne','n','que','est','ce','t','bien']);

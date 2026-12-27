@@ -60,14 +60,26 @@ const deTable=(nom,cadre)=>{const T=TABLES[nom],r=un(T),met=(x,k)=>cadre?cadre[1
 const deListe=([h,ok,ar,fr,regle,err=[]])=>({genre:'trad',sens:'dz',h:'À toi',lu:{cue:h},ok:ok.split('|'),ar,fr:[fr],voisins:err.map(([d,dit])=>({dz:d.split('|'),dit,code:'precis'})),regle,modele:{dz:ok.split('|')[0],ar,fr}});
 // La même question sous un autre angle : corriger l'erreur prévue, ou comprendre la phrase
 const autrement=(x,niv)=>{const[h,ok,ar,fr,regle,err=[]]=x,q=deListe(x),r=hasard();if(err.length&&r<.4){const e=un(err);return{...q,genre:'corrige',h:'On veut dire ceci, mais la phrase en darija ne convient pas. Réécris-la.',lu:{dz:e[0].split('|')[0],fr,faux:1}}}
- return niv>0&&r<.65?{...q,genre:'ecoute',sens:'fr',h:'Traduis en français',lu:{dz:q.modele.dz,ar},voisins:[],libre:true}:q};
+ return niv>0&&r<.65?{...q,genre:'sens',sens:'fr',h:'Traduis en français',lu:{dz:q.modele.dz,ar},voisins:[],libre:true}:q};
+// Les leçons à listes et à tableaux reçoivent les mêmes angles que celles du moteur : trou, faute à corriger, mots à remettre en ordre
+const mots=x=>x.replace(/[?!.,]/g,'').split(' ').filter(Boolean),melange=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(hasard()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const angles=(q,niv)=>{if(!q||q.sens!='dz'||!['trad','conj'].includes(q.genre))return q;const M=mots(q.ok[0]),fr=q.lu.cue&&q.modele.fr||q.lu.fr||q.modele.fr,poss=[q];
+ // La place du trou : le mot qui change quand on se trompe
+ const pareil=d=>{const w=mots(d);if(w.length!=M.length)return-1;const e=w.map((x,i)=>x!=M[i]?i:-1).filter(i=>i>=0);return e.length==1?e[0]:-1};
+ const V1=q.voisins.map(v=>({...v,i:v.dz.map(pareil).find(i=>i>=0)??-1,m:v.dz.find(d=>pareil(d)>=0)})).filter(v=>v.i>=0);
+ if(M.length>1&&V1.length){const i=un(V1).i,aussi=q.ok.filter(d=>{const w=mots(d);return w.length==M.length&&w.every((x,k)=>k==i||x==M[k])}).map(d=>mots(d)[i]);
+  const ok=[...new Set([M[i],...aussi])];poss.push({...q,genre:'trou',h:'Complète la phrase',lu:{dz:M.map((x,k)=>k==i?'____':x).join(' '),fr},ok:[...ok,...q.ok],ar:(a=>a.length==M.length?a[i]:q.ar)(q.ar.replace(/[؟!.،]/g,'').split(' ').filter(Boolean)),attendu:M[i],voisins:[...V1.filter(v=>v.i==i).map(v=>({...v,dz:[mots(v.m)[i]].filter(x=>!ok.includes(x)),ar:null})).filter(v=>v.dz.length),...q.voisins]})}
+ const F=q.voisins.filter(v=>v.dz[0]&&!q.ok.includes(v.dz[0])&&v.fr!==0&&mots(v.dz[0]).length>1);
+ if(F.length&&niv>0)poss.push({...q,genre:'corrige',h:'La phrase en darija ne dit pas ceci. Réécris-la correctement.',lu:{dz:un(F).dz.filter(d=>!q.ok.includes(d)).reduce((a,b)=>b.length>a.length?b:a,''),fr,faux:1}});
+ if(M.length>2){let m=melange(M);for(let k=0;k<6&&m.join(' ')==M.join(' ');k++)m=melange(M);if(m.join(' ')!=M.join(' '))poss.push({...q,genre:'construis',h:'Remets les mots dans l’ordre',lu:{morceaux:m,fr}})}
+ return un(poss)};
 // ---- À l'oreille
 const deOreille=(x,genre)=>({genre,sens:genre=='dictee'?'dz':'fr',h:genre=='dictee'?'Écris ce que tu entends':'Que veut dire cette phrase ?',lu:{audio:x[1]},ok:[x[0]],ar:x[1],fr:[x[2]],voisins:[],regle:'',modele:{dz:x[0],ar:x[1],fr:x[2]},libre:genre!='dictee'});
 // ---- Vocabulaire
 const sansVar=(m,ph)=>{const n=s=>s.toLowerCase().replace(/^(el|ed|es|et|er|en|ech|ej|ez)-/,'').replace(/[?!.,]/g,''),k=n(m).split(' '),w=ph.split(' ');for(let i=0;i+k.length<=w.length;i++)if(k.every((x,j)=>n(w[i+j])==x))return[...w.slice(0,i),'____',...w.slice(i+k.length)].join(' ');return null};
 const deMot=(w,genre)=>{const[dz,ar,fr,p,pa,pf,autres]=w,mots=[dz,...(autres||'').split('|')].filter(Boolean),b={sens:'dz',voisins:[],mot:'='+dz,regle:'',modele:{dz:p,ar:pa,fr:pf}};
  if(genre=='mot')return{...b,genre,h:'Dis-le en darija',lu:{fr:Lg.maj(fr)},ok:mots,ar,fr:[fr],modele:{dz,ar,fr}};
- if(genre=='trou'){const t=sansVar(dz,p);if(t)return{...b,genre,h:'Complète la phrase',lu:{dz:t,fr:pf},ok:[...mots,...mots.map(m=>m.replace(/^(el|ed|es|et|er|en|ech|ej|ez)-/,'')),p],ar,fr:[pf],attendu:dz}}
+ if(genre=='trou'){const t=sansVar(dz,p);if(t&&!pf.toLowerCase().includes(dz.toLowerCase()))return{...b,genre,h:'Complète la phrase',lu:{dz:t,fr:pf},ok:[...mots,...mots.map(m=>m.replace(/^(el|ed|es|et|er|en|ech|ej|ez)-/,'')),p],ar,fr:[pf],attendu:dz}}
  return{...b,genre:'trad',h:'Dis-le en darija',lu:{fr:pf},ok:[p],ar:pa,fr:[pf]}};
 
 // La réponse est-elle une forme d'un autre verbe ? Rend « il vient de « voir » » plutôt que « inconnu »
@@ -84,14 +96,14 @@ const question=(id,niv,{w={},audio=()=>false,vus=[]}={})=>{const l=PAR[id];if(!l
    return g=='dictee'||g=='ecoute'?{...deOreille([m[3],m[4],m[5]],g),mot:'='+m[0]}:deMot(m,g)}
   const src=[];if(l.moteur)src.push('moteur','moteur','moteur');if(l.etat)src.push('etat','etat');if(l.table&&n<2)src.push('table');if(l.phrases)src.push('phrases','phrases');if(l.liste)src.push('liste','liste');const son=l.ex.filter(x=>audio(x[1]));if(n>0&&son.length)src.push('oreille');
   const s=un(src);
-  if(s=='etat')return deEtat(l,n);if(s=='table')return deTable(un([l.table,l.table2].filter(Boolean)));if(s=='phrases')return deTable(...(c=>[c[0],c])(un(l.phrases)));
-  if(s=='liste'){const r=l.liste.filter(x=>!vus.includes(x[1])),x=un(r.length?r:l.liste);return r.length&&n<1?deListe(x):autrement(x,n)}
+  if(s=='etat')return angles(deEtat(l,n),n);if(s=='table')return angles(deTable(un([l.table,l.table2].filter(Boolean))),n);if(s=='phrases')return angles(deTable(...(c=>[c[0],c])(un(l.phrases))),n);
+  if(s=='liste'){const r=l.liste.filter(x=>!vus.includes(x[1])),x=un(r.length?r:l.liste);const q=r.length&&n<1?deListe(x):autrement(x,n);return q.genre=='trad'?angles(q,n):q}
   if(s=='oreille')return deOreille(un(son),n>1?'dictee':'ecoute');
   const g=l.genres||PALIERS[n];return G[un(g)](l,n,w)};
  return marque(essai(),l)};
 const cle=q=>q.genre+'|'+(q.modele?.dz||'')+'|'+(q.lu.fr||q.lu.dz||q.lu.cue||'');
-// Une suite sans répétition, de plus en plus libre
-const serie=(ids,nivs,o={})=>{const out=[],deja=new Set(),phr=new Set();ids.forEach((id,i)=>{for(let k=0;k<25;k++){const q=question(id,nivs[i],{...o,vus:[...(o.vus||[]),...out.flatMap(x=>[x.mot?.slice(1),x.ok.join('|')])]});if(!q)return;const c=cle(q),ph=q.modele.dz;if(deja.has(c)||(phr.has(ph)&&k<20))continue;deja.add(c);phr.add(ph);out.push(q);return}});return out};
+// Une suite sans répétition, de plus en plus libre : ni la même phrase, ni la même sorte d'exercice deux fois de suite quand la leçon le permet
+const serie=(ids,nivs,o={})=>{const out=[],deja=new Set(),phr=new Set();ids.forEach((id,i)=>{for(let k=0;k<45;k++){const q=question(id,nivs[i],{...o,vus:[...(o.vus||[]),...out.flatMap(x=>[x.mot?.slice(1),x.ok.join('|')])]});if(!q)return;const c=cle(q),ph=q.modele.dz;const n=out.length,meme=n&&out[n-1].genre==q.genre;if(deja.has(c)||(phr.has(ph)&&k<35)||(meme&&k<20)||(meme&&n>1&&out[n-2].genre==q.genre&&k<30))continue;deja.add(c);phr.add(ph);out.push(q);return}});return out};
 const lecon=(id,o={})=>{const b=o.w?.['#'+id]?.b||0,R=b<1?[0,0,0,1,1,1,2,2,2,3]:b<3?[1,1,2,2,2,2,3,3,3,3]:[2,3,3,3,4,4,4,4,4,4];return serie(R.map(()=>id),R,o)};
 const TOUS=Object.keys(G);
 return{LECONS,PAR,question,serie,lecon,cle,TOUS,conversations:Cv,phrase,autreVerbe,avecHasard(f){hasard=f},voisinage,deTable,pourquoi}})();

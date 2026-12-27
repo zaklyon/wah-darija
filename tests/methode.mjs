@@ -1,7 +1,7 @@
 // La méthode dans un vrai navigateur : chaque écran, chaque bouton, clavier, reprise. npm run methode
-// NAVIGATEUR=webkit pour le moteur de Safari.
+// NAVIGATEUR=webkit pour le moteur de Safari. DOSSIER=/chemin pour tester la copie faite par outils/apercu.mjs.
 import assert from 'node:assert/strict';import http from 'node:http';import fs from 'node:fs';import pw from 'playwright';
-const R=new URL('../',import.meta.url),T={js:'text/javascript',css:'text/css',html:'text/html',json:'application/json',woff2:'font/woff2',png:'image/png',webmanifest:'application/json'};
+const R=process.env.DOSSIER?new URL('file://'+process.env.DOSSIER+'/'):new URL('../',import.meta.url),T={js:'text/javascript',css:'text/css',html:'text/html',json:'application/json',woff2:'font/woff2',png:'image/png',webmanifest:'application/json'};
 const srv=http.createServer((q,r)=>{const p=q.url.split('?')[0];fs.readFile(new URL('.'+(p=='/'?'/index.html':p),R),(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[p.split('.').pop()]||'text/html'});r.end(p=='/config.js'?'window.WAH_CONFIG={}':b)})});
 await new Promise(r=>srv.listen(0,r));const url='http://localhost:'+srv.address().port+'/',M=process.env.NAVIGATEUR||'chromium';
 const nav=await pw[M].launch({...(M=='chromium'&&process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),...(M=='chromium'?{args:['--autoplay-policy=no-user-gesture-required']}:{})});

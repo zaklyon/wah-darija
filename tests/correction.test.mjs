@@ -7,7 +7,8 @@ test('je et elle au passé ne se confondent pas',()=>cas({v:'kteb',p:4,t:'past',
 test('à une femme',()=>cas({v:'khdem',p:2,t:'pres',c:2},['tekkhedmi f es-souk','tekhdmi fes souk','tkhedmi fel souk'],[['tekhdem f es-souk','personne'],['katkhedmi f es-souk','ailleurs']]));
 test('futur : tournures équivalentes et mots d’Alger',()=>{cas({v:'ra7',p:0,t:'fut',c:0,q:0},['ghedwa ghadi nrou7 lel-b7ar','ghadi nrouh lel bhar ghedwa','ghedwa nrou7 lel b7ar','ghedwa rayeh nrou7 lel b7ar'],[['ghedwa ghadi trou7 lel-b7ar','personne'],['el-bare7 ro7t lel-b7ar']]);
  assert.match(C.darija('ghedwa rayeh nrou7 lel b7ar',q({v:'ra7',p:0,t:'fut',c:0,q:0})).note,/Alger/)});
-test('mots marocains nommés, avec le mot d’ici',()=>{for(const[r,ok,ici]of[['daba','derwek','derwek'],['dyali','nta3i','nta3i'],['mezyan','mli7','mli7'],['jouj','zouj','zouj']]){const z=C.darija(r,{ok:[ok]});assert.equal(z.code,'ailleurs');assert.match(z.dit,/marocaine/);assert.ok(z.dit.includes(ici))}
+test('mots marocains nommés, avec le mot d’ici',()=>{for(const[r,ok,ici]of[['daba','derwek','derwek'],['dyali','nta3i','nta3i'],['jouj','zouj','zouj']]){const z=C.darija(r,{ok:[ok]});assert.equal(z.code,'ailleurs');assert.match(z.dit,/marocaine/);assert.ok(z.dit.includes(ici))}
+ for(const[r,ok]of[['mezyan','mli7'],['wakha','sa7a'],['b7al khouya','kima khouya']]){const z=C.darija(r,{ok:[ok]});assert.ok(z.juste,r);assert.match(z.note,/Ouest/)}
  for(const r of['kayen el-khobz','kanet f ed-dar','ghadi nrou7','bezzaf','3lach'])assert.equal(C.ailleurs(r),null,r+' est commun aux deux pays, ou algérien')});
 test('article, ordre, finales courtes',()=>{const z=(r,ok)=>C.darija(r,{ok:ok.split('|')});
  assert.equal(z('chrit khobz','chrit el-khobz').code,'article');for(const r of['eddar','ed dar','el-dar','l dar','ldar'])assert.ok(z(r,'ed-dar').juste,r);assert.equal(z('sahit la','la sa77it').code,'ordre');
