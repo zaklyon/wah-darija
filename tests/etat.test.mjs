@@ -39,3 +39,44 @@ test('révisions et variantes familiales : la plus récente par mot',()=>{
  const a=E.lire(ancien()),b=E.lire(ancien());a.w.salam={b:3,d:J,t:10};b.w.wah={b:1,d:J,t:2};b.mine.salam={v:'salamou',t:20};
  const m=E.merge(a,b);assert.equal(m.w.salam.b,3);assert.equal(m.w.wah.b,1);assert.equal(m.mine.salam.v,'salamou');
 });
+// ---- Suivi des compétences : on réunit les réponses des appareils, on n'en garde pas « le dernier »
+import S from '../suivi.js';
+const R=(s,cle,d,x={juste:true,genre:'trad'},t)=>{S.noter(s.w,cle,x,d,t??Date.parse(d+'T10:00Z'));return s};
+const commun=()=>['2026-12-24','2026-12-25','2026-12-26'].reduce((s,d)=>R(s,'#nie',d),E.fresh());
+const memes=(l,dit)=>{const k=l.map(E.canon);k.forEach(x=>assert.equal(x,k[0],dit))};
+test('deux réussites hors ligne, deux jours différents : aucune ne se perd',()=>{
+ const c=commun(),A=R(E.copy(c),'#nie','2026-12-27'),B=R(E.copy(c),'#nie','2026-12-28',{juste:true,genre:'dictee'}),m=E.merge(A,B),x=m.w['#nie'];
+ assert.deepEqual([x.o,x.n,x.b,x.j.length,x.d],[5,5,5,5,S.jour('2026-12-28',35)]);assert.deepEqual(x.g,['dictee','trad']);
+ memes([m,E.merge(B,A),E.merge(m,A),E.merge(B,m),E.merge(m,m),E.merge(E.merge(c,B),A)],'ordre et répétitions sans effet');
+ assert.equal(E.canon(E.lire(JSON.parse(JSON.stringify(m)))),E.canon(m),'relire ne change rien');
+});
+test('un échec sur un appareil n’est pas effacé par une réussite sur l’autre',()=>{
+ const c=commun(),A=R(E.copy(c),'#nie','2026-12-27',{juste:false}),B=R(E.copy(c),'#nie','2026-12-28'),m=E.merge(A,B).w['#nie'];
+ assert.deepEqual([m.n,m.o,m.b],[5,4,3]);
+ // Le même jour : la réussite d'abord, puis l'échec. On reste prudent, à revoir aujourd'hui
+ const C=R(E.copy(c),'#nie','2026-12-28',{juste:false},Date.parse('2026-12-28T18:00Z')),n=E.merge(B,C);assert.deepEqual([n.w['#nie'].b,n.w['#nie'].d],[2,'2026-12-28']);memes([n,E.merge(C,B)]);
+});
+test('une réussite le même jour sur deux appareils ne vaut qu’un palier',()=>{
+ const c=commun(),A=R(E.copy(c),'#nie','2026-12-27'),B=R(E.copy(c),'#nie','2026-12-27',undefined,Date.parse('2026-12-27T20:00Z')),x=E.merge(A,B).w['#nie'];assert.deepEqual([x.b,x.n,x.j.length],[4,5,4]);
+});
+test('suivi : commutatif, associatif et idempotent sur 300 histoires tirées au hasard',()=>{
+ let g=7;const h=n=>(g=(g*1103515245+12345)%2147483648)%n,cles=['#nie','=kteb','!personne','salam'];
+ const histoire=(s,id)=>{for(let i=h(40);i>=0;i--){const d=S.jour('2026-12-01',h(40)),t=Date.parse(d+'T00:00Z')+h(864e5),k=cles[h(4)];
+   if(k=='salam')s.w[k]={b:h(5),d,t};else if(k[0]=='!')h(3)?S.erreur(s.w,'personne',['je pour nous','il pour elle'][h(2)],t):S.apaise(s.w,'personne',t);
+   else S.noter(s.w,k,[{juste:true,genre:['trad','conj','dictee'][h(3)]},{juste:true,genre:'oral',oral:1},{presque:true},{juste:false}][h(4)],d,t)}E.gain(s,id,5,J);return s};
+ for(let i=0;i<300;i++){const c=histoire(E.fresh(),'c'),a=histoire(E.copy(c),'a'),b=histoire(E.copy(c),'b'),x=histoire(E.fresh(),'x'),m=E.merge(E.merge(a,b),x);
+  memes([m,E.merge(a,E.merge(b,x)),E.merge(E.merge(x,b),a),E.merge(m,a),E.merge(m,m)]);const y=m.w['#nie'];if(y){assert.ok(y.b>=0&&y.b<=5&&y.o<=y.n&&y.j.length<=y.o);assert.ok(Object.keys(y.e).length<=24&&Object.values(y.e).every(l=>l.length<=12))}}
+});
+test('suivi d’avant ce format : gardé, puis complété par les nouvelles réponses',()=>{
+ const v={b:3,d:J,t:9,n:6,o:4,j:['2026-12-20','2026-12-23'],g:['trad'],m:'2026-12-23'},a=E.fresh();a.w={'#nie':{...v},'!personne':{n:3,c:{'je pour nous':3},t:5}};
+ const l=E.lire(a);for(const k in v)assert.deepEqual(l.w['#nie'][k],v[k],k);assert.equal(l.w['!personne'].n,3);assert.equal(E.canon(E.lire(l)),E.canon(l));
+ const A=R(E.copy(l),'#nie','2026-12-27'),B=R(E.copy(a),'#nie','2026-12-28'),m=E.merge(A,B);assert.deepEqual([m.w['#nie'].b,m.w['#nie'].o,m.w['#nie'].j.length],[5,6,4]);memes([m,E.merge(B,A),E.merge(m,a)]);
+});
+test('remise à zéro : le suivi d’un appareil resté hors ligne ne revient pas, l’XP non plus',()=>{
+ const c=E.gain(commun(),'A',20,J),z=E.zero(c),A=R(E.copy(c),'#nie','2026-12-28'),m=E.merge(A,z);assert.deepEqual([m.xp,Object.keys(m.w).length],[0,0]);
+ const n=E.merge(R(E.copy(z),'#nie','2026-12-28'),A);assert.deepEqual([n.w['#nie'].n,n.w['#nie'].b],[1,1]);
+});
+test('confusions : les erreurs vues sur deux appareils s’ajoutent',()=>{
+ const a=E.fresh(),b=E.fresh();S.erreur(a.w,'personne','je pour nous',1);S.erreur(b.w,'personne','je pour nous',2);S.erreur(b.w,'personne','il pour elle',3);S.apaise(b.w,'personne',4);
+ const x=E.merge(a,b).w['!personne'];assert.deepEqual([x.n,x.c],[2.5,{'je pour nous':2,'il pour elle':1}]);
+});

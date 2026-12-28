@@ -92,11 +92,11 @@ const creer=o=>{
   if(z.juste&&Q.aide)z.aide=1;Q.r={rep,z};if(Q.essai){if(z.juste){Q.essai=0;return suite(Q)}return retour(Q,z,rep,true)}
   noter(Q,q,{juste:z.juste&&!z.aide,presque:z.presque||z.aide,genre:q.forme=='tuiles'?'tuiles':q.genre},z);retour(Q,z,rep)};
  const noter=(Q,q,r,z)=>{const w=W(),t=Date.now(),premiere=!q.encore;
-  if(premiere){const a=w['#'+q.lecon];K.noter(w,'#'+q.lecon,r,auj(),t);if(q.mot)K.noter(w,q.mot,r,auj(),t);
-   // Bilan réussi sur une leçon jamais ouverte : inutile de la refaire depuis le début
-   if(Q.bilan!=null&&r.juste&&!a?.n){w['#'+q.lecon].b=3;w['#'+q.lecon].d=K.jour(auj(),7)}
-   Q.fait.push({q,juste:!!r.juste,presque:!!r.presque,z})}
-  if(!r.juste&&z){K.erreur(w,z.code,z.code=='personne'||z.code=='temps'||z.code=='genre'?(q.voisins||[]).find(v=>v.dit==z.dit)?.detail:'',t)}else if(r.juste){for(const c of ['personne','temps','negation','article'])if(w['!'+c]&&q.genre!='mot')K.apaise(w,c,t)}
+  if(premiere){// Bilan réussi sur une leçon jamais ouverte : inutile de la refaire depuis le début
+   K.noter(w,'#'+q.lecon,{...r,bilan:Q.bilan!=null&&!w['#'+q.lecon]?.n},auj(),t);if(q.mot)K.noter(w,q.mot,r,auj(),t);
+   Q.fait.push({q,juste:!!r.juste,presque:!!r.presque,z,soi:!!(r.juste&&r.oral),aide:!!z?.aide})}
+  if(!r.juste&&z){K.erreur(w,z.code,z.code=='personne'||z.code=='temps'||z.code=='genre'?(q.voisins||[]).find(v=>v.dit==z.dit)?.detail:'',t)}// Une réussite n'apaise que les points que la question testait, et seulement si l'app a vérifié la réponse
+  else if(r.juste&&!r.oral)for(const c of E.points(q))K.apaise(w,c,t);
   // Raté : une question du même type revient plus loin, avec une autre phrase
   if(!r.juste&&!r.presque&&Q.bilan==null&&(Q.rev=(Q.rev||0)+1)<=4){const n=E.question(q.lecon,Math.max(0,palier(q.lecon)-1),opts());if(n)Q.ex.splice(Math.min(Q.ex.length,Q.i+4),0,{...n,encore:1})}
   o.garde()};
@@ -122,11 +122,12 @@ const creer=o=>{
  const suite=Q=>{micro.jette();o.tais();if(++Q.i<Q.ex.length)return poser(Q);fin(Q)};
 
  // ---- Bilan de la séance : ce qui tient, ce qui se confond, quand ça revient
- const fin=Q=>{const f=Q.fait,ok=f.filter(x=>x.juste).length,ids=[...new Set(f.map(x=>x.q.lecon))],w=W();$('pbar').style.width='100%';$('body').scrollTop=0;
+ const fin=Q=>{const f=Q.fait,ok=f.filter(x=>x.juste).length,soi=f.filter(x=>x.soi).length,aide=f.filter(x=>x.aide).length,sur=ok-soi,pl=(n,a,b)=>n>1?b:a,ids=[...new Set(f.map(x=>x.q.lecon))],w=W();$('pbar').style.width='100%';$('body').scrollTop=0;
   if(!Q.compte){Q.compte=1;const pts=Math.min(20,5+ok);o.gagne(pts);Q.pts=pts}
   const err=f.filter(x=>!x.juste&&x.z?.dit).slice(0,4),fb=K.faibles(w,2);
   $('ex').innerHTML=`<p class="eyebrow">${Q.titre?esc(Q.titre):'Séance terminée'}</p><h2 class="tt" tabindex="-1">${ok} sur ${f.length} du premier coup</h2>
-   ${Q.bilan!=null?`<p class="but">${ok/f.length>=.8?'Cette étape tient. Tu peux passer à la suivante, les révisions reviendront toutes seules.':ok/f.length>=.5?'La base est là. Reprends les leçons marquées ci-dessous avant de continuer.':'Trop tôt pour cette étape : commence par les leçons ci-dessous.'}</p>`:''}
+   ${soi||aide?`<ul class="dont">${soi?`<li><b>${sur}</b> vérifiée${pl(sur,'','s')} par l’app</li><li><b>${soi}</b> que tu as jugée${pl(soi,'','s')} juste${pl(soi,'','s')} toi-même</li>`:''}${aide?`<li><b>${aide}</b> de plus avec un indice, non comptée${pl(aide,'','s')}</li>`:''}</ul>`:''}
+   ${Q.bilan!=null?`<p class="but">${sur/f.length>=.8?'Cette étape tient. Tu peux passer à la suivante, les révisions reviendront toutes seules.':sur/f.length>=.5?'La base est là. Reprends les leçons marquées ci-dessous avant de continuer.':'Trop tôt pour cette étape : commence par les leçons ci-dessous.'}</p>`:''}
    <h3>Tes compétences</h3>${ids.filter(i=>E.PAR[i]).map(id=>{const x=w['#'+id],n=etatDe(id),j=Math.round((Date.parse(x.d)-Date.parse(auj()))/864e5);return`<button class="cours" data-lecon="${id}"><span class="t">${esc(E.PAR[id].t)}<small>${K.ETATS[n]}, ${j<=0?'à reprendre aujourd’hui':j==1?'à revoir demain':`à revoir dans ${j} jours`}</small></span>${jauge(n)}</button>`}).join('')}
    ${err.length?`<h3>À retenir</h3>${err.map(x=>`<div class="li"><div class="m"><span class="dz">${esc(x.q.sens=='fr'?x.q.modele.fr:x.q.modele.dz)}</span><p>${esc(x.z.dit)}</p></div></div>`).join('')}`:''}
    ${fb.length?`<h3>Ce que tu confonds le plus</h3>${fb.map(b=>`<button class="cours" data-cible="${b.code}"><span class="t">${esc(b.nom)}<small>${b.c?'Surtout : '+esc(b.c):b.n+' fois'}</small></span><span aria-hidden="true">›</span></button>`).join('')}`:''}`;
@@ -191,7 +192,7 @@ const creer=o=>{
   if(d.tu!=null){Q.pris.push(+d.tu);etalT(Q);return 1}if(d.ot!=null){Q.pris.splice(+d.ot,1);etalT(Q);return 1}
   if(d.ecrire!=null){Q.ecrit=1;poser(Q);return 1}
   if(d.chez!=null){o.etat().mine['p:'+q.modele.dz]={v:Q.r.rep,t:Date.now()};o.garde();b.outerHTML='<p>Noté. Ta version sera acceptée la prochaine fois.</p>';return 1}
-  if(d.memesens!=null){const x=Q.fait.at(-1);if(x&&x.q==q){x.juste=true;K.noter(W(),'#'+q.lecon,{juste:true,genre:'oral',oral:1},auj(),Date.now());o.garde()}b.outerHTML='<p>D’accord, compté comme compris.</p>';return 1}
+  if(d.memesens!=null){const x=Q.fait.at(-1);if(x&&x.q==q){x.juste=true;x.soi=true;K.noter(W(),'#'+q.lecon,{juste:true,genre:'oral',oral:1},auj(),Date.now());o.garde()}b.outerHTML='<p>D’accord, compté comme compris.</p>';return 1}
   if(d.tour!=null){Q.i++;conv(Q);return 1}if(d.ombresuite!=null){Q.i++;ombre(Q);return 1}
   if(d.tps){Q.t=d.tps;verbes(Q);return 1}
   return 0};

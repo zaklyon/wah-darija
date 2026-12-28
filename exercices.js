@@ -84,6 +84,21 @@ const deMot=(w,genre)=>{const[dz,ar,fr,p,pa,pf,autres]=w,mots=[dz,...(autres||''
 
 // La réponse est-elle une forme d'un autre verbe ? Rend « il vient de « voir » » plutôt que « inconnu »
 const autreVerbe=(rep,q,ecart)=>{let m={d:.46};for(const v of Object.values(V))if(v.id!=q.o?.v)for(const k of ['pres','past'])v[k].forEach((f,i)=>{const d=ecart(rep,f);if(d<m.d)m={d,v,i,k}});return m.v?`« ${rep.trim()} » vient du verbe « ${m.v.fr.inf} ».`:''};
+// Ce que la question met vraiment à l'épreuve : une bonne réponse ne prouve que cela.
+// « Nous buvons » ne dit rien de la négation ; « ma … ch » si. Reconnaître en français ne prouve pas qu'on sait produire l'article.
+const EL=/(^| )(el|ed|es|et|er|en|ech|ej|ez)-\S+/g;
+const points=q=>{if(!q||['mot','dictee','ecoute'].includes(q.genre)||q.genre=='construis'&&!q.o?.v)return[];
+ const dz=q.sens=='dz',V=q.voisins||[],m=mots(q.ok[0]),nie=/\bma\b/.test(q.modele.dz)&&/ch\b/.test(q.modele.dz)||q.o?.t=='impneg';
+ // Mots à assembler : seulement ce que les intrus permettaient de confondre
+ if(q.forme=='tuiles'){const T=q.tuiles.filter(x=>!m.includes(x));return[...new Set(V.filter(v=>v.dz.some(d=>mots(d).some(x=>T.includes(x)))).map(v=>v.code))].filter(c=>c!='negation'||nie)}
+ // Phrase à corriger : la faute qu'elle contenait
+ if(q.genre=='corrige'){const c=V.find(v=>v.dz.includes(q.lu.dz))?.code||(nie&&!/ch\b/.test(q.lu.dz)?'negation':V.some(v=>v.code=='personne')?'personne':'');return c?[c]:[]}
+ // Consigne qui donne déjà la phrase : seul ce qu'elle demande de changer
+ if(q.genre=='nie')return['negation'];if(q.genre=='sujet')return['personne'];if(q.genre=='temps')return['temps'];
+ const c=new Set(V.map(v=>v.code)),P=[];if(c.has('personne'))P.push('personne');if(c.has('temps')&&q.o?.t)P.push('temps');if(nie&&!(q.genre=='trou'&&/\bma\b/.test(q.lu.dz)))P.push('negation');if(c.has('genre'))P.push('genre');if(dz&&c.has('precis'))P.push('precis');
+ // L'article compte s'il fallait l'écrire soi-même
+ if(dz){const vu=[q.lu.dz,...q.lu.morceaux||[]].filter(Boolean).join(' ');if(((q.attendu||q.ok[0]).match(EL)||[]).some(a=>!vu.includes(a.trim())))P.push('article')}
+ return P};
 // ---- Composer une question pour une leçon et un palier
 const PALIERS=[['conj','conj','trou'],['conj','trou','sujet','nie'],['sujet','temps','trad','corrige'],['trad','corrige','construis','temps'],['trad','construis','corrige','sens'],['trad','construis','corrige','sens']];
 const marque=(q,l)=>q&&({...q,lecon:l.id});
@@ -106,5 +121,5 @@ const cle=q=>q.genre+'|'+(q.modele?.dz||'')+'|'+(q.lu.fr||q.lu.dz||q.lu.cue||'')
 const serie=(ids,nivs,o={})=>{const out=[],deja=new Set(),phr=new Set();ids.forEach((id,i)=>{for(let k=0;k<45;k++){const q=question(id,nivs[i],{...o,vus:[...(o.vus||[]),...out.flatMap(x=>[x.mot?.slice(1),x.ok.join('|')])]});if(!q)return;const c=cle(q),ph=q.modele.dz;const n=out.length,meme=n&&out[n-1].genre==q.genre;if(deja.has(c)||(phr.has(ph)&&k<35)||(meme&&k<20)||(meme&&n>1&&out[n-2].genre==q.genre&&k<30))continue;deja.add(c);phr.add(ph);out.push(q);return}});return out};
 const lecon=(id,o={})=>{const b=o.w?.['#'+id]?.b||0,R=b<1?[0,0,0,1,1,1,2,2,2,3]:b<3?[1,1,2,2,2,2,3,3,3,3]:[2,3,3,3,4,4,4,4,4,4];return serie(R.map(()=>id),R,o)};
 const TOUS=Object.keys(G);
-return{LECONS,PAR,question,serie,lecon,cle,TOUS,conversations:Cv,phrase,autreVerbe,avecHasard(f){hasard=f},voisinage,deTable,pourquoi}})();
+return{LECONS,PAR,question,serie,lecon,cle,TOUS,conversations:Cv,phrase,autreVerbe,avecHasard(f){hasard=f},voisinage,deTable,pourquoi,points}})();
 if(typeof module!='undefined')module.exports=WahExercices;

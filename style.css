@@ -285,3 +285,4 @@ select{font:inherit;color:inherit}
 .message .tetep+.tetep{margin-left:-24px;border:2px solid var(--soft)}
 .prevu{fill:none;stroke:var(--hot);stroke-width:5;stroke-dasharray:3 9;stroke-linecap:round}
 #msgC .mdl{padding:0}#msgC p{margin:0}
+.dont{list-style:none;padding:0;margin:6px 0 0;color:var(--mute);font-size:15px;line-height:1.5}.dont b{color:var(--ink,inherit);font-weight:600}

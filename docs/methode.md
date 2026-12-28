@@ -74,3 +74,11 @@ Un palier par jour au maximum. Prochaine révision à 1, 3, 7, 16 puis 35 jours.
 - Aucune évaluation de la prononciation.
 - Voix de synthèse, pas de voix de Mosta. Les phrases composées à la demande n'ont pas de son.
 - Safari iOS 26.2 (iPhone simulé d'Apple) affiche et enchaîne tout, décode les voix et garde la progression. Mais ce simulateur ne sait pas relever le doigt, même sur une page témoin avec un seul bouton : le toucher réel, le clavier, le micro et le haut-parleur restent à essayer sur un vrai iPhone.
+
+## Ce que l'app compte comme preuve
+
+**Deux mots proches ne se confondent pas.** Le correcteur pardonne l'orthographe, mais demande d'abord à `lexique.js` si la réponse est déjà un autre mot du cours : *3ayyet* (appelle) n'est pas *3yit* (je suis fatigué), « partons » n'est pas « parlons ». La confusion est nommée. `tests/lexique.test.mjs` compare tout le vocabulaire et tous les verbes deux à deux. Écrire h pour 7, k pour q, r pour gh ou oublier le 3 reste accepté : si l'écriture tombe sur un autre mot, une phrase passe avec une remarque, un mot seul (*kra* pour *qra*) est refusé. Limites : en arabe sans voyelles, *nta* et *nti*, *khir* et *kheyyer* s'écrivent pareil ; en français, un mot courant absent du lexique peut encore passer pour une coquille.
+
+**Deux appareils réunissent leurs réponses.** Pour les compétences, les mots des leçons et les confusions, on garde les réponses datées et on recalcule le palier en les rejouant dans l'ordre. Une réussite faite hors ligne n'est plus effacée par l'autre appareil, un échec non plus, et deux réussites le même jour ne valent qu'un palier. Bornes : 24 jours travaillés, 12 réponses par jour et par compétence, 40 par confusion. Les compteurs de points n'ont pas changé. Le vocabulaire du parcours oral (format déjà en production), les épreuves jouées et les réponses de la famille gardent la valeur la plus récente.
+
+**Une réussite n'efface que ce qu'elle a testé.** Une phrase affirmative ne dit rien de la négation, une phrase à assembler ne prouve que ce que ses intrus permettaient de confondre (`points` dans `exercices.js`). Une réponse que l'on juge soi-même ou donnée avec un indice n'apaise aucune confusion. La fin de séance sépare ce que l'app a vérifié, ce que la personne a jugé et ce qui a demandé un indice.

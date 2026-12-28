@@ -47,6 +47,14 @@ try{
  // 8. Bilan d'étape, filtres
  await p.click('[data-bilan="0"]');n=0;while(await p.locator('#mot').count()){assert.equal(await p.locator('[data-aide],[data-oral]').count(),0,'sans aide');const x=await q(p);await passe(p,n%5==4?'zzz':null);n++;await p.click('[data-suite]')}assert.ok(n>=9);assert.match(await p.innerText('.but'),/étape/);await net(p,'bilan');await p.click('[data-ferme]');
  for(const f of['C','G','V','K','tout']){await p.click(`[data-filtre="${f}"]`);await net(p,'filtre '+f)}dit('bilan d’étape et filtres');
+ // 8 bis. Fin de séance : ce que l'app a vérifié, ce qu'on a jugé soi-même et ce qui a demandé un indice ne se confondent pas
+ {await p.click('[data-lecon="nie"]');await p.click('[data-entrainer]');let soi=0,aide=0,sur=0,tot=0,neg0=null;
+  while(await p.locator('#rep').count()){const x=await q(p),ici=tot++;
+   if(ici<4&&x.sens=='dz'&&!x.forme&&await p.locator('[data-oral]').count())await p.click('[data-oral]');
+   if(await p.locator('[data-compare]').count()&&soi<2){await p.click('[data-compare]');await p.click('[data-jug="2"]');soi++;continue}
+   await ecrire(p);if(!aide&&await p.locator('[data-aide]').count()){await p.click('[data-aide]');aide++}else sur++;await passe(p);await p.click('[data-suite]')}
+  const T=await p.innerText('#ex');assert.ok(soi&&aide,'soi '+soi+', aide '+aide);assert.match(T,new RegExp(`^.*\\n+${sur+soi} sur ${tot} du premier coup`,'m'),T.slice(0,200));
+  assert.match(T,new RegExp(`${sur} vérifiées? par l’app`));assert.match(T,new RegExp(`${soi} que tu as jugées? justes? toi-même`));assert.match(T,/1 de plus avec un indice, non comptée/);await net(p,'bilan détaillé');if(process.env.PHOTO)await p.screenshot({path:process.env.PHOTO});await p.click('[data-ferme]');dit('fin de séance : vérifié, jugé soi-même, avec indice')}
  // 9. Réviser : compétences du jour, confusions
  await p.click('nav [data-tab=rev]');await net(p,'réviser');if(await p.locator('[data-dues]').count()){await p.click('[data-dues]');await passe(p);await p.click('#quit')}if(await p.locator('[data-cible]').count()){await p.click('[data-cible]');await p.waitForSelector('#rep');await p.click('#quit')}
  if(await p.locator('[data-ombre]').count()){await p.click('[data-ombre=""]');await net(p,'répéter');await p.click('[data-ombresuite]');await p.click('#quit')}if(await p.locator('[data-dictees]').count()){await p.click('[data-dictees]');assert.equal(await p.locator('.ecoute .rond').count(),1);await passe(p);await p.click('#quit')}dit('révision, confusions, dictée, répétition');
