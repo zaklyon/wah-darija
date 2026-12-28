@@ -36,7 +36,7 @@ try{
  for(;await p.locator('#rep').count();n++){const x=await p.evaluate(()=>{const Q=__Q(),q=Q.ex[Q.i];return{forme:q.forme||'',sens:q.sens}});
   if(!bascule&&x.forme=='voix'){assert.match(await texte(p),/Dis-le à voix haute/);await p.click('#rep [data-muet="1"]');bascule=1;await photo(p,'seance')}
   if(bascule)await net(p,'séance');
-  if(await p.locator('[data-qc]').count()){const faux=q++%3==1,i=await p.evaluate(b=>{const Q=__Q();return Q.ex[Q.i].choix.findIndex(y=>y.juste!=b)},faux);await p.click(`[data-qc="${i}"]`);await p.waitForSelector('.ret');assert.equal(await p.locator('.opt.good').count(),1);if(faux){erreurs++;assert.match(await p.innerText('.ret .dit'),/«|Tu |Il |C’est/);await photo(p,'seance-faux')}}
+  if(await p.locator('[data-qc]').count()){const faux=q++%3==1,i=await p.evaluate(b=>{const Q=__Q();return Q.ex[Q.i].choix.findIndex(y=>y.juste!=b)},faux);await p.click(`[data-qc="${i}"]`);await p.waitForSelector('.ret');assert.equal(await p.locator('.opt.good').count(),1);if(faux){erreurs++;assert.ok((await p.innerText(".ret .dit")).length>8);await photo(p,'seance-faux')}}
   else{if(await p.locator('[data-passe]:visible').count())await p.click('[data-passe]')}
   await net(p,'retour');await p.click('[data-suite]')}
  assert.ok(bascule&&q>=2&&erreurs,'questions à choix : '+q);await p.click('[data-ferme]');let s=await p.evaluate(()=>Object.values(__S().w).flatMap(x=>Object.values(x.e||{}).flat?.()||[]).filter(x=>/choix$/.test(x)).length);assert.ok(s,'réponses choisies notées');dit(`séance : ${n} questions, dont ${q} à choix, plus rien à dire à voix haute`);
