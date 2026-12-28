@@ -69,5 +69,13 @@ try{
  await p.click('nav [data-tab=me]');await p.click('#sous [data-tab=reg]');assert.equal(await p.getAttribute('#t-reg [data-muet="1"]','aria-pressed'),'true');await p.click('nav [data-tab=sce]');await p.click('#t-sce [data-sc="k-cafe"] >> nth=0');await p.click('[data-ed=go]');await p.click('#qcD [data-muet="0"]');await p.waitForSelector('[data-ed=dit]');assert.equal(await p.locator('[data-qe]').count(),0);await p.click('#quit');dit('réglages, et retour à la parole en plein scénario');await p.context().close();
  // 8. Petit écran
  p=await ouvre({viewport:{width:320,height:568}});await p.click('#jour [data-muet="1"]');await p.click('nav [data-tab=sce]');for(const id of['k-debat','c-couscous']){await p.click(`#t-sce [data-sc="${id}"] >> nth=0`);if(id=='k-debat'){await p.click('[data-ed=go]');await p.waitForSelector('[data-qe]');await photo(p,'petit')}await net(p,'320 px '+id);await p.click('#quit')}dit('iPhone SE : rien ne déborde');
+ // 9. Carnet d’erreurs : vrai bouton, exercice ciblé, pas de nouveau gain au clic.
+ await p.context().close();p=await ouvre({viewport:{width:320,height:568}});await p.click('#jour [data-muet="1"]');
+ await p.evaluate(()=>{const w=__S().w;WahSuivi.erreur(w,'negation','ma … ch',Date.now()-1);WahSuivi.erreur(w,'negation','ma … ch',Date.now());WahSuivi.erreur(w,'genre','x'.repeat(120),Date.now())});
+ await p.click('nav [data-tab=rev]');assert.equal(await p.locator('#carnet-erreurs').count(),1);assert.match(await p.innerText('#carnet-erreurs'),/Prioritaire/);
+ assert.equal(await p.locator('#carnet-erreurs [data-cible]').count(),2);
+ assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#carnet-erreurs button')].every(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=document.documentElement.clientWidth+1&&e.scrollWidth<=e.clientWidth+1})));
+ const avantCarnet=await p.evaluate(()=>JSON.stringify(__S().w));await p.click('#carnet-erreurs [data-cible="negation"]');
+ assert.ok(await p.evaluate(()=>__Q().kind==='meth'&&__Q().ex.length>0&&__Q().ex.every(q=>['nie','pasencore','ra'].includes(q.lecon))));assert.equal(await p.evaluate(()=>JSON.stringify(__S().w)),avantCarnet);await net(p,'carnet silencieux');await p.context().close();dit('carnet d’erreurs : ciblage réel et petit écran');
  assert.deepEqual(err,[]);dit('aucune erreur JavaScript ('+M+')');
 }finally{await nav.close();srv.close()}
