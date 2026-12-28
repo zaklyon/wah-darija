@@ -2,7 +2,9 @@
 import {navigue} from './navigue.mjs';
 import {chromium} from 'playwright';import assert from 'node:assert/strict';import {servir} from './serveur.mjs';
 const s=await servir(),nav=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}),err=[],dit=x=>console.log('ok  '+x);
-const appareil=async(sw='block')=>{const c=await nav.newContext({viewport:{width:390,height:844},serviceWorkers:sw,permissions:['microphone']});
+const appareil=async(sw='block',neuf=false)=>{const c=await nav.newContext({viewport:{width:390,height:844},serviceWorkers:sw,permissions:['microphone']});
+ // Les parcours partent souvent d'une ancienne progression : « Quoi de neuf » ne s'ouvre que là où on le teste (3 bis)
+ if(sw=='block'&&!neuf)await c.route('**/nouveautes.js*',async r=>r.fulfill({body:(await (await r.fetch()).text())+';WahNouveautes.LISTE.length=0;',contentType:'text/javascript'}));
  if(sw=='block'){await c.route('**/vendor/supabase.js',r=>r.fulfill({path:import.meta.dirname+'/faux-supabase.js',contentType:'text/javascript'}));await c.route('**/config.js*',r=>r.fulfill({body:"window.WAH_CONFIG={url:'x',key:'y',mail:true}",contentType:'text/javascript'}))}
  const p=await c.newPage();navigue(p);p.on('pageerror',e=>err.push(String(e)));await p.goto(s.url);await p.waitForTimeout(300);p.ctx=c;return p};
 const xp=p=>p.innerText('#hXp').then(Number),etat=(p,cle='')=>p.evaluate(k=>Object.keys(localStorage).filter(x=>x=='wah2'+k||x.startsWith('wah2'+k+'#')).reduce((s,x)=>WahEtat.merge(s,JSON.parse(localStorage.getItem(x)).s),null),cle),attend=async(f,v,m)=>{for(let i=0;i<60;i++){if(await f()===v)return;await new Promise(r=>setTimeout(r,100))}assert.equal(await f(),v,m)};
@@ -208,6 +210,15 @@ try{
    // remise à zéro sur A, vieille copie sur B
    await B.ctx.setOffline(true);await A.click('nav [data-tab=me]');await A.click('#reset');await A.click('#wipe');await attend(()=>xp(A),0);await A.waitForTimeout(1200);await B.ctx.setOffline(false);await B.evaluate(()=>dispatchEvent(new Event('online')));await attend(()=>xp(B),0);dit('remise à zéro : la vieille copie ne la défait pas')}
   await A.ctx.close();await B.ctx.close()}
+ // 3 bis. « Quoi de neuf » : jamais à un nouveau venu, une fois à qui revient, et une seule fois pour tous ses appareils
+ {const ouverte=async(x,oui,m)=>{for(let i=0;i<(oui?60:12);i++){if(oui&&await x.locator('#dlg[open] .neuf').count())return;await x.waitForTimeout(100)}assert.equal(await x.locator('#dlg[open] .neuf').count(),oui?1:0,m)},compte=async(x,up)=>{await x.click('#who');if(up){await x.click('#dlg [data-auth=up]');await x.fill('#aN','Nora')}await x.fill('#aE','nora@neuf.com');await x.fill('#aP','motdepasse1');await x.click('#aB');await x.waitForFunction(()=>document.getElementById('who').textContent=='Nora')};
+  const A=await appareil('block',true);await ouverte(A,false,'nouveau venu');await A.click('#next');await joue(A);await A.reload();await ouverte(A,false,'premier progrès : toujours rien à annoncer');await compte(A,true);await A.waitForTimeout(1500);
+  const B=await appareil('block',true);await compte(B);await attend(()=>xp(B),15);await ouverte(B,false,'même personne, autre appareil');
+  // La même personne, si elle était restée sur la version d'avant l'annonce
+  await s.b.admin("update public.progress set state=state #- '{w,@nouveautes}',version=version+1");await A.ctx.close();await B.ctx.close();
+  const C=await appareil('block',true);await compte(C);await ouverte(C,true,'elle revient');assert.match(await C.innerText('#dlg'),/15 points et 1 étape\./);await C.keyboard.press('Escape');await C.waitForTimeout(1500);await C.reload();await ouverte(C,false,'fermée au clavier : vue');
+  const D=await appareil('block',true);await compte(D);await attend(()=>xp(D),15);await ouverte(D,false,'vue sur un appareil, vue partout');
+  await D.click('nav [data-tab=me]');await D.click('#sous [data-tab=aide]');await D.click('[data-neuf=voir]');await ouverte(D,true,'relue depuis l’aide');await D.click('#dlg [data-x]');await C.ctx.close();await D.ctx.close();dit('« Quoi de neuf » : rien pour un nouveau venu, une seule fois pour qui revient, sur tous ses appareils')}
  // 4. Vocaux des proches : chacun les siens sur un navigateur partagé
  const vocal=(n=11,f=16000)=>{const o=[];for(let k=0;k<n;k++){for(let i=0;i<f*1.4;i++)o.push(0);for(let i=0;i<f*(.5+.05*k);i++)o.push(Math.sin(i*(.08+.01*k))*9000|0)}const b=Buffer.alloc(44+o.length*2);b.write('RIFF');b.writeUInt32LE(36+o.length*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(f,24);b.writeUInt32LE(f*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(o.length*2,40);o.forEach((x,i)=>b.writeInt16LE(x,44+i*2));return b};
  const voixDe=async(p,l='0-0')=>{await p.click('nav [data-tab=me]');await p.click('#sous [data-tab=reg]');await p.locator('#t-reg summary').filter({hasText:'Choisir une leçon'}).click();await p.click(`[data-voix="${l}"]`);const t=await p.innerText('#ex p');return t},ferme=async p=>{await p.click('#quit');await p.click('nav [data-tab=path]')};

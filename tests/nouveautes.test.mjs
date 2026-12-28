@@ -1,0 +1,9 @@
+// « Quoi de neuf » : à qui, et combien de fois
+import test from 'node:test';import assert from 'node:assert/strict';import N from '../nouveautes.js';import E from '../etat.js';import S from '../suivi.js';import X from '../exercices.js';import P from '../epreuves-contenu.js';
+const J='2026-12-28',L=[{v:3,t:'c'},{v:2,t:'b'},{v:1,t:'a'}];
+test('un nouveau venu ne voit rien, même après son premier progrès',()=>{const s=E.fresh();assert.deepEqual(N.aVoir(s,L),[]);N.marque(s,1,L);assert.ok(!N.revient(s),'noter la lecture n’est pas un progrès');E.gain(s,'a',10,J);assert.deepEqual(N.aVoir(s,L),[])});
+test('qui revient voit ce qui a changé, puis plus rien',()=>{for(const f of[s=>E.gain(s,'a',5,J),s=>s.done['0-0']=15,s=>s.w.salam={b:1,d:J,t:1},s=>S.noter(s.w,'#nie',{juste:false},J,1),s=>s.mine.salam={v:'slam',t:1}]){const s=E.fresh();f(s);assert.deepEqual(N.aVoir(s,L).map(x=>x.v),[3,2],'deux annonces au plus');N.marque(s,1,L);assert.deepEqual(N.aVoir(s,L),[]);assert.deepEqual(N.aVoir(s,[{v:4},...L]).map(x=>x.v),[4])}});
+test('vu sur un appareil, vu sur l’autre, dans les deux ordres',()=>{const c=E.gain(E.fresh(),'a',5,J),a=E.copy(c),b=E.gain(E.copy(c),'b',5,J);N.marque(a,9,L);for(const m of[E.merge(a,b),E.merge(b,a),E.lire(E.merge(a,b))])assert.deepEqual(N.aVoir(m,L),[])});
+test('après « tout effacer », la personne repart comme un nouveau venu',()=>{const s=E.zero(E.gain(E.fresh(),'a',5,J));assert.deepEqual(N.aVoir(s,L),[])});
+test('ce qui est annoncé est vrai et reste court',()=>{const n=N.LISTE;n.forEach((x,i)=>{assert.equal(x.v,n.length-i,'numéros qui se suivent, le plus récent en tête');assert.ok(x.p.length<=4);assert.ok(x.p.every(([a,b])=>a.length<25&&b.length<100))});
+ const t=JSON.stringify(n.find(x=>x.v==1));assert.equal(X.LECONS.length,+t.match(/(\d+) leçons/)[1]);assert.equal(Object.keys(P.PERSOS).length,+t.match(/(\d+) personnages/)[1])});

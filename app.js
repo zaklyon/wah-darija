@@ -168,7 +168,7 @@ const dMe=()=>{const w=[...Array(7)].map((_,i)=>{const d=day(i-6);return{v:S.day
 const sgm=(n,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-set="${n}" data-v="${v}" aria-pressed="${String(S[n])==String(v)}">${t}</button>`).join('')}</div>`;
 const dReg=()=>{$('t-reg').innerHTML=`<h2>Réglages</h2><div class="box"><h3 style="margin-top:0">Objectif par jour</h3>${sgm('goal',[[15,'15 pts'],[30,'30 pts'],[60,'60 pts']])}<h3>Écriture arabe</h3>${sgm('arab',[[true,'Affichée'],[false,'Masquée']])}<h3>Exercices écrits</h3>${sgm('ecr',[[false,'Non'],[true,'Oui']])}<h3>Son</h3>${sgm('snd',[[true,'Activé'],[false,'Coupé']])}<p style="margin-top:10px;font-size:15px;color:var(--mute)">${hear()?"La voix est une voix de synthèse algérienne. Pour le vrai accent, ajoute la voix d'un proche ci-dessous.":"Aucune voix arabe n'est disponible sur cet appareil : l'app fonctionne sans le son."}</p></div>
  <div class="box"><h3 style="margin-top:0">Vraies voix</h3><p>Un proche lit une leçon dans un vocal, et l'app remplace la voix de synthèse par la sienne. Ces vocaux restent sur cet appareil, ils ne sont jamais envoyés en ligne.</p><details><summary>Choisir une leçon</summary>${NODES.filter(n=>n.l!=null).map(n=>{const L=items(n.u,n.l);return`<button class="li" data-voix="${n.u}-${n.l}"><span class="m">${esc(n.t)}</span><span style="color:var(--mute);font-size:15px">${L.filter(x=>real(x.ar)).length}/${L.length}</span></button>`}).join('')}</details></div> <div class="row" style="margin-top:16px"><button class="ghost" id="share">Partager l'app</button><button class="ghost" id="reset">Remettre à zéro</button></div>`};
-const dAide=()=>{$('t-aide').innerHTML=`<h2>Aide</h2><div class="box"><h3 style="margin-top:0">Comprendre la transcription</h3><p>L'écrit n'est là que pour t'aider à prononcer.</p><ul><li><b>3</b> : le ayn ع, gorge serrée, comme dans 3andi</li><li><b>7</b> : ح, h fort et soufflé, comme dans b7ar</li><li><b>kh</b> : خ, comme la jota espagnole</li><li><b>gh</b> : غ, proche du r français</li><li><b>r</b> : toujours roulé</li><li><b>q</b> : ق, k du fond de la gorge, souvent écrit 9</li><li><b>g</b> : ڨ, comme dans gare</li></ul></div>
+const dAide=()=>{$('t-aide').innerHTML=`<h2>Aide</h2>${Nv.LISTE.length?'<button class="ghost" data-neuf="voir" style="margin-bottom:16px">Quoi de neuf dans Wah</button>':''}<div class="box"><h3 style="margin-top:0">Comprendre la transcription</h3><p>L'écrit n'est là que pour t'aider à prononcer.</p><ul><li><b>3</b> : le ayn ع, gorge serrée, comme dans 3andi</li><li><b>7</b> : ح, h fort et soufflé, comme dans b7ar</li><li><b>kh</b> : خ, comme la jota espagnole</li><li><b>gh</b> : غ, proche du r français</li><li><b>r</b> : toujours roulé</li><li><b>q</b> : ق, k du fond de la gorge, souvent écrit 9</li><li><b>g</b> : ڨ, comme dans gare</li></ul></div>
  <div class="box"><h3 style="margin-top:0">D'où viennent les mots</h3><p>Les mots marqués « relevé à Mosta » ou « relevé à Oran » figurent dans les études ci-dessous. Les autres mots, les phrases et les dialogues suivent l'usage algérien courant et n'ont pas été relus par un locuteur : si ta famille dit autrement, note sa version dans le lexique.</p><ul><li><a href="https://revistas.uca.es/index.php/aam/article/download/7977/8094/37083">Moscoso García, arabe de Mostaganem, 2021</a></li><li><a href="https://www.gerflint.fr/Base/Algerie4/chachou.pdf">Chachou, parler urbain de Mostaganem, 2009</a></li><li><a href="https://www.academia.edu/9952060/Guerrero_J_2015_Preliminary_Notes_on_the_Current_Arabic_Dialect_of_Oran_Western_Algeria_Romano_Arabica_15_pp_219_233">Guerrero, dialecte d'Oran, 2015</a></li></ul></div>
  <div class="box"><h3 style="margin-top:0">Confidentialité</h3><p>Sans compte, tout reste sur ton appareil. Avec un compte, le site garde ton prénom, ton e-mail, ton mot de passe chiffré et ta progression, hébergés chez Supabase. Ta famille voit seulement ton prénom, tes points, ta série et tes étapes. Pas de publicité, pas de pistage.</p></div>`};
 
@@ -519,6 +519,18 @@ const act=()=>{if(!Q||Q.kind==='scene'||(Q.kind==='study'&&Q.stage))return;if(Q.
 const tell=(u,slow)=>seq(COURSE[u].r.l.map(x=>x[1]),slow?900:450,null,slow);
 const start=n=>{if(Object.values(GEN).includes(String(n.u)))pack(n.u);if(n.d)open({kind:'dlg',u:n.u,id:n.id});else if(n.r){open({kind:'rec',u:n.u,id:n.id,stage:'rec',ex:recit(n.u)});if(hear())tell(n.u)}else open({kind:'les',u:n.u,l:n.l,id:n.id,stage:'intro',ex:lesson(n.u,n.l)})};
 const modal=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
+// ---- Quoi de neuf (nouveautes.js). Affiché à l'accueil seulement, jamais par-dessus une leçon ou une autre fenêtre
+const Nv=WahNouveautes,neufM=(l,accueil)=>{const n=Object.keys(S.done).length,pl=x=>x>1?'s':'';
+ modal(`<div class="neuf">${l.map((x,i)=>`<h3${i?'':' tabindex="-1" autofocus'}>${x.t}</h3>${accueil&&!i?`<p>Ta progression est intacte${S.xp?` : ${S.xp} point${pl(S.xp)}${n?` et ${n} étape${pl(n)}`:''}`:''}.</p>`:''}<ul>${x.p.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ul>${x.ou?`<p>${x.ou}</p>`:''}`).join('')}<div class="row"><button class="cta" data-x>${accueil?'C’est parti':'Fermer'}</button>${accueil&&n?'<button class="ghost" data-neuf="oral">Retrouver mes étapes</button>':''}</div></div>`);
+ if(accueil)$('dlg').dataset.neuf=qui||'-'};
+// Fermée, de n'importe quelle façon : vue. Sauf si la personne a changé entre-temps
+$('dlg').addEventListener('close',()=>{const n=$('dlg').dataset.neuf;delete $('dlg').dataset.neuf;if(n&&n==(qui||'-')){Nv.marque(S,Date.now());save()}});
+const nouvelles=async()=>{const q=qui;
+ // Avec un compte, on attend l'état commun : la fenêtre a peut-être déjà été vue sur un autre appareil
+ const sur=!me||await Promise.race([sync?.envoyer(),wait(3000)]);if(q!=qui)return;
+ // Nouveau venu : rien à annoncer. Noté en mémoire, enregistré avec son premier progrès
+ if(!Nv.revient(S)){if(sur)Nv.marque(S,Date.now());return}
+ const l=Nv.aVoir(S);if(l.length&&libre()&&tab=='path')neufM(l,true)};
 const wordM=k=>{const w=BY[k];modal(`<div class="row" style="margin:0;flex-wrap:nowrap">${spk(w.ar)}<div><div class="dz">${esc(w.dz)}</div><span class="ar">${w.ar}</span></div></div><p style="margin:10px 0">${esc(w.fr)}</p>${src(w.s)}<p style="margin:16px 0 6px;font-weight:600"><label for="mine">Ta famille dit autrement ?</label></p><input class="inp" id="mine" maxlength="60" autocapitalize="off" value="${esc(S.mine[k]?.v||'')}" placeholder="Sa version"><div class="row"><button class="cta" data-mine="${esc(k)}">Enregistrer</button><button class="ghost" data-x>Fermer</button></div>`)};
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(ev.target==$('dlg'))$('dlg').close();return}const d=b.dataset;
@@ -545,6 +557,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id=='leave'){$('dlg').close();return close()}
  if(b.id=='next'){const n=NODES[curI()];if(n)return start(n);tab='rev';draw();return scrollTo(0,0)}
  if(d.x!=null)return $('dlg').close();
+ if(d.neuf=='oral'){$('dlg').close();tab='oral';draw();return scrollTo(0,0)}
+ if(d.neuf)return neufM(Nv.LISTE.slice(0,1));
  if(d.tab){tab=d.tab;draw();return scrollTo(0,0)}
  if(d.node){const i=+d.node,n=NODES[i];if(i<=curI()||isDone(n.id))return start(n);return modal(`<h3 style="font-size:24px">Pas encore ouvert</h3><p style="margin-top:8px">Termine les étapes d'avant${n.u?', ou passe le test du chapitre pour sauter ici':''}.</p><div class="row">${n.u&&NODES.findIndex(x=>x.u==n.u)>curI()?`<button class="cta" data-skip="${n.u}">Passer le test</button>`:''}<button class="ghost" data-x>Fermer</button></div>`)}
  if(d.skip){$('dlg').open&&$('dlg').close();return open({kind:'skip',u:+d.skip,h:3,ex:test(+d.skip)})}
@@ -597,7 +611,7 @@ const quitte=()=>{if(Q)close();micro.jette();hush();au.onpause?.();au.removeAttr
 const session=async s=>{const u=s?.user;if((u?.id||null)==(me?.id||null))return;if($('dlg').open)$('dlg').close();$('dlg').innerHTML='';quitte();$('q').value='';$('lex').innerHTML='';lexMode='all';sync?.arreter();sync=null;fam=null;board=[];famSt='';
  if(u){me={id:u.id,email:u.email,name:u.user_metadata?.name||'Moi'};const q=':'+u.id;let take=false;try{take=localStorage.getItem('wah-take')==u.email?.toLowerCase()}catch(e){}jdel('wah-take');
   if(take&&!M.cles('wah2'+q).length&&!jget('wah1'+q)){M.deplacer('wah2','wah2'+q);const g=jget('wah1');if(g){jset('wah1'+q,g);jdel('wah1')}}qui=q;ouvreVoix();if(take)try{V.recueille()}catch(e){}}else{me=null;qui='';ouvreVoix()}
- readS();if($('ses').hidden)draw();if(u){relie(u.id);const{data}=await sb.from('profiles').select('name').eq('id',u.id).maybeSingle();if(data&&me?.id==u.id){me.name=data.name;rafraichir()}}};
+ readS();if($('ses').hidden)draw();if(!u)nouvelles();if(u){relie(u.id);nouvelles();const{data}=await sb.from('profiles').select('name').eq('id',u.id).maybeSingle();if(data&&me?.id==u.id){me.name=data.name;rafraichir()}}};
 // Hors connexion avec un jeton expiré, Supabase refuse de déconnecter : on retire la session nous-mêmes, et on ignore
 // le renouvellement qui aboutirait après coup (parti).
 let parti='',cleSes='';
@@ -611,7 +625,7 @@ const recoit=async(ev,s)=>{
  await session(s);if(ev=='TOKEN_REFRESHED')sync?.relire();if(ev=='PASSWORD_RECOVERY'&&s&&me?.id==s.user.id)nouveauM()};
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;if(f.id=='rep')return seance.envoie(Q);const b=f.querySelector('button.cta,button.ghost');b.disabled=true;try{
  if(f.id=='fa'){const up=!!f.dataset.up,email=$('aE').value.trim(),password=$('aP').value;$('aM').textContent='';if(up)localStorage.setItem('wah-take',email.toLowerCase());const r=up?await sb.auth.signUp({email,password,options:{data:{name:$('aN').value.trim()}}}):await sb.auth.signInWithPassword({email,password});
-  if(r.error){try{localStorage.removeItem('wah-take')}catch(x){}throw r.error}if(!r.data.session){$('aM').textContent='Compte créé. Confirme ton adresse avec le lien reçu par e-mail, puis connecte-toi.';return}await session(r.data.session);$('dlg').close();if(invite()){tab='fam';draw()}}
+  if(r.error){try{localStorage.removeItem('wah-take')}catch(x){}throw r.error}if(!r.data.session){$('aM').textContent='Compte créé. Confirme ton adresse avec le lien reçu par e-mail, puis connecte-toi.';return}await session(r.data.session);if(!$('dlg').dataset.neuf)$('dlg').close();if(invite()){tab='fam';draw()}}
  if(f.id=='fo'){const{error}=await sb.auth.resetPasswordForEmail($('oE').value.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;$('oM').textContent="Si un compte existe avec cette adresse, le lien vient de partir. Regarde aussi dans les indésirables."}
  if(f.id=='fp'){const{error}=await sb.auth.updateUser({password:$('pP').value});if(error)throw error;modal('<h3>Mot de passe changé</h3><p style="margin-top:8px">Tu es connecté. Utilise le nouveau mot de passe la prochaine fois.</p><div class="row"><button class="cta" data-x>Continuer</button></div>')}
  if(f.id=='fj'){const{error}=await sb.rpc('join_group',{p_code:$('jc').value});if(error)throw error;setInv('');await famLoad()}
@@ -640,7 +654,7 @@ addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend
 {const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){cleSes='sb-'+c.url.replace(/^https?:\/\//,'').split('.')[0]+'-auth-token';sb=supabase.createClient(c.url,c.key,{auth:{storageKey:cleSes}});session(memorise());
  if(/error_code=otp_expired/.test(location.hash)){history.replaceState(null,'',location.pathname);modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}
  sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>recoit(ev,s),0))}}
-listScenes();draw();hash();
+listScenes();draw();hash();if(!me)nouvelles();
 
 {const u=String(NODES[curI()]?.u??0);if(Object.values(GEN).includes(u))pack(u)}
 mic=!!navigator.mediaDevices?.getUserMedia&&!!window.MediaRecorder;
