@@ -26,13 +26,20 @@ const joue=(y,x,auj)=>{const[,h,r,g]=x.match(/^([0-9a-z]+)(?:\.[0-9a-z]*)?([+^~*
   const monte=y.m!==auj||!y.b;y.b=r=='*'?Math.max(3,y.b):Math.min(g=='choix'?Math.max(2,y.b):r=='^'?Math.max(3,y.b):5,y.b+(monte?1:0));if(monte)y.m=auj;y.d=jour(auj,PAS[y.b])}
  else if(r=='~')y.d=jour(auj,1);
  else{y.b=Math.max(0,y.b-(y.b>3?2:1));y.d=auj;y.m=''}};
+// « J'avais le même sens » : l'app avait compté faux, la personne se juge juste. On n'efface rien, car l'autre appareil a pu recevoir la première
+// réponse : on ajoute une ligne avec le MÊME identifiant. À la lecture, le jugement remplace la réponse ; dans les confusions, « -= » annule l'erreur
+const ident=x=>x.match(/^[0-9a-z]+(?:\.[0-9a-z]*)?/)[0],signeDe=x=>x[ident(x).length];
+const retenus=l=>{const juges=new Set(l.filter(x=>signeDe(x)=='^').map(ident));return l.filter(x=>!('-~'.includes(signeDe(x))&&juges.has(ident(x))))};
+const retenues=l=>{const nul=new Set(l.filter(x=>x.endsWith('-=')).map(ident));return l.filter(x=>!x.endsWith('-=')&&!(signeDe(x)=='+'&&nul.has(ident(x))))};
 const rejoue=({z,e})=>{const y={b:z?.b||0,d:z?.d||'',t:z?.t||0,n:z?.n||0,o:z?.o||0,j:[...z?.j||[]],g:[...z?.g||[]],m:z?.m||''};
- for(const j of Object.keys(e).sort())for(const x of e[j])joue(y,x,j);
+ for(const j of Object.keys(e).sort())for(const x of retenus(e[j]))joue(y,x,j);
  y.j=[...new Set(y.j)].sort().slice(-12);y.g.sort();return{...y,e,...(z?{z}:{})}};
-const borne=(k,e)=>{const[J,N]=BORNES[k[0]]||BORNES['#'];return Object.fromEntries(Object.keys(e).sort().slice(-J).map(j=>[j,e[j].slice(-N)]))};
+// Une réponse et le jugement qui la remplace ne prennent qu'une place
+const derniers=(l,n)=>{const I=new Set([...new Set(l.map(ident))].slice(-n));return l.filter(x=>I.has(ident(x)))};
+const borne=(k,e)=>{const[J,N]=BORNES[k[0]]||BORNES['#'];return Object.fromEntries(Object.keys(e).sort().slice(-J).map(j=>[j,derniers(e[j],N)]))};
 // ---- Confusions : {n, c: couples confondus, t} se rejoue de la même façon. e = ['heure+couple' ou 'heure-' quand le point est réussi]
 const rejoueErreur=({z,e})=>{let n=z?.n||0,t=z?.t||0;const c={...z?.c||{}};
- for(const x of e){const i=x.search(/[+-]/),k=x.slice(i+1);t=Math.max(t,heure(x));if(x[i]=='+'){n++;if(k)c[k]=(c[k]||0)+1}else{n=Math.max(0,n-.5);if(!n)for(const d in c)delete c[d]}}
+ for(const x of retenues(e)){const i=x.search(/[+-]/),k=x.slice(i+1);t=Math.max(t,heure(x));if(x[i]=='+'){n++;if(k)c[k]=(c[k]||0)+1}else{n=Math.max(0,n-.5);if(!n)for(const d in c)delete c[d]}}
  return{n,c:Object.fromEntries(Object.entries(c).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).slice(0,8)),t,e,...(z?{z}:{})}};
 // ---- Format d'avant : ce qui était acquis devient le point de départ
 const range=(k,x)=>{if(!x||x.e)return x;const{b,d,t,n,o,j,g,m,c}=x;return k[0]=='!'?rejoueErreur({z:{n:n||0,c:c||{},t:t||0},e:[]}):rejoue({z:{b:b||0,d:d||'',t:t||0,n:n||0,o:o||0,j:[...j||[]].sort(),g:[...g||[]].sort(),m:m||''},e:{}})};
@@ -41,18 +48,22 @@ const depart=(k,a,b)=>{if(!a||!b)return a||b;if(k[0]=='!')return{n:Math.max(a.n,
  const r=plus(a,b);return{b:r.b,d:r.d,t:r.t,m:r.m,n:Math.max(a.n,b.n),o:Math.max(a.o,b.o),j:[...new Set([...a.j,...b.j])].sort(),g:[...new Set([...a.g,...b.g])].sort()}};
 const suivi=k=>'#=!'.includes(k[0]);
 const fusion=(k,a,b)=>{a=range(k,a);b=range(k,b);if(!a||!b)return a||b;const z=depart(k,a.z,b.z);
- if(k[0]=='!')return rejoueErreur({z,e:union(a.e,b.e).slice(-ERREURS)});
+ if(k[0]=='!')return rejoueErreur({z,e:derniers(union(a.e,b.e),ERREURS)});
  const e={};for(const j of new Set([...Object.keys(a.e),...Object.keys(b.e)]))e[j]=union(a.e[j],b.e[j]);return rejoue({z,e:borne(k,e)})};
 const signe=t=>(t||0).toString(36)+'.'+Math.random().toString(36).slice(2,6);
 const ajoute=(l,x)=>union(l,[x]);
 const noter=(w,cle,{juste,presque,genre,oral,bilan},auj,t)=>{const x=range(cle,w[cle])||{e:{}},r=signe(t)+(juste?bilan?'*':oral?'^':'+':presque?'~':'-')+(juste&&genre||'');
  return w[cle]=rejoue({z:x.z,e:borne(cle,{...x.e,[auj]:ajoute(x.e[auj],r)})})};
+// La réponse notée à l'heure t devient un jugement de la personne, plafonné comme l'oral, et son erreur est annulée. Rejouable sans rien doubler
+const rejuger=(w,cles,code,genre,auj,t)=>{const a=l=>(l||[]).filter(x=>heure(x)==t);
+ for(const k of cles){const x=range(k,w[k]),l=a(x?.e?.[auj]).filter(x=>'-~'.includes(signeDe(x)));if(l.length)w[k]=rejoue({z:x.z,e:borne(k,{...x.e,[auj]:l.reduce((r,v)=>ajoute(r,ident(v)+'^'+genre),x.e[auj])})})}
+ const k='!'+code,y=code&&range(k,w[k]),l=a(y?.e).filter(x=>signeDe(x)=='+');if(l.length)w[k]=rejoueErreur({z:y.z,e:derniers(l.reduce((r,v)=>ajoute(r,ident(v)+'-='),y.e),ERREURS)})};
 const ETATS=['Pas commencé','En cours','Fragile','Solide','Acquis'];
 // 0 à 4 : l'état affiché. « Acquis » exige au moins trois jours et une production libre
 const etat=(x,auj)=>!x?.n?0:x.b>=4&&(x.j||[]).length>=3&&(x.g||[]).some(g=>LIBRES.has(g))?4:x.b>=3?3:x.n>=6&&(x.o||0)/x.n<.6||x.d&&x.d<auj&&x.b<2?2:1;
 const dues=(w,auj,prefixe='#')=>Object.keys(w).filter(k=>k.startsWith(prefixe)&&w[k].n&&w[k].d<=auj).sort((a,b)=>w[a].b-w[b].b||(w[a].d<w[b].d?-1:1));
 // Erreurs récurrentes : on compte par nature, avec les couples confondus (« nous » écrit « ils »)
-const marqueErreur=(w,code,x)=>{const k='!'+code,y=range(k,w[k])||{e:[]};w[k]=rejoueErreur({z:y.z,e:ajoute(y.e,x).slice(-ERREURS)})};
+const marqueErreur=(w,code,x)=>{const k='!'+code,y=range(k,w[k])||{e:[]};w[k]=rejoueErreur({z:y.z,e:derniers(ajoute(y.e,x),ERREURS)})};
 const erreur=(w,code,detail,t)=>{if(code&&!['vide','inconnu'].includes(code))marqueErreur(w,code,signe(t)+'+'+(detail||''))};
 // Une réussite sur le même point efface peu à peu l'erreur
 const apaise=(w,code,t)=>{if(w['!'+code]?.n)marqueErreur(w,code,signe(t)+'-')};
@@ -106,5 +117,5 @@ const planSemaine=(w,lecons,auj,budget=10)=>{
  queue.forEach(r=>{if(r.d<=fin&&!used.has(r.id))reste++});
  return{jours,reste};
 };
-return{PAS,ETATS,NOMS,LIBRES,noter,etat,dues,erreur,apaise,faibles,jour,fusion,range,suivi,planSemaine}})();
+return{PAS,ETATS,NOMS,LIBRES,retenus,retenues,rejuger,noter,etat,dues,erreur,apaise,faibles,jour,fusion,range,suivi,planSemaine}})();
 if(typeof module!='undefined')module.exports=WahSuivi;

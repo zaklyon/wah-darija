@@ -25,7 +25,7 @@ const fixture=(w={},real=false)=>{
  const AD={...A,ouvrir(x){if(x.seulement)series.push({ids:x.seulement.flatMap(a=>Array(a.type==='revision'?2:5).fill(a.id))});return A.ouvrir(x)}};
  const ctx=vm.createContext({WahAdaptation:AD,WahPositionnement:T,WahExercices:CAT,WahLangue:L,WahSuivi:K,WahCorrection:{},WahEpreuves:EP,METHODE:M});
  vm.runInContext(source,ctx);
- const o={$,esc,svg:()=>'',foot:()=>{},can:()=>false,sonActif:()=>false,muetB:()=>'<button data-muet=1>Je ne peux pas parler</button>',
+ const o={$,esc,svg:()=>'',foot:()=>{},can:()=>false,muet:()=>false,sonActif:()=>false,muetB:()=>'<button data-muet=1>Je ne peux pas parler</button>',
  etat:()=>state,jour:()=>date,ouvre:q=>opened.push(q),
  garde:()=>{throw Error('ecriture prematurée')},gagne:()=>{throw Error('points prématurés')}};
  ctx.o=o;

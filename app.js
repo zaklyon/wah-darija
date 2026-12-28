@@ -379,9 +379,9 @@ const muetB=()=>muet?`<p class="sansvoix"><span>Sans parler</span><button type="
 const choixDe=(dz,ar)=>WahChoix.proposer({ok:[dz],ar,voisins:[]}),opts=(l,attr)=>`<div class="opts">${l.map((x,i)=>`<button class="opt dz" data-${attr}="${i}">${esc(x.dz)}</button>`).join('')}</div>`;
 const marqueC=(l,i,attr)=>document.querySelectorAll(`[data-${attr}]`).forEach((b,k)=>{b.disabled=true;if(l[k].juste)b.classList.add('good');else if(k==i)b.classList.add('bad')});
 const regleMuet=v=>{if(v=='son'){S.snd=false;S.t=Date.now();save();
-  // Le son coupé, une dictée n'a plus de sens : ces questions sortent de la séance, sauf celle qui est affichée
-  if(Q?.kind=='meth'&&Q.ex)Q.ex=Q.ex.filter((q,i)=>i<Q.i||!['dictee','ecoute'].includes(q.genre))}
- else{muet=v=='1';muet?jset('wah-muet',1):jdel('wah-muet')}
+  // Le son coupé, une dictée n'a plus de sens : ces questions sortent de la séance, celle qui est affichée aussi, sans rien noter
+  if(Q?.kind=='meth'){const x=seance.sansSon(Q);if(x!=1){ftok++;hush();micro.jette();return x?undefined:close()}}}
+ else{muet=v=='1';muet?jset('wah-muet',1):jdel('wah-muet');if(Q?.kind=='meth')seance.regleMuet(Q,muet)}
  ftok++;hush();micro.jette();if(!$('ses').hidden&&Q)return show();draw()};
 
 // ---- Session
@@ -548,8 +548,8 @@ const tell=(u,slow)=>seq(COURSE[u].r.l.map(x=>x[1]),slow?900:450,null,slow);
 const start=n=>{if(Object.values(GEN).includes(String(n.u)))pack(n.u);if(n.d)open({kind:'dlg',u:n.u,id:n.id});else if(n.r){open({kind:'rec',u:n.u,id:n.id,stage:'rec',ex:recit(n.u)});if(hear())tell(n.u)}else open({kind:'les',u:n.u,l:n.l,id:n.id,stage:'intro',ex:lesson(n.u,n.l)})};
 const modal=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
 // ---- Quoi de neuf (nouveautes.js). Affiché à l'accueil seulement, jamais par-dessus une leçon ou une autre fenêtre
-const Nv=WahNouveautes,neufM=(l,accueil)=>{const n=Object.keys(S.done).length,pl=x=>x>1?'s':'';
- modal(`<div class="neuf">${l.map((x,i)=>`<h3${i?'':' tabindex="-1" autofocus'}>${x.t}</h3>${accueil&&x.v==1?`<p>Ta progression est intacte${S.xp?` : ${S.xp} point${pl(S.xp)}${n?` et ${n} étape${pl(n)}`:''}`:''}.</p>`:''}<ul>${x.p.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ul>${x.ou?`<p>${x.ou}</p>`:''}`).join('')}<div class="row"><button class="cta" data-x>${accueil?'C’est parti':'Fermer'}</button>${accueil&&n&&l.some(x=>x.ou)?'<button class="ghost" data-neuf="oral">Retrouver mes étapes</button>':''}</div></div>`);
+const Nv=WahNouveautes,neufM=(l,accueil)=>{const ou=accueil&&!Nv.vu(S)?Nv.LISTE.at(-1).ou:'',n=Object.keys(S.done).length,pl=x=>x>1?'s':'';
+ modal(`<div class="neuf">${l.map((x,i)=>`<h3${i?'':' tabindex="-1" autofocus'}>${x.t}</h3>${accueil&&!i?`<p>Ta progression est intacte${S.xp?` : ${S.xp} point${pl(S.xp)}${n?` et ${n} étape${pl(n)}`:''}`:''}.</p>`:''}<ul>${x.p.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ul>${x.ou&&x.ou!=ou?`<p>${x.ou}</p>`:''}`).join('')}${ou?`<p>${ou}</p>`:''}<div class="row"><button class="cta" data-x>${accueil?'C’est parti':'Fermer'}</button>${accueil&&n&&(ou||l.some(x=>x.ou))?'<button class="ghost" data-neuf="oral">Retrouver mes étapes</button>':''}</div></div>`);
  if(accueil)$('dlg').dataset.neuf=qui||'-'};
 // Fermée, de n'importe quelle façon : vue. Sauf si la personne a changé entre-temps
 $('dlg').addEventListener('close',()=>{const n=$('dlg').dataset.neuf;delete $('dlg').dataset.neuf;if(n&&n==(qui||'-')){Nv.marque(S,Date.now());save()}});

@@ -15,7 +15,7 @@ const creer=o=>{
  // ---- Le moteur adaptatif (adaptation.js) choisit les questions une par une, d'après les réponses, le test de niveau, le planning et le carnet d'erreurs.
  // Il ne fait que lire : c'est noter(), plus bas, qui écrit dans le suivi, une seule fois par question
  const A=WahAdaptation,niveau=()=>WahPositionnement.lireSauve(W()),semaine=()=>K.planSemaine(W(),A.ordre(W(),auj(),{niveau:niveau()}),auj(),planBudget),QUESTIONS={5:6,10:12,15:18};
- const adapte=(x,y)=>{const m=A.ouvrir({w:W(),auj:auj(),niveau:niveau(),audio,...x}),q=m.prochaine();return q?(o.ouvre({kind:'meth',moteur:m,ex:[q],fait:[],...y}),1):0};
+ const adapte=(x,y)=>{const m=A.ouvrir({w:W(),auj:auj(),niveau:niveau(),audio,muet:o.muet(),...x}),q=m.prochaine();return q?(o.ouvre({kind:'meth',moteur:m,ex:[q],fait:[],...y}),1):0};
  // ---- Accueil : la séance du jour, composée pour cette personne
  const resume=()=>{const plan=semaine(),a=A.apercu(W(),auj(),{niveau:niveau(),plan}),n=E.PAR[a.lecon],l=[];if(a.reprise)l.push('on réveille ce que tu savais');else if(a.revoir)l.push(a.revoir>1?`${a.revoir} points à revoir`:'1 point à revoir');if(a.regle)l.push('une règle à éclaircir');if(!a.reprise)l.push(`${a.neuf?'nouvelle leçon':'suite de la leçon'} « ${n.t} »`);const ls=E.LECONS.filter(x=>x.e==n.e);return{l,n,neuf:a.neuf&&!a.reprise,plan,etape:{n:n.e,t:METHODE.ETAPES[n.e].t,ok:ls.filter(x=>etatDe(x.id)>=3).length,sur:ls.length}}};
  const dJour=()=>{const r=resume(),e=r.etape;
@@ -88,20 +88,31 @@ const creer=o=>{
  const choisit=(Q,i)=>{const q=Q.ex[Q.i],l=q.choix,x=l[i];if(!x||Q.r)return;$('choix').querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(l[k].juste)b.classList.add('good');else if(k==i)b.classList.add('bad')});
   const z={juste:!!x.juste,exact:!!x.juste,dit:x.dit,code:x.code,modele:q.ok[0],choix:1},nie=/\bma\b/.test(q.ok[0]);Q.r={rep:x.dz,z};
   noter(Q,q,{juste:z.juste,genre:'choix',codes:[...new Set(l.map(y=>y.code))].filter(c=>c=='personne'||c=='temps'||c=='negation'&&nie)},z);retour(Q,z,x.dz)};
- const noter=(Q,q,r,z)=>{if(Q.moteur)return noterMoteur(Q,q,r,z);const w=W(),t=Date.now(),premiere=!q.encore;
+ const noter=(Q,q,r,z)=>{if(Q.moteur)return noterMoteur(Q,q,r,z);const w=W(),t=Date.now(),premiere=!q.encore,T=Q.trace={q,t,cles:premiere?['#'+q.lecon,...(q.mot?[q.mot]:[])]:[],code:!r.juste&&z?z.code:''};
   if(premiere){// Bilan réussi sur une leçon jamais ouverte : inutile de la refaire depuis le début
    K.noter(w,'#'+q.lecon,{...r,bilan:Q.bilan!=null&&r.genre!='choix'&&!w['#'+q.lecon]?.n},auj(),t);if(q.mot)K.noter(w,q.mot,r,auj(),t);
    Q.fait.push({q,juste:!!r.juste,presque:!!r.presque,z,soi:!!(r.juste&&r.oral),aide:!!z?.aide})}
   if(!r.juste&&z){K.erreur(w,z.code,z.code=='personne'||z.code=='temps'||z.code=='genre'?(q.voisins||[]).find(v=>v.dit==z.dit)?.detail:'',t)}// Une réussite n'apaise que les points que la question testait, et seulement si l'app a vérifié la réponse
   else if(r.juste&&!r.oral)for(const c of r.codes||E.points(q))K.apaise(w,c,t);
   // Raté : une question du même type revient plus loin, avec une autre phrase
-  if(!r.juste&&!r.presque&&Q.bilan==null&&(Q.rev=(Q.rev||0)+1)<=4){const n=E.question(q.lecon,Math.max(0,palier(q.lecon)-1),opts());if(n)Q.ex.splice(Math.min(Q.ex.length,Q.i+4),0,{...n,encore:1})}
+  if(!r.juste&&!r.presque&&Q.bilan==null&&(Q.rev=(Q.rev||0)+1)<=4){const n=E.question(q.lecon,Math.max(0,palier(q.lecon)-1),opts());if(n)Q.ex.splice(Math.min(Q.ex.length,Q.i+4),0,T.reprise={...n,encore:1})}
   o.garde()};
  // Séance adaptative : le moteur dit quoi noter, puis choisit la question suivante
- const noterMoteur=(Q,q,r,z)=>{const x=Q.moteur.repondre(q,z||{juste:r.juste,presque:r.presque},{aide:!!z?.aide,oral:!!r.oral,choix:r.genre=='choix',ecrit:r.genre!='choix'});if(x.perime)return;const w=W(),t=Date.now(),s=x.suivi;
+ const noterMoteur=(Q,q,r,z)=>{const x=Q.moteur.repondre(q,z||{juste:r.juste,presque:r.presque},{aide:!!z?.aide,oral:!!r.oral,choix:r.genre=='choix',ecrit:r.genre!='choix'});if(x.perime)return;const w=W(),t=Date.now(),s=x.suivi;Q.trace={q,t,cles:s.noter,code:s.erreur?.[0]||''};
   for(const k of s.noter)K.noter(w,k,s.reponse,auj(),t);if(s.erreur)K.erreur(w,s.erreur[0],s.erreur[1],t);else for(const c of s.apaise)K.apaise(w,c,t);
   if(s.noter.length)Q.fait.push({q,juste:!!s.reponse.juste,presque:!!s.reponse.presque,z,soi:!!(r.juste&&r.oral),aide:!!z?.aide});
   Q.x=x.explication;if(x.arret)Q.arret=x.arret;const n=Q.moteur.prochaine();if(n)Q.ex.push(n);o.garde()};
+ // « J'avais le même sens » : la réponse comptée fausse devient un jugement de la personne. Une seule réponse au bout du compte, la même
+ // dans le suivi, dans le bilan de la séance et pour le moteur. Si on quitte sans toucher ce bouton, l'échec déjà noté reste
+ const memeSens=(Q,q)=>{const T=Q.trace;if(!T||T.q!==q||T.jugee||Q.r?.z.juste)return 0;T.jugee=1;K.rejuger(W(),T.cles,T.code,q.genre,auj(),T.t);
+  const x=Q.fait.at(-1);if(x?.q===q){x.juste=true;x.presque=false;x.soi=true}
+  if(Q.moteur){const y=Q.moteur.rejuger(q);if(!y.perime){Q.arret=y.arret;Q.ex.length=Q.i+1;const n=Q.moteur.prochaine();if(n)Q.ex.push(n)}}else if(T.reprise){const i=Q.ex.indexOf(T.reprise);if(i>Q.i)Q.ex.splice(i,1);Q.rev--}
+  Q.essai=0;o.garde();return 1};
+ // Son coupé pendant une séance : ce qui s'écoute sort, question affichée comprise, sans être noté. Rend 0 s'il ne reste rien à faire
+ const sourd=q=>!!q.lu?.audio||['dictee','ecoute'].includes(q.genre);
+ const sansSon=Q=>{if(!Q.ex)return 1;if(Q.moteur){Q.moteur.regler({son:false});if(Q.r)Q.ex.length=Q.i+1;else if(sourd(Q.ex[Q.i]))Q.ex.length=Q.i;else return 1;const n=Q.moteur.prochaine();if(n)Q.ex.push(n)}else Q.ex=Q.ex.filter((q,i)=>i<Q.i||i==Q.i&&Q.r||!sourd(q));
+  if(Q.i<Q.ex.length)return 1;if(!Q.fait.length)return 0;fin(Q);return 2};
+ const regleMuet=(Q,v)=>Q.moteur?.regler({muet:v});
  const diff=z=>z.mots?z.mots.map(m=>m.faux?`<mark>${esc(m.texte)}</mark>`:esc(m.texte)).join(' '):esc(z.modele);
  const retour=(Q,z,rep,encore)=>{const q=Q.ex[Q.i],bon=z.juste,m=q.modele,f=$('rep');f.querySelectorAll('.aides,#ind,.sansvoix').forEach(x=>x.remove());f.querySelectorAll('.ltr').forEach(x=>x.hidden=true);f.querySelectorAll('#tuiles button,#choix button').forEach(x=>x.disabled=true);$('mot').disabled=true;$('mot').blur();o.bip(bon);
   const mal=(q.voisins||[]).find(v=>v.dit==z.dit&&v.code=='personne'),pm=mal?.detail?.split(' pour ')[0],ix=['je','tu, à un homme','tu, à une femme','il','elle','nous','vous','ils'].indexOf(pm);
@@ -197,7 +208,7 @@ const creer=o=>{
   if(d.tu!=null){Q.pris.push(+d.tu);etalT(Q);return 1}if(d.ot!=null){Q.pris.splice(+d.ot,1);etalT(Q);return 1}
   if(d.ecrire!=null){Q.ecrit=1;poser(Q);return 1}
   if(d.chez!=null){o.etat().mine['p:'+q.modele.dz]={v:Q.r.rep,t:Date.now()};o.garde();b.outerHTML='<p>Noté. Ta version sera acceptée la prochaine fois.</p>';return 1}
-  if(d.memesens!=null){const x=Q.fait.at(-1);if(x&&x.q==q){x.juste=true;x.soi=true;K.noter(W(),'#'+q.lecon,{juste:true,genre:'oral',oral:1},auj(),Date.now());o.garde()}b.outerHTML='<p>D’accord, compté comme compris.</p>';return 1}
+  if(d.memesens!=null){if(memeSens(Q,q)){b.outerHTML='<p>D’accord : compté juste, d’après toi.</p>';foot(`<button class="cta" data-suite>${Q.i+1<Q.ex.length?'Continuer':'Voir le résultat'}</button>`)}return 1}
   if(d.tour!=null){Q.i++;conv(Q);return 1}if(d.ombresuite!=null){Q.i++;ombre(Q);return 1}
   if(d.tps){Q.t=d.tps;verbes(Q);return 1}
   return 0};
@@ -210,5 +221,5 @@ const creer=o=>{
   ${WahCarnet.rendu(w,esc)}
   ${o.sonActif()?`<div class="box"><h3 style="margin-top:0">L’oreille et la voix</h3><div class="row"><button class="ghost" data-dictees>Dictée et compréhension</button><button class="ghost" data-ombre="">Répéter avec la voix</button></div></div>`:''}`};
  const reviserDues=()=>{const ids=K.dues(W(),auj()).map(k=>k.slice(1)).filter(id=>E.PAR[id]).slice(0,10),l=[...ids,...(ids.length<5?ids:[])];lance(habille(E.serie(l,l.map(id=>Math.max(1,palier(id))),opts())),{titre:'Révision'})};
- return{dJour,dEp:EP.dAccueil,dScenes:EP.dScenes,jeux:EP.jeux,aRevoir:()=>K.dues(W(),auj()).filter(k=>E.PAR[k.slice(1)]).length,dCours,montre,clic:(d,b,Q)=>d.dues!=null?(reviserDues(),1):clic(d,b,Q),envoie,change,compte,revise,suite}};
+ return{sansSon,regleMuet,dJour,dEp:EP.dAccueil,dScenes:EP.dScenes,jeux:EP.jeux,aRevoir:()=>K.dues(W(),auj()).filter(k=>E.PAR[k.slice(1)]).length,dCours,montre,clic:(d,b,Q)=>d.dues!=null?(reviserDues(),1):clic(d,b,Q),envoie,change,compte,revise,suite}};
 return{creer}})();

@@ -14,7 +14,7 @@ function fixture(){
  let state={w:{}};const opened=[];
  const ctx=vm.createContext({WahAdaptation:A,WahPositionnement:T,WahSuivi:K,WahExercices:E,WahLangue:L,WahCorrection:{},WahCarnet:C,METHODE:M,WahEpreuves:{creer:()=>({clic:()=>0}),habille:x=>x}});
  vm.runInContext(fs.readFileSync(new URL('../seance.js',import.meta.url),'utf8')+'\nthis.Seance=WahSeance;',ctx);
- const ui=ctx.Seance.creer({esc,etat:()=>state,jour:()=>t,can:()=>false,sonActif:()=>false,ouvre:q=>opened.push(q),garde:()=>assert.fail('écriture'),gagne:()=>assert.fail('gain')});
+ const ui=ctx.Seance.creer({esc,etat:()=>state,jour:()=>t,can:()=>false,muet:()=>false,sonActif:()=>false,ouvre:q=>opened.push(q),garde:()=>assert.fail('écriture'),gagne:()=>assert.fail('gain')});
  return {ui,opened,get w(){return state.w},change:()=>{state={w:{}}}};
 }
 test('Réviser : carnet unique, tri et boutons du vrai parcours, sans écriture',()=>{

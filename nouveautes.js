@@ -5,6 +5,11 @@
 //   p : [ce que c'est, ce qu'on peut y faire]   ou : où retrouver ce qui a changé de place
 const WahNouveautes=(()=>{
 const LISTE=[
+ {v:3,t:'Des séances faites pour toi',p:[
+  ['Test de niveau','Tu connais déjà un peu le darija ? Vingt-quatre questions et tu pars du bon endroit.'],
+  ['Séance du jour','Chaque question s’adapte à tes réponses, avec de moins en moins d’aide.'],
+  ['Planning','Choisis 5, 10 ou 15 minutes par jour : ta semaine se prépare toute seule.'],
+  ['Carnet d’erreurs','Ce que tu confonds, dans S’entraîner. Touche une ligne pour la travailler.']]},
  {v:2,t:'Tu ne peux pas parler ?',p:[
   ['Dans le bus, au travail','Touche « Je ne peux pas parler » : tu choisis entre des réponses proches.']]},
  {v:1,t:'Wah a changé',p:[
