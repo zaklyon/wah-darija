@@ -45,7 +45,7 @@ const GEN={},PK={},PQ={};Object.entries({...VOIX_METHODE,0:'v121o457 v14i1prn v1
 // v = un personnage : la même phrase a une autre voix. Sans enregistrement pour lui, on garde la voix du cours.
 const idV=(ar,v)=>v&&cid(ar+'@'+v) in GEN?cid(ar+'@'+v):cid(ar),gen=(ar,v)=>idV(ar,v) in GEN,pack=u=>PQ[u]??=fetch('voix/'+u+'.json').then(r=>r.ok?r.json():Promise.reject()).then(l=>l.forEach(x=>{const s=atob(x.a),b=new Uint8Array(s.length);for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i);PK[x.id]=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))})).catch(()=>{delete PQ[u]});
 const genU=async(ar,v)=>{const i=idV(ar,v);if(!PK[i])await pack(GEN[i]);return PK[i]};
-const cle=ar=>V.trouve(cid(ar)),real=ar=>!!cle(ar),can=ar=>!!(S.snd&&(voice||tts||real(ar)||gen(ar)));
+const cle=ar=>V.trouve(cid(ar)),real=ar=>!!cle(ar),can=(ar,v)=>!!(S.snd&&(voice||tts||real(ar)||gen(ar,v)));
 let voice=null,frv=null,tts=null,run=0,keep=null;const au=new Audio(),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const setSnd=()=>document.documentElement.classList.toggle('snd',!!(S.snd&&(voice||tts||Object.keys(GEN).length||!V.vide())));
 const voices=()=>{try{const a=speechSynthesis.getVoices(),v=a.filter(v=>/^ar/i.test(v.lang));voice=v.find(x=>/DZ|MA|TN/.test(x.lang))||v[0]||null;frv=a.find(x=>/^fr.FR/i.test(x.lang))||a.find(x=>/^fr/i.test(x.lang))||null}catch(e){}setSnd()};
@@ -366,7 +366,7 @@ const recallAnswer=e=>{
 };
 
 // ---- Méthode (seance.js)
-const seance=WahSeance.creer({$,esc,svg,spk,can:ar=>real(ar)||gen(ar),load,foot:(h,c)=>foot(h,c),micro:{get url(){return micro.url},jette:()=>micro.jette(),arreter:()=>micro.arreter()},micB:()=>micB(),
+const seance=WahSeance.creer({$,esc,svg,spk,can:(ar,v)=>real(ar)||gen(ar,v),load,foot:(h,c)=>foot(h,c),micro:{get url(){return micro.url},jette:()=>micro.jette(),arreter:()=>micro.arreter()},micB:()=>micB(),
  say:(ar,lent,v)=>{ftok++;return say(ar,lent,v)},courant:()=>Q,tais:()=>{ftok++;hush()},bip:beep,sonne,etat:()=>S,jour:()=>day(),garde:()=>save(),gagne:n=>{gain(n);save()},sonActif:()=>S.snd,ouvre:x=>{ftok++;hush();open(x)},ferme:()=>close()});
 // Clavier d'iPhone : la fenêtre de leçon suit la partie visible de l'écran, le bouton reste au-dessus des touches
 if(window.visualViewport){const cale=()=>{const v=visualViewport,s=$('ses');s.style.height=v.height+'px';s.style.top=v.offsetTop+'px';s.style.bottom='auto'};visualViewport.addEventListener('resize',cale);visualViewport.addEventListener('scroll',cale)}
