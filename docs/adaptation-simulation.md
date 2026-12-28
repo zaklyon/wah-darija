@@ -122,7 +122,7 @@ Vu par le moteur avant la séance : comprend mieux qu’il ne parle. conjugaison
 | 4 | Être, en ce moment | compléter | une nouvelle leçon | ma ranich ____ · Je ne suis pas occupé | mechghoul | juste |
 | 5 | Être, en ce moment | assembler | la même leçon, une autre phrase | Dis-le en darija · Elle n'est pas occupée | ma rahach mechghoula | vide |
 | 6 | Moi, toi, lui | assembler | la même leçon, une autre phrase | On veut dire ceci, mais la phrase en darija ne convient pas. Réécris-la. · mnin nta · D’où es-tu ? (à une femme) | mnin nti | juste |
-| 7 | Être, en ce moment | dire | à dire à voix haute | Tu n'es pas occupé (à un homme) | ma rakch mechghoul | vide |
+| 7 | Être, en ce moment | dire | pour t’exprimer avec ce que tu sais | Tu n'es pas occupé (à un homme) | ma rakch mechghoul | vide |
 | 8 | Je travaille, nous travaillons | assembler | une nouvelle leçon | Ma sœur travaille | khti tekhdem | juste |
 | 9 | Être, en ce moment | choisir | la même leçon, une autre phrase | Dis-le en darija · Elle n'est pas contente | ma rahach fer7ana | juste |
 | 10 | La famille | mot | une nouvelle leçon | Ma tante (sœur du père) | 3amti | inconnu |
@@ -147,7 +147,7 @@ Vu par le moteur avant la séance : lacunes en grammaire. conjugaison 3,3, gramm
 | 4 | Fatigué, fatiguée, fatigués | assembler | la suite de ta leçon | Ma mère est fatiguée | yemma raha 3ayyana | personne |
 | 5 | J’ai travaillé, elle a compris | assembler | la base de cette règle | Hier, elle a écrit le numéro | el-bare7 ketbet en-nimiro | juste |
 | 6 | J’ai vu, il a dit, nous sommes allés | assembler | la même règle, une autre phrase | Ils n'ont pas eu peur du chien | ma khafouch men el-kelb | negation |
-| 7 | Je suis en train de… | changer de personne | à dire à voix haute | Même phrase, avec « nous » · derwek raha testenna el-kar · Maintenant, elle est en train d'attendre le bus | derwek rana nestennaw el-kar | personne |
+| 7 | Je suis en train de… | changer de personne | pour t’exprimer avec ce que tu sais | Même phrase, avec « nous » · derwek raha testenna el-kar · Maintenant, elle est en train d'attendre le bus | derwek rana nestennaw el-kar | personne |
 | 8 | Fatigué, fatiguée, fatigués | choisir | la même règle, une autre phrase | Mon père est inquiet | bouya rah mqelleq | juste |
 | 9 | Se déplacer | compléter | la suite de ta leçon | Ndirou ____ f el-blad? · On fait un tour en ville ? | doura | juste |
 | 10 | J’ai vu, il a dit, nous sommes allés | assembler | la même règle, une autre phrase | Ils n'ont pas apporté de pain | ma jabouch el-khobz | juste |

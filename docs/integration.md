@@ -27,7 +27,7 @@ Le moteur, le planning et le carnet ne font que lire. Aucun nouveau format de sa
 
 - **Carnet** : après une confusion corrigée, une nouvelle erreur sur la même règle affichait encore l'ancien détail (« ils pour nous » au lieu de « je pour tu »). Le défaut venait de `suivi.js`.
 - **Test de niveau** : un élève avancé ne recevait que 29 % de phrases à produire à sa première séance. C'est 55 %.
-- **Oral** : avec le moteur, un débutant ne parlait plus. Il dit de nouveau une à trois phrases dès la première séance.
+- **Oral** : avec le moteur, un débutant ne parlait plus. Il dit de nouveau au moins une phrase dès la première séance.
 - **Planning** : les durées non choisies étaient écrites en blanc sur blanc, et les sept jours remplissaient l'accueil. Aujourd'hui reste visible, les six autres jours se déplient.
 - **Consignes** : « Écris ce que tu entends » s'affichait au-dessus de réponses à choisir.
 - **Conflits** : `index.html`, `sw.js` et `app.js` réunis. Tous les scripts et le cache portent le numéro 19. Au changement de compte, le carnet et l'onglet Moi sont vidés tous les deux.
