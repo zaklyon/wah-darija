@@ -38,3 +38,12 @@ test('sans verrous, les emplacements ne s’accumulent pas et rien ne se perd',a
  const vieux=await ouvre();joue(vieux,1);for(let i=0;i<60;i++){h+=9e7;joue(await ouvre(),1);assert.ok(d.m.size<=13)}
  joue(vieux,5);assert.equal(E.merge((await ouvre()).m.tout(),null).xp,66); // l'onglet resté ouvert tout ce temps rejoue
 });
+
+// ---- Une réponse en attente de décision survit à un onglet tué, et n'est rangée qu'une fois
+const file=()=>{const pris=new Map();return()=>{const miens=[];return{fermer:()=>miens.forEach(f=>f()),request(n,f){const avant=pris.get(n)||Promise.resolve();let fin;const tenu=new Promise(r=>{fin=r;miens.push(r)});pris.set(n,avant.then(()=>tenu));return avant.then(f).then(x=>{fin();return x})}}}};
+const souffle=()=>new Promise(r=>setTimeout(r,5));
+test('en attente : un autre onglet laisse la note tant que son onglet vit, puis la range une fois',async()=>{const d=disque(),v=file(),l=v(),a=M.attente({stockage:d,verrous:l}),b=M.attente({stockage:d,verrous:v()}),c=M.attente({stockage:d,verrous:v()}),vus=[];await souffle();
+ assert.ok(a.poser(':u1',{x:1}));for(const o of[b,c])o.reprendre(':u1',f=>{vus.push(f);return true});await souffle();assert.deepEqual(vus,[]);assert.ok(a.la());l.fermer();await souffle();assert.deepEqual(vus,[{x:1}]);assert.equal(a.la(),false);assert.equal(d.length,0)});
+test('en attente : la note reste si elle n’a pas pu être rangée, et ne va jamais à une autre personne',async()=>{for(const avec of[true,false]){const d=disque(),v=file(),l=v(),a=M.attente({stockage:d,verrous:avec?l:null}),b=M.attente({stockage:d,verrous:avec?v():null});await souffle();a.poser(':u1',{x:1});l.fermer();await souffle();let n=0;
+ await b.reprendre('',()=>{n++;return true});await b.reprendre(':u',()=>{n++;return true});assert.equal(n,0);await b.reprendre(':u1',()=>{n++;return false});assert.equal(d.length,1);await b.reprendre(':u1',()=>{n++;return true});assert.equal(d.length,0);assert.equal(n,2);a.poser(':u1',{x:2});b.poser(':u2',{x:3});b.effacer(':u1');assert.equal(d.length,1);assert.ok(b.la());b.oter();assert.equal(d.length,0)}});
+test('en attente : une note abîmée ou un stockage plein ne bloquent rien',async()=>{const d=disque(),b=M.attente({stockage:d});d.setItem('wah-attente#z','{');let n=0;await b.reprendre('',()=>{n++;return true});assert.equal(n,0);const plein={...d,length:0,key:()=>null,getItem:()=>null,setItem(){throw Error('plein')}},p=M.attente({stockage:plein});assert.equal(p.poser('',{}),false);p.oter()});

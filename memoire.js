@@ -28,5 +28,18 @@ const creer=({stockage,verrous=null,merge,id=neuf,heure=Date.now})=>{
   effacer(p){for(const k of cles(p))stockage.removeItem(k)},
   concerne:k=>k==P||!!k?.startsWith(P+'#'),
   get id(){return app}}};
-return{creer}})();
+// Une réponse pas encore décidée, gardée sur l'appareil dès qu'elle est donnée : Safari peut jeter ce qu'une page écrit en se fermant.
+// Une note par onglet (« wah-attente#id »), jamais synchronisée. Le verrou de l'onglet dit s'il vit encore : on attend qu'il soit fermé
+// pour ranger sa note. Sans verrous, elle est rangée à l'ouverture suivante, et l'onglet qui l'avait posée voit qu'elle n'est plus là
+const attente=({stockage,verrous=null,id=neuf})=>{const A='wah-attente',nom=id();let k='';verrous?.request(`${A} ${nom}`,()=>new Promise(()=>{})).catch(()=>{});
+ return{
+  poser(p,f){k=A+p+'#'+nom;try{stockage.setItem(k,JSON.stringify(f));return true}catch(e){return false}},
+  la(){try{return stockage.getItem(k)!=null}catch(e){return false}},
+  oter(){try{if(k)stockage.removeItem(k)}catch(e){}},
+  effacer(p){for(const x of cles(p))stockage.removeItem(x)},
+  // ranger(note) rend true quand elle est écrite dans la progression
+  reprendre(p,ranger){return Promise.all(cles(p).filter(x=>!x.endsWith('#'+nom)).map(x=>{const f=()=>{let v=null;try{v=JSON.parse(stockage.getItem(x))}catch(e){}if(v&&ranger(v))stockage.removeItem(x)};
+   return verrous?verrous.request(`${A} ${x.slice(x.indexOf('#')+1)}`,f).catch(()=>{}):f()}))}};
+ function cles(p){const l=[];for(let i=0;i<stockage.length;i++){const x=stockage.key(i);if(x?.startsWith(A+p+'#'))l.push(x)}return l}};
+return{creer,attente}})();
 if(typeof module!='undefined')module.exports=WahMemoire;

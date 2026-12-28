@@ -45,15 +45,19 @@ Les tests sont dans `tests/revue-13.test.mjs`, et dans la partie 7 de `tests/int
 
 Le suivi réunit les réponses de plusieurs appareils. Une réponse écrite ne change donc plus jamais.
 
-- Presque toutes s'écrivent tout de suite. Seule exception : une traduction libre refusée, tant que la personne peut encore toucher « J'avais le même sens ». La réponse attend sa décision en mémoire.
+- Presque toutes s'écrivent tout de suite. Seule exception : une traduction libre refusée, tant que la personne peut encore toucher « J'avais le même sens ». La réponse attend alors sa décision, notée sur l'appareil.
 - **Décidée** : une ligne `^`, jugée par la personne, sans erreur au carnet.
 - **Pas décidée** : une ligne d'échec. Elle s'écrit quand on continue, quitte, change de compte, recharge, ferme l'app ou passe à une autre app. Au retour, le bouton a disparu puisque c'est décidé.
 - La ligne porte le jour et l'heure de la réponse, même décidée après minuit.
 - Le format est exactement celui de la version en ligne : `suivi.js` ne change que d'une ligne d'affichage (le détail d'une confusion corrigée) et reçoit `planSemaine`.
 
-Seule perte possible : l'app est tuée net, sans même passer en arrière-plan, pendant que le bouton est affiché. Cette réponse-là n'est pas comptée.
+**App fermée ou tuée pendant l'attente.** WebKit, le moteur de Safari, prévient l'app qu'elle se ferme mais peut jeter ce qu'elle écrit à ce moment-là, sans erreur (mesuré sur GitHub ; Chromium garde tout). L'app ne dépend donc plus de la fermeture :
 
-Vérifié par `tests/revue-13.test.mjs` (même milliseconde, minuit, 300 mélanges avec le vrai suivi en ligne, gardé dans `tests/en-ligne/`), par `npm run integration` (huit façons de décider ou de partir) et par `npm run mise-a-jour` (ancien et nouvel onglet ouverts ensemble).
+- La réponse est notée sur l'appareil dès qu'elle est donnée (`wah-attente…`, dans `memoire.js`), avec ses lignes déjà prêtes. Cette note n'est jamais synchronisée et ne change pas le format des sauvegardes.
+- À l'ouverture suivante, ou dans un autre onglet une fois celui-ci fermé, ces lignes rejoignent le suivi de la même personne. Réunir deux fois les mêmes lignes ne change rien.
+- Jusqu'à cette réouverture, un autre téléphone ne voit pas encore cette réponse.
+
+Vérifié par `tests/revue-13.test.mjs` (même milliseconde, minuit, 300 mélanges avec le vrai suivi en ligne, gardé dans `tests/en-ligne/`), par `npm run integration` (neuf façons de décider ou de partir, dont une app dont les dernières écritures sont jetées) et par `npm run mise-a-jour` (ancien et nouvel onglet ouverts ensemble).
 
 ## Ce qui remplace quoi
 
@@ -63,8 +67,8 @@ Vérifié par `tests/revue-13.test.mjs` (même milliseconde, minuit, 300 mélang
 
 ## Tests
 
-- `npm test` : 268 tests, dont 10 d'intégration (`tests/integration.test.mjs`) et 16 pour les revues (`tests/revue-13.test.mjs`).
-- `npm run integration` : dans un vrai navigateur, trois élèves virtuels (débutant, intermédiaire, avancé) passent le test puis font trois jours de séances. Puis : erreur qui revient, doubles appuis, sans parler, hors ligne, deux comptes sur deux onglets, huit façons de décider ou de partir après « J'avais le même sens », son coupé.
+- `npm test` : 273 tests, dont 10 d'intégration (`tests/integration.test.mjs`) et 18 pour les revues (`tests/revue-13.test.mjs`).
+- `npm run integration` : dans un vrai navigateur, trois élèves virtuels (débutant, intermédiaire, avancé) passent le test puis font trois jours de séances. Puis : erreur qui revient, doubles appuis, sans parler, hors ligne, deux comptes sur deux onglets, neuf façons de décider ou de partir après « J'avais le même sens », son coupé.
 - `parcours`, `methode`, `epreuves`, `silencieux`, `positionnement` et `mise-a-jour` passent aussi.
 - GitHub lance l'intégration avec Chromium et avec WebKit, le moteur de Safari.
 
