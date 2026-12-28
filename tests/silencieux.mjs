@@ -10,6 +10,27 @@ const photo=async(p,n)=>{if(process.env.PHOTOS)await p.screenshot({path:process.
 // Choisit : la bonne, ou une mauvaise
 const choisis=async(p,bon=true)=>{await p.waitForSelector('[data-qe]:enabled');const i=await p.evaluate(b=>__Q().qc.l.findIndex(x=>x.juste==b),bon);assert.equal(await p.locator('[data-qe]').count()>=3,true);await p.click(`[data-qe="${i}"]`);assert.equal(await p.locator('.opt.good').count(),1);assert.equal(await p.locator('.opt.bad').count(),bon?0:1);if(!bon)assert.match(await p.innerText('#rqc .dit'),/«/)};
 try{
+ // Planning Monstro : vrais boutons et vrai moteur, même sur petit écran.
+ const pp=await ouvre({viewport:{width:320,height:568}});
+ assert.equal(await pp.locator('[data-plan-date]').count(),7);
+ assert.match(await pp.innerText('#jour'),/Je ne peux pas parler/);
+ await pp.click('#jour [data-muet="1"]');
+ for(const b of [5,15,10]){
+  await pp.click('#jour [data-plan-budget="'+b+'"]');
+  assert.equal(await pp.locator('[data-plan-budget][aria-pressed=true]').getAttribute('data-plan-budget'),String(b));
+ }
+ await pp.click('#jour [data-plan-budget="5"]');
+ assert.match(await pp.innerText('#jour'),/Sans parler/);
+ const avantPlan=await pp.evaluate(()=>JSON.stringify(__S().w));
+ const idsPlan=await pp.evaluate(()=>{const d=new Date(),date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return WahSuivi.planSemaine(__S().w,WahExercices.LECONS,date,5).jours[0].activites.map(a=>a.id)});
+ assert.ok(idsPlan.length);
+ const hors=await pp.evaluate(()=>[...document.querySelectorAll('#jour button,#jour h3,#jour p')].filter(e=>e.offsetParent&&(e.getBoundingClientRect().right>document.documentElement.clientWidth+1||e.getBoundingClientRect().left<-1)).map(e=>e.textContent));
+ assert.deepEqual(hors,[]);
+ await pp.click('#jour [data-plan-lancer]');
+ await pp.waitForSelector('#ses:not([hidden])');
+ const exPlan=await pp.evaluate(()=>__Q().ex.map(q=>q.lecon));assert.ok(exPlan.length);assert.ok(exPlan.every(id=>idsPlan.includes(id)));
+ assert.equal(await pp.evaluate(()=>JSON.stringify(__S().w)),avantPlan);
+ await net(pp,'planning silencieux');await pp.context().close();dit('planning : 7 jours, budgets, lancement réel sans modifier la progression, mode silencieux et 320 px');
  // 1. Dans une séance : le bouton là où l'app demande de parler, et tout le reste suit
  let p=await ouvre();assert.match(await p.innerText('#jour'),/Je ne peux pas parler/);await p.click('#seance');let n=0,q=0,erreurs=0,bascule=0;
  for(;await p.locator('#rep').count();n++){const x=await p.evaluate(()=>{const Q=__Q(),q=Q.ex[Q.i];return{forme:q.forme||'',sens:q.sens}});
