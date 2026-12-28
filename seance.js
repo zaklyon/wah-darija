@@ -179,7 +179,7 @@ const creer=o=>{
   if(d.lecon){ouvreLecon(d.lecon);return 1}
   if(d.filtre){filtre=d.filtre;dCours();return 1}
   if(d.bilan!=null){const ls=E.LECONS.filter(l=>l.e==+d.bilan),ids=[...ls,...ls.filter(l=>l.type!='V')].slice(0,ls.length>10?12:10).map(l=>l.id);lance(E.serie(ids,ids.map(()=>3),opts()),{bilan:+d.bilan,titre:'Bilan de l’étape '+(+d.bilan+1)});return 1}
-  if(d.cible){lance(cibler(d.cible,8),{titre:K.NOMS[d.cible]});return 1}
+  if(d.cible!=null){const code=d.cible,n=W()['!'+code]?.n;if(Object.hasOwn(K.NOMS,code)&&Number.isFinite(n)&&n>0)lance(cibler(code,8),{titre:K.NOMS[code]});return 1}
   if(d.conv){o.ouvre({kind:'meth',stage:'conv',c:E.conversations.find(c=>c.id==d.conv),dits:[],fait:[]});return 1}
   if(d.ombre!=null){const l=E.PAR[d.ombre],src=l?[l]:E.LECONS.filter(x=>W()['#'+x.id]?.n),x=(src.length?src:E.LECONS.slice(0,4)).flatMap(l=>l.ex||l.mots.map(m=>[m[3],m[4],m[5]])).filter(e=>can(e[1])).sort(()=>Math.random()-.5).slice(0,l?12:8);if(x.length)o.ouvre({kind:'meth',stage:'ombre',items:x,fait:[]});return 1}
   if(d.verbes!=null){o.ouvre({kind:'meth',stage:'verbes',v:'khdem',t:'pres',neg:false,fait:[]});return 1}
@@ -205,9 +205,9 @@ const creer=o=>{
  const change=(e,Q)=>{if(Q.stage=='ep')return EP.change(e,Q);if(e.id=='vb'){Q.v=e.value;verbes(Q)}if(e.id=='vneg'){Q.neg=e.checked;verbes(Q)}};
  const compte=()=>{const n=E.LECONS.map(l=>etatDe(l.id));return{solides:n.filter(x=>x>=3).length,acquis:n.filter(x=>x==4).length,sur:n.length}};
  // Haut de l'onglet Réviser
- const revise=()=>{const w=W(),d=K.dues(w,auj()).filter(k=>E.PAR[k.slice(1)]),f=K.faibles(w),c=compte(),vus=E.LECONS.filter(l=>w['#'+l.id]?.n).length;
+ const revise=()=>{const w=W(),d=K.dues(w,auj()).filter(k=>E.PAR[k.slice(1)]),c=compte(),vus=E.LECONS.filter(l=>w['#'+l.id]?.n).length;
   return`<div class="box"><h3 style="margin-top:0">Ce que tu sais vraiment</h3><div class="st"><div><b>${c.acquis}</b>acquises</div><div><b>${c.solides-c.acquis}</b>solides</div><div><b>${vus-c.solides}</b>en cours</div><div><b>${c.sur-vus}</b>à découvrir</div></div>${d.length?`<div class="row" style="margin-top:16px"><button class="cta" data-dues>Revoir ${d.length>1?`les ${Math.min(10,d.length)} compétences`:'la compétence'} du jour</button></div>`:vus?'<p style="margin-top:12px">Rien à revoir aujourd’hui : tes prochaines révisions arrivent au bon moment.</p>':'<p style="margin-top:12px">Fais ta première séance : tes révisions se rempliront ici.</p>'}</div>
-  ${f.length?`<div class="box"><h3 style="margin-top:0">Ce que tu confonds</h3>${f.map(b=>`<button class="cours" data-cible="${b.code}"><span class="t">${esc(b.nom)}<small>${b.c?'Surtout : '+esc(b.c):'Vu '+b.n+' fois'}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>`:''}
+  ${WahCarnet.rendu(w,esc)}
   ${o.sonActif()?`<div class="box"><h3 style="margin-top:0">L’oreille et la voix</h3><div class="row"><button class="ghost" data-dictees>Dictée et compréhension</button><button class="ghost" data-ombre="">Répéter avec la voix</button></div></div>`:''}`};
  const reviserDues=()=>{const ids=K.dues(W(),auj()).map(k=>k.slice(1)).filter(id=>E.PAR[id]).slice(0,10),l=[...ids,...(ids.length<5?ids:[])];lance(habille(E.serie(l,l.map(id=>Math.max(1,palier(id))),opts())),{titre:'Révision'})};
  return{dJour,dEp:EP.dAccueil,dScenes:EP.dScenes,jeux:EP.jeux,aRevoir:()=>K.dues(W(),auj()).filter(k=>E.PAR[k.slice(1)]).length,dCours,montre,clic:(d,b,Q)=>d.dues!=null?(reviserDues(),1):clic(d,b,Q),envoie,change,compte,revise,suite}};
