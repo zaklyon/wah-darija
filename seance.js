@@ -63,7 +63,7 @@ const creer=o=>{
    ${l.piege?`<div class="tip"><b>Le piège.</b> ${esc(l.piege)}</div>`:''}
    ${l.mots?`<h3>Les mots, dans une phrase</h3>${l.mots.map(m=>`<div class="li">${spk(m[4])}<div class="m"><span class="mt">${esc(m[0])}</span> <small>${esc(m[2])}</small><br><span class="dz">${esc(m[3])}</span> <span class="ar" lang="ar">${esc(m[4])}</span><p>${esc(m[5])}</p></div></div>`).join('')}`:`<h3>Dans des phrases</h3>${exemples(l.ex)}`}
    ${l.doute?`<p class="doute">À confirmer avec ta famille. ${esc(l.doute)}</p>`:''}
-   ${x?.n?`<p class="jn">${K.ETATS[n]}. ${x.o||0} bonne${x.o>1?'s':''} réponse${x.o>1?'s':''} sur ${x.n}, réparties sur ${(x.j||[]).length} jour${(x.j||[]).length>1?'s':''}.</p>`:''}
+   ${x?.n?`<p class="jn">${K.ETATS[n]}. Réponses récentes : ${x.o||0} juste${x.o>1?'s':''} sur ${x.n}, réparties sur ${(x.j||[]).length} jour${(x.j||[]).length>1?'s':''}.</p>`:''}
    ${o.sonActif()&&(l.ex||l.mots.map(m=>[m[3],m[4],m[5]])).some(e=>can(e[1]))?`<button class="ghost large" data-ombre="${id}">Répéter avec la voix</button>`:''}`;
   foot(`<button class="cta" data-entrainer="${id}">S’entraîner</button>`)};
 

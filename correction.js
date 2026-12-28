@@ -107,7 +107,9 @@ const darija=(rep,q)=>{rep=String(rep||'').trim();const z=juge(rep,q);if(estArab
 
 // ---- Correction en français : tournures équivalentes acceptées, personne ou temps confondu nommé
 const FAC=new Set(['la','le','les','un','une','des','du','de','d','l','a','au','aux','en','y','ne','n','que','est','ce','t','bien']);
-const frN=s=>plat(s).replace(/\(.*?\)/g,' ').replace(/\bchui\b/g,'je suis').replace(/\b(ma )?maman\b/g,'ma mere').replace(/\b(mon )?papa\b/g,'mon pere').replace(/\bj'/g,'je ').replace(/\b([ldnmtsc]|qu)'/g,'$1 ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+const frN=s=>{const l=plat(s).replace(/\(.*?\)/g,' ').replace(/\bchui\b/g,'je suis').replace(/\bmaman\b/g,'mere').replace(/\bpapa\b/g,'pere').replace(/\bj'/g,'je ').replace(/\b([ldnmtsc]|qu)'/g,'$1 ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);return l.flatMap((x,i)=>/^(mere|pere)$/.test(x)&&!POSS.test(l[i-1]||'')?[x=='mere'?'ma':'mon',x]:[x])};
+// « maman » tout seul vaut « ma mère » ; « ta maman » reste « ta mère »
+const POSS=/^(ma|mon|ta|ton|sa|son|notre|votre|leur|nos|vos|leurs|la|le|une?|grand|belle|beau|chere?)$/;
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=c}return p[b.length]};
 const SYN=[['maman','mere'],['papa','pere'],['voiture','auto'],['parle','cause'],['parles','causes'],['bus','car'],['boutique','magasin'],['ramene','ramenes','apporte','apportes'],['ville','centre'],['darija','arabe'],['rentre','rentres','retourne','retournes'],['mamie','grand']];
 // Une coquille se pardonne, sauf si elle donne un autre mot français : « partons » n'est pas « parlons »

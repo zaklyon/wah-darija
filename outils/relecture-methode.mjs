@@ -9,12 +9,13 @@ Relecteur ou relectrice : ____________  Grandi(e) à : ____________  Date : ____
 
 Commence par la partie 1 : elle touche le plus de leçons.
 
-## 1. Sept questions qui changent des leçons entières
+## 1. Les questions qui changent des leçons entières
 
 | Leçon | Question | Réponse |
 | --- | --- | --- |
 `;
 for(const l of M.L)if(l.doute)t+=`| ${l.t} | ${l.doute} |  |\n`;
+t+='| Écriture | Si quelqu’un écrit « 3ayit », tu lis « je suis fatigué » (3yit), « appelle ! » (3ayyet), ou les deux ? |  |\n';
 t+=`\n## 2. Les verbes conjugués avec la règle, sans source directe\n\nLes formes à écouter sont celles d'une femme et de « nous ».\n\n| Verbe | Tu … (à une femme) | Nous … | Hier, il … | Verdict |\n| --- | --- | --- | --- | --- |\n`;
 for(const v of Object.values(L.V))if(v.sur=='R')t+=`| ${v.fr.inf} | ${v.pres[2]} | ${v.pres[5]} | ${v.past[3]} |  |\n`;
 t+='\n## 3. Les conversations\n';

@@ -65,7 +65,7 @@ test('suivi : commutatif, associatif et idempotent sur 300 histoires tirées au 
    if(k=='salam')s.w[k]={b:h(5),d,t};else if(k[0]=='!')h(3)?S.erreur(s.w,'personne',['je pour nous','il pour elle'][h(2)],t):S.apaise(s.w,'personne',t);
    else S.noter(s.w,k,[{juste:true,genre:['trad','conj','dictee'][h(3)]},{juste:true,genre:'oral',oral:1},{presque:true},{juste:false}][h(4)],d,t)}E.gain(s,id,5,J);return s};
  for(let i=0;i<300;i++){const c=histoire(E.fresh(),'c'),a=histoire(E.copy(c),'a'),b=histoire(E.copy(c),'b'),x=histoire(E.fresh(),'x'),m=E.merge(E.merge(a,b),x);
-  memes([m,E.merge(a,E.merge(b,x)),E.merge(E.merge(x,b),a),E.merge(m,a),E.merge(m,m)]);const y=m.w['#nie'];if(y){assert.ok(y.b>=0&&y.b<=5&&y.o<=y.n&&y.j.length<=y.o);assert.ok(Object.keys(y.e).length<=24&&Object.values(y.e).every(l=>l.length<=12))}}
+  memes([m,E.merge(a,E.merge(b,x)),E.merge(E.merge(x,b),a),E.merge(m,a),E.merge(m,m)]);const y=m.w['#nie'];if(y){assert.ok(y.b>=0&&y.b<=5&&y.o<=y.n&&y.j.length<=y.o);assert.ok(Object.keys(y.e).length<=12&&Object.values(y.e).every(l=>l.length<=6))}}
 });
 test('suivi d’avant ce format : gardé, puis complété par les nouvelles réponses',()=>{
  const v={b:3,d:J,t:9,n:6,o:4,j:['2026-12-20','2026-12-23'],g:['trad'],m:'2026-12-23'},a=E.fresh();a.w={'#nie':{...v},'!personne':{n:3,c:{'je pour nous':3},t:5}};
@@ -79,4 +79,10 @@ test('remise à zéro : le suivi d’un appareil resté hors ligne ne revient pa
 test('confusions : les erreurs vues sur deux appareils s’ajoutent',()=>{
  const a=E.fresh(),b=E.fresh();S.erreur(a.w,'personne','je pour nous',1);S.erreur(b.w,'personne','je pour nous',2);S.erreur(b.w,'personne','il pour elle',3);S.apaise(b.w,'personne',4);
  const x=E.merge(a,b).w['!personne'];assert.deepEqual([x.n,x.c],[2.5,{'je pour nous':2,'il pour elle':1}]);
+});
+test('même milliseconde, même exercice, deux appareils : deux réponses, pas une',()=>{
+ const a=E.fresh(),b=E.fresh(),t=Date.parse(J+'T10:00Z');for(const s of[a,b]){S.noter(s.w,'#nie',{juste:true,genre:'trad'},J,t);S.erreur(s.w,'personne','je pour nous',t)}
+ const m=E.merge(a,b);assert.deepEqual([m.w['#nie'].n,m.w['#nie'].o,m.w['#nie'].b,m.w['!personne'].n],[2,2,1,2]);memes([m,E.merge(b,a),E.merge(m,a),E.merge(b,E.merge(m,m))]);
+ // Réponses notées avant les identifiants : toujours lues
+ const v=E.fresh();v.w['#nie']={e:{[J]:[t.toString(36)+'+trad']}};const x=E.merge(E.merge(v,v),a).w['#nie'];assert.deepEqual([x.n,x.o,x.t],[2,2,t]);
 });

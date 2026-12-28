@@ -24,3 +24,9 @@ test('en français : une coquille passe, un autre mot non',()=>{
  for(const[r,fr]of[['Je manque','Je mange'],['Il a soir','Il a soif'],['Il peut','Il a peur'],['Elle part au marché','Elle parle au marché']])assert.ok(!C.francais(r,{fr:[fr],voisins:[]}).juste,r);
  // Une longue phrase ne rachète pas un mot de sens changé
  assert.ok(!C.francais('Hier ma mère et ma sœur ont vendu beaucoup de légumes frais au grand marché de la ville',{fr:['Hier ma mère et ma sœur ont acheté beaucoup de légumes frais au grand marché de la ville'],voisins:[]}).juste)});
+test('maman et papa valent mère et père, sans changer à qui ils sont',()=>{
+ for(const[m,f]of[['maman','mère'],['papa','père']])for(const a of m=='maman'?['ma','ta','sa','notre','leur']:['mon','ton','son','votre','leur']){
+  assert.ok(C.francais(`Tu parles avec ${a} ${m}`,{fr:[`Tu parles avec ${a} ${f}`]}).juste,a+' '+m);assert.ok(C.francais(`Tu parles avec ${a} ${f}`,{fr:[`Tu parles avec ${a} ${m}`]}).juste);
+  for(const b of m=='maman'?['ma','ta','sa']:['mon','ton','son'])if(b!=a)assert.ok(!C.francais(`Tu parles avec ${b} ${m}`,{fr:[`Tu parles avec ${a} ${f}`]}).juste,`« ${b} ${m} » pour « ${a} ${f} »`)}
+ assert.ok(C.francais('On parle avec maman',PARLER).juste);assert.ok(C.francais('Il a appris un métier avec son papa',{fr:['Il a appris un métier avec son père']}).juste);
+});

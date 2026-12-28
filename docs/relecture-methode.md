@@ -6,7 +6,7 @@ Relecteur ou relectrice : ____________  Grandi(e) à : ____________  Date : ____
 
 Commence par la partie 1 : elle touche le plus de leçons.
 
-## 1. Sept questions qui changent des leçons entières
+## 1. Les questions qui changent des leçons entières
 
 | Leçon | Question | Réponse |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ Commence par la partie 1 : elle touche le plus de leçons.
 | Viens, mange, assieds-toi | « Assieds-toi » à une femme : go3di ou g3odi ? |  |
 | Plus grand que, le meilleur | « Plus cher » : ghla men ou aghla men ? |  |
 | Un frère, deux frères, des frères | Trois devant un nom : tlata bnat ou telt bnat ? |  |
+| Écriture | Si quelqu’un écrit « 3ayit », tu lis « je suis fatigué » (3yit), « appelle ! » (3ayyet), ou les deux ? |  |
 
 ## 2. Les verbes conjugués avec la règle, sans source directe
 

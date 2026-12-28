@@ -36,7 +36,7 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 
 ## Tests
 
-`npm ci`, puis `npm test` (fusion, synchronisation, SQL, cours et voix) et `npm run parcours` (toutes les étapes dans un navigateur, deux appareils, mode avion) et `npm run methode` et `npm run epreuves` (chaque leçon, chaque bouton, chaque épreuve jouée en entier ; `NAVIGATEUR=webkit` pour le moteur de Safari). GitHub lance aussi `tests/iphone.mjs` dans l'iPhone simulé d'Apple.
+`npm ci`, puis `npm test` (fusion, synchronisation, SQL, cours et voix) et `npm run parcours` (toutes les étapes dans un navigateur, deux appareils, mode avion) et `npm run methode` et `npm run epreuves` (chaque leçon, chaque bouton, chaque épreuve jouée en entier ; `NAVIGATEUR=webkit` pour le moteur de Safari). GitHub lance aussi `tests/iphone.mjs` dans l'iPhone simulé d'Apple. Avant une mise en ligne, `npm run mise-a-jour` répète le passage de la version en production à la nouvelle, puis le retour arrière.
 
 `node outils/apercu.mjs <dossier>` fabrique une copie d'essai sans compte. `npm run relecture:methode` refait la fiche à donner à la famille.
 
