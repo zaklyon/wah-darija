@@ -19,6 +19,7 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 - `correction.js` : compare les sons, accepte les écritures et nomme l'erreur
 - `methode.js`, `themes.js`, `conversations.js` : les 46 leçons, le vocabulaire en phrases, les conversations
 - `exercices.js`, `suivi.js`, `seance.js` : les questions, ce qui est acquis, les écrans
+- `positionnement.js` : diagnostic initial adaptatif, indépendant de la sauvegarde ; [méthode et limites](docs/positionnement.md)
 - `epreuves.js`, `epreuves-contenu.js` : les six épreuves sans clavier et leurs phrases
 - `voix/` : une voix par mot et par phrase, un fichier par chapitre
 - `config.js` : adresse et clé **publique** du projet Supabase
@@ -39,7 +40,7 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 
 ## Tests
 
-`npm ci`, puis `npm test` (fusion, synchronisation, SQL, cours et voix) et `npm run parcours` (toutes les étapes dans un navigateur, deux appareils, mode avion) et `npm run methode` et `npm run epreuves` (chaque leçon, chaque bouton, chaque épreuve jouée en entier ; `NAVIGATEUR=webkit` pour le moteur de Safari). GitHub lance aussi `tests/iphone.mjs` dans l'iPhone simulé d'Apple. Avant une mise en ligne, `npm run mise-a-jour` répète le passage de la version en production à la nouvelle, puis le retour arrière.
+`npm ci`, puis `npm test` (fusion, synchronisation, SQL, cours et voix) et `npm run parcours` (toutes les étapes dans un navigateur, deux appareils, mode avion) et `npm run methode` et `npm run epreuves` (chaque leçon, chaque bouton, chaque épreuve jouée en entier ; `NAVIGATEUR=webkit` pour le moteur de Safari). `npm run positionnement` vérifie le diagnostic complet, le clavier et le changement de compte sur deux onglets. GitHub lance aussi `tests/iphone.mjs` dans l'iPhone simulé d'Apple. Avant une mise en ligne, `npm run mise-a-jour` répète le passage de la version en production à la nouvelle, puis le retour arrière.
 
 `node outils/apercu.mjs <dossier>` fabrique une copie d'essai sans compte. `npm run relecture:methode` refait la fiche à donner à la famille.
 

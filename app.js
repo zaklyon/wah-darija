@@ -1,5 +1,5 @@
 // Page et scripts viennent de deux versions différentes (cache du navigateur) : on recharge une fois.
-if(typeof WahSeance=='undefined'||typeof WahExercices=='undefined'||typeof WahEpreuves=='undefined'||typeof EPREUVES=='undefined'||typeof VOIX_METHODE=='undefined'||!document.getElementById('t-cours')||typeof ATELIERS==='undefined'||typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
+if(typeof WahPositionnement=='undefined'||!document.getElementById('positionnement')||typeof WahSeance=='undefined'||typeof WahExercices=='undefined'||typeof WahEpreuves=='undefined'||typeof EPREUVES=='undefined'||typeof VOIX_METHODE=='undefined'||!document.getElementById('t-cours')||typeof ATELIERS==='undefined'||typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
 else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -163,7 +163,7 @@ const dLex=()=>{
 };
 const dMe=()=>{const w=[...Array(7)].map((_,i)=>{const d=day(i-6);return{v:S.days[d]||0,n:new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}}),mx=Math.max(S.goal,...w.map(x=>x.v));
  const L=NODES.filter(n=>isDone(n.id)).length;
- $('t-me').innerHTML=`<h2>Mes progrès</h2>${acct()}<div class="box"><div class="st"><div><b>${strk()}</b>${strk()>1?'jours de suite':'jour de suite'}</div><div><b>${L}/${NODES.length}</b>étapes</div><div><b>${Object.keys(S.w).filter(k=>BY[k]).length}</b>mots</div></div>
+ $('t-me').innerHTML=`<h2>Mes progrès</h2>${acct()}<button class="ghost large" data-pos="ouvrir">Faire le test de niveau</button><div class="box"><div class="st"><div><b>${strk()}</b>${strk()>1?'jours de suite':'jour de suite'}</div><div><b>${L}/${NODES.length}</b>étapes</div><div><b>${Object.keys(S.w).filter(k=>BY[k]).length}</b>mots</div></div>
  <h3>Points sur 7 jours</h3><div class="week">${w.map(x=>`<div>${x.v||''}<i style="height:${x.v/mx*76}px"></i>${x.n}</div>`).join('')}</div></div>`};
 const sgm=(n,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-set="${n}" data-v="${v}" aria-pressed="${String(S[n])==String(v)}">${t}</button>`).join('')}</div>`;
 const dReg=()=>{$('t-reg').innerHTML=`<h2>Réglages</h2><div class="box"><h3 style="margin-top:0">Objectif par jour</h3>${sgm('goal',[[15,'15 pts'],[30,'30 pts'],[60,'60 pts']])}<h3>Écriture arabe</h3>${sgm('arab',[[true,'Affichée'],[false,'Masquée']])}<h3>Exercices écrits</h3>${sgm('ecr',[[false,'Non'],[true,'Oui']])}<h3>En public</h3><div class="seg"><button data-muet="0" aria-pressed="${!muet}">Je peux parler</button><button data-muet="1" aria-pressed="${muet}">Je ne peux pas</button></div><p style="margin-top:10px;font-size:15px;color:var(--mute)">Sans parler, tu choisis entre des réponses qui se ressemblent. Reconnaître aide, mais une leçon ne devient solide qu’en parlant ou en écrivant.</p><h3>Son</h3>${sgm('snd',[[true,'Activé'],[false,'Coupé']])}<p style="margin-top:10px;font-size:15px;color:var(--mute)">${hear()?"La voix est une voix de synthèse algérienne. Pour le vrai accent, ajoute la voix d'un proche ci-dessous.":"Aucune voix arabe n'est disponible sur cet appareil : l'app fonctionne sans le son."}</p></div>
@@ -387,13 +387,14 @@ const regleMuet=v=>{if(v=='son'){S.snd=false;S.t=Date.now();save();
 // ---- Session
 let Q=null,ftok=0,seg=[]; // {kind,id,i,ex,n,h,err,st}
 const open=o=>{Q={i:0,h:5,err:0,ok:0,st:null,...o};Q.n=Q.ex?.length||0;Q.max=Q.h;Q.miss=[];$('ses').hidden=false;document.body.style.overflow='hidden';show()};
-const close=()=>{Q=null;ftok++;hush();micro.jette();videSeg();$('ses').hidden=true;document.body.style.overflow='';draw()};
+const close=()=>{const pos=Q?.kind==='positionnement';Q=null;ftok++;hush();micro.jette();videSeg();$('ses').hidden=true;document.body.style.overflow='';if(pos){$('ex').innerHTML='';foot('')}draw()};
 const foot=(h,c='')=>{$('foot').innerHTML=h;$('ft').className=c};
 const btn=(t,dis)=>`<button class="cta" id="act" ${dis?'disabled':''}>${t}</button>`;
 const bub=(dz,ar,noSay)=>`<div class="say"><div class="bub">${noSay?'':spk(ar)}<div><span class="dz">${esc(dz)}</span><span class="ar">${ar}</span></div></div></div>`;
-const soft=()=>['dlg','free','voix','study','meth'].includes(Q.kind);
+const soft=()=>['dlg','free','voix','study','meth','positionnement'].includes(Q.kind);
 const hd=()=>{$('pbar').style.width=(Q.kind=='voix'?0:Q.kind=='free'?Q.i/Q.items.length:Q.kind=='dlg'?Q.i/COURSE[Q.u].d.l.length:Q.stage=='intro'?0:Math.min(1,Q.ok/Q.n))*100+'%';$('hearts').innerHTML=soft()?'':Array.from({length:Q.max},(_,i)=>`<i class="${i<Q.h?'':'x'}"></i>`).join('');$('hearts').setAttribute('aria-label',soft()?'':Q.h+' erreurs possibles')};
-const show=()=>{$('ses').className=Q.ep?'ep-'+Q.ep+(Q.lieu?' lieu-'+Q.lieu:''):'';if(Q.kind=='meth')return seance.montre(Q);if(Q.kind==='study'&&Q.stage)return studyView();if(Q.kind==='scene')return sceneView();hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if(Q.stage=='end')return end();if(Q.stage=='rec')return recitV();if(Q.kind=='dlg')return dlg();if(Q.kind=='free')return free();if(Q.kind=='voix')return vox();
+const positionnement=WahPositionnement.interfacePour({$,esc,foot,canAudio:ar=>!!S.snd&&(real(ar)||gen(ar)),say:(ar,lent)=>{ftok++;return say(ar,lent)},tais:()=>{ftok++;hush()},famille:q=>[S.mine['p:'+q.modele.dz]?.v].filter(Boolean),ferme:()=>close(),lecon:id=>{close();seance.clic({lecon:id},{id:''},null)}});
+const show=()=>{$('ses').className=Q.ep?'ep-'+Q.ep+(Q.lieu?' lieu-'+Q.lieu:''):'';if(Q.kind=='positionnement')return positionnement.montre(Q);if(Q.kind=='meth')return seance.montre(Q);if(Q.kind==='study'&&Q.stage)return studyView();if(Q.kind==='scene')return sceneView();hd();$('body').scrollTop=0;if(Q.stage=='intro')return intro();if(Q.stage=='end')return end();if(Q.stage=='rec')return recitV();if(Q.kind=='dlg')return dlg();if(Q.kind=='free')return free();if(Q.kind=='voix')return vox();
  const e=Q.ex[Q.i];Q.st={v:null,done:false,pick:[]};let b='<h2>'+esc(e.h)+'</h2>';
  if(e.t==='sense'||e.t==='form')return recallView(e);
  if(e.t==='mc'){
@@ -551,6 +552,7 @@ const nouvelles=async()=>{const q=qui;
 const wordM=k=>{const w=BY[k];modal(`<div class="row" style="margin:0;flex-wrap:nowrap">${spk(w.ar)}<div><div class="dz">${esc(w.dz)}</div><span class="ar">${w.ar}</span></div></div><p style="margin:10px 0">${esc(w.fr)}</p>${src(w.s)}<p style="margin:16px 0 6px;font-weight:600"><label for="mine">Ta famille dit autrement ?</label></p><input class="inp" id="mine" maxlength="60" autocapitalize="off" value="${esc(S.mine[k]?.v||'')}" placeholder="Sa version"><div class="row"><button class="cta" data-mine="${esc(k)}">Enregistrer</button><button class="ghost" data-x>Fermer</button></div>`)};
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(ev.target==$('dlg'))$('dlg').close();return}const d=b.dataset;
+ if(d.pos!=null){if(d.pos==='ouvrir'&&!Q){ftok++;hush();return open({kind:'positionnement'})}return positionnement.clic(Q,d)}
  if(seance.clic(d,b,Q))return;
  if(d.subject!=null||d.sheet!=null||d.train!=null||d.studyClose!=null)return studyAction(d);
  if(d.scene!=null)return beginScene(+d.scene);
@@ -643,7 +645,7 @@ const recoit=async(ev,s)=>{
  if(parti&&s?.user.id==parti&&/TOKEN_REFRESHED|INITIAL/.test(ev)){jdel(cleSes);sb.auth.signOut({scope:'local'}).catch(()=>{});return}parti='';
  if(!s&&me&&memorise()?.user.id==me.id)return; // pas de réseau pour renouveler le jeton : la même personne est toujours là
  await session(s);if(ev=='TOKEN_REFRESHED')sync?.relire();if(ev=='PASSWORD_RECOVERY'&&s&&me?.id==s.user.id)nouveauM()};
-document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;if(f.id=='rep')return seance.envoie(Q);const b=f.querySelector('button.cta,button.ghost');b.disabled=true;try{
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;if(f.id=='position-rep')return positionnement.envoie(Q,f);if(f.id=='rep')return seance.envoie(Q);const b=f.querySelector('button.cta,button.ghost');b.disabled=true;try{
  if(f.id=='fa'){const up=!!f.dataset.up,email=$('aE').value.trim(),password=$('aP').value;$('aM').textContent='';if(up)localStorage.setItem('wah-take',email.toLowerCase());const r=up?await sb.auth.signUp({email,password,options:{data:{name:$('aN').value.trim()}}}):await sb.auth.signInWithPassword({email,password});
   if(r.error){try{localStorage.removeItem('wah-take')}catch(x){}throw r.error}if(!r.data.session){$('aM').textContent='Compte créé. Confirme ton adresse avec le lien reçu par e-mail, puis connecte-toi.';return}await session(r.data.session);if(!$('dlg').dataset.neuf)$('dlg').close();if(invite()){tab='fam';draw()}}
  if(f.id=='fo'){const{error}=await sb.auth.resetPasswordForEmail($('oE').value.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;$('oM').textContent="Si un compte existe avec cette adresse, le lien vient de partir. Regarde aussi dans les indésirables."}
