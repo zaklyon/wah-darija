@@ -11,16 +11,16 @@ La colonne « actuelle » est la composition de `seance.js` aujourd’hui, sans 
 
 | Profil | Jour | Réponses justes | Reconnaître | Produire une phrase | Aide forte | Grammaire | Expression | Remédiation | Ancien réveillé |
 |---|---|---|---|---|---|---|---|---|---|
-| Débutant total | 1er | 68 % | 90 % | 0 % | 99 % | 50 % | 0 % | 22 % | 0 % |
-| Débutant total | 14e | 68 % | 29 % | 4 % | 85 % | 26 % | 31 % | 27 % | 0 % |
+| Débutant total | 1er | 65 % | 89 % | 0 % | 96 % | 51 % | 0 % | 22 % | 0 % |
+| Débutant total | 14e | 74 % | 21 % | 7 % | 81 % | 18 % | 32 % | 22 % | 0 % |
 | Utilisateur avancé | 1er | 86 % | 7 % | 78 % | 5 % | 36 % | 17 % | 14 % | 21 % |
 | Utilisateur avancé | 14e | 77 % | 7 % | 68 % | 5 % | 41 % | 17 % | 20 % | 12 % |
-| Comprend, mais parle difficilement | 1er | 72 % | 24 % | 2 % | 86 % | 52 % | 26 % | 21 % | 0 % |
-| Comprend, mais parle difficilement | 14e | 82 % | 10 % | 18 % | 47 % | 41 % | 25 % | 19 % | 7 % |
+| Comprend, mais parle difficilement | 1er | 72 % | 25 % | 2 % | 86 % | 52 % | 26 % | 21 % | 0 % |
+| Comprend, mais parle difficilement | 14e | 85 % | 9 % | 17 % | 52 % | 41 % | 26 % | 14 % | 3 % |
 | Lacunes en grammaire | 1er | 58 % | 16 % | 25 % | 58 % | 37 % | 7 % | 42 % | 12 % |
-| Lacunes en grammaire | 14e | 88 % | 17 % | 20 % | 25 % | 61 % | 13 % | 12 % | 5 % |
+| Lacunes en grammaire | 14e | 85 % | 16 % | 20 % | 28 % | 58 % | 13 % | 14 % | 3 % |
 | Reprise après trois mois | 1er | 58 % | 17 % | 5 % | 99 % | 43 % | 1 % | 26 % | 55 % |
-| Reprise après trois mois | 14e | 81 % | 11 % | 19 % | 40 % | 36 % | 18 % | 18 % | 7 % |
+| Reprise après trois mois | 14e | 82 % | 10 % | 23 % | 36 % | 36 % | 19 % | 16 % | 8 % |
 
 « Aide forte » : règle, exemple ou indice montrés d’office. « Ancien réveillé » : une chose déjà sue, dans une phrase nouvelle.
 
@@ -28,15 +28,15 @@ La colonne « actuelle » est la composition de `seance.js` aujourd’hui, sans 
 
 | Profil | | Réponses justes | À la bonne hauteur | Produire une phrase | Reconnaître |
 |---|---|---|---|---|---|
-| Débutant total | moteur | 66 % | 64 % | 5 % | 46 % |
+| Débutant total | moteur | 66 % | 62 % | 5 % | 43 % |
 | Débutant total | actuelle | 16 % | 12 % | 43 % | 7 % |
 | Utilisateur avancé | moteur | 84 % | 60 % | 66 % | 7 % |
 | Utilisateur avancé | actuelle | 87 % | 62 % | 64 % | 12 % |
-| Comprend, mais parle difficilement | moteur | 81 % | 77 % | 13 % | 13 % |
+| Comprend, mais parle difficilement | moteur | 81 % | 75 % | 12 % | 14 % |
 | Comprend, mais parle difficilement | actuelle | 57 % | 57 % | 50 % | 7 % |
-| Lacunes en grammaire | moteur | 81 % | 55 % | 22 % | 19 % |
+| Lacunes en grammaire | moteur | 81 % | 55 % | 23 % | 19 % |
 | Lacunes en grammaire | actuelle | 48 % | 45 % | 61 % | 11 % |
-| Reprise après trois mois | moteur | 72 % | 73 % | 22 % | 14 % |
+| Reprise après trois mois | moteur | 73 % | 74 % | 22 % | 14 % |
 | Reprise après trois mois | actuelle | 47 % | 50 % | 54 % | 7 % |
 
 « À la bonne hauteur » : l’élève avait entre 40 et 92 % de chances de réussir, ni perdu d’avance ni gagné d’avance. Pour l’utilisateur avancé, le moteur n’apporte presque rien sur ce point : la composition actuelle va déjà droit aux dernières leçons, et c’est le cours qui manque de contenu plus difficile.
@@ -49,11 +49,11 @@ Il oublie le « ch » de la négation et dit « ils » pour « nous ». Part des
 |---|---|---|---|---|
 | 1er | 28 % | 85 % | 65 % | 70 % |
 | 2e | 12 % | 85 % | 65 % | 70 % |
-| 3e | 6 % | 85 % | 51 % | 70 % |
+| 3e | 6 % | 85 % | 50 % | 70 % |
 | 5e | 5 % | 85 % | 39 % | 70 % |
-| 7e | 5 % | 85 % | 26 % | 70 % |
-| 10e | 5 % | 85 % | 23 % | 70 % |
-| 14e | 5 % | 85 % | 22 % | 70 % |
+| 7e | 5 % | 85 % | 24 % | 70 % |
+| 10e | 5 % | 85 % | 17 % | 70 % |
+| 14e | 5 % | 85 % | 13 % | 70 % |
 
 La baisse dépend de l’hypothèse `APPREND.regle` : une explication ciblée retire un cinquième de la règle fausse. Le modèle ne l’accorde qu’à une explication qui met les deux formes face à face, à un appui ou à un exercice qui vise cette règle, ce que la composition actuelle, simulée ici sans ses reprises, ne donne pas. **Cet écart est donc en partie posé d’avance** ; ce qui est mesuré, c’est que le moteur trouve les deux règles seul et dès les premiers jours.
 
@@ -79,6 +79,9 @@ Vu par le moteur avant la séance : débutant. conjugaison 0, grammaire 0, vocab
 | 10 | La famille | choisir | une nouvelle leçon | Les voisins | ej-jiran | juste |
 | 11 | Celui-ci, celui-là | choisir | une nouvelle leçon | Montre une femme au loin : « celle-là, c’est ma tante, la sœur de ma mère ». | hadik khalti | juste |
 | 12 | La maison | choisir | une nouvelle leçon | Les escaliers | ed-droudj | mot |
+| 13 | Celui-ci, celui-là | choisir | une nouvelle leçon | Demande « c’est qui, elle ? ». | chkoun hadi | juste |
+| 14 | La famille | choisir | une nouvelle leçon | Ma cousine (fille de la tante maternelle) | bent khalti | mot |
+| 15 | Celui-ci, celui-là | choisir | une nouvelle leçon | ____ s7abi · Ce sont mes amis | hadou | precis |
 
 ### Utilisateur avancé
 
@@ -125,8 +128,8 @@ Vu par le moteur avant la séance : comprend mieux qu’il ne parle. conjugaison
 | 12 | Je travaille, nous travaillons | comprendre | une nouvelle leçon | neggo3dou hna | Nous restons ici | juste |
 | 13 | Moi, toi, lui | comprendre | une nouvelle leçon | hiya men mosta | Elle, elle est de Mosta | juste |
 | 14 | La maison | choisir | une nouvelle leçon | Yemma raha f ____ · Ma mère est dans la cuisine | el-kouzina | juste |
-| 15 | La maison | mot | une nouvelle leçon | La lumière, le courant | ed-dou | juste |
-| 16 | La famille | choisir | une nouvelle leçon | Le mariage (la fête) | el-3ers | juste |
+| 15 | La famille | choisir | une nouvelle leçon | Le mariage (la fête) | el-3ers | juste |
+| 16 | La maison | compléter | une nouvelle leçon | 7ett el-khobz foug ____ · Pose le pain sur la table | et-tabla | juste |
 
 ### Lacunes en grammaire
 

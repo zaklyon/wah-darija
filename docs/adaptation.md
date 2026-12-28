@@ -75,6 +75,8 @@ C'est une question d'`exercices.js` (`sens, h, lu, ok, ar, fr, voisins, modele�
 
 Le bilan de `WahPositionnement.bilan(p)` (PR #8, `version:1`) se passe tel quel : `ouvrir({…, niveau:bilan})`. Ses repères 0, 1, 2, 3 deviennent 0,5, 1,5, 2,8 et 4 sur 5, `ecoute` devient `comprehension`, un domaine non évalué reste inconnu, et une leçon ratée pendant le test n'est pas supposée connue.
 
+Une fois la PR #11 fusionnée, le dernier bilan conservé se lit par `WahPositionnement.lireSauve(S.w)`, qui rend `null` ou le bilan : `ouvrir({…, niveau:WahPositionnement.lireSauve(S.w)})`. Le moteur ne l'écrit jamais.
+
 Un format plus libre est accepté aussi :
 
 ```js
@@ -83,7 +85,7 @@ Un format plus libre est accepté aussi :
  date:'2027-03-01'}
 ```
 
-Un résultat de test reste une **supposition** : une leçon supposée connue ne dépasse pas 3 sur 5, est marquée « à vérifier », et les vraies réponses l'emportent vite. Où le garder n'est pas décidé ici, puisque la sauvegarde ne devait pas changer.
+Un résultat de test reste une **supposition** : une leçon supposée connue ne dépasse pas 3 sur 5, est marquée « à vérifier », et les vraies réponses l'emportent vite. 
 
 ## Planning sur 7 jours (Monstro)
 
@@ -104,7 +106,7 @@ Ce que le moteur reçoit : le résultat du planning tel quel, `ouvrir({…, plan
   activites:[{id:'pr-reg', type:'revision', minutes:2}, {id:'nie', type:'nouvelle', minutes:5}]}], reste:0}
 ```
 
-Il prend le jour demandé, place les révisions et les nouvelles leçons, puis complète la séance selon les besoins de la personne. Les minutes de chaque activité ne sont pas suivies à la lettre. **Ce format vient de l'exemple donné dans la revue de la PR #9** : le code du planning n'est pas encore dans le dépôt, donc le test de contrat est à refaire avec le vrai `planSemaine`.
+Il prend le jour demandé, place les révisions et les nouvelles leçons, puis complète la séance selon les besoins de la personne. Les minutes de chaque activité ne sont pas suivies à la lettre. **Tout ce qui est prévu pour le jour est posé au moins une fois.** Quand il reste trop peu de place, une remédiation attend le lendemain. C'est vérifié avec les vrais résultats de `WahSuivi.planSemaine` (PR #10, enregistrés dans `tests/planning-exemples.json`), et le test appellera directement la fonction dès que les deux branches seront réunies.
 
 Une forme plus libre est acceptée aussi, pour un jour, un tableau de jours ou `{jours}` :
 
@@ -134,7 +136,7 @@ Une amélioration possible de `suivi.js`, non faite ici : noter aussi la sorte d
 - **L'expression mesurée est surtout écrite.** Le moteur ne juge jamais une prononciation.
 - **Un échec ne dit pas dans quel exercice il a eu lieu**, voir ci-dessus. Les leçons en cours sont donc souvent un peu sous-estimées.
 - **Une confusion de personne met plus de temps à céder que la négation** : selon les tirages, elle revient encore 13 à 23 % du temps après dix jours, contre 5 %.
-- **Le débutant produit peu** : 4 % de phrases entières au bout de deux semaines. C'est prudent, peut-être trop pour une app qui vise l'oral.
+- **Le débutant produit peu** : 7 % de phrases entières au bout de deux semaines. C'est prudent, peut-être trop pour une app qui vise l'oral.
 - **Contenu limité pour les très avancés** : environ quatre questions sur dix leur sont trop faciles, et la composition actuelle fait aussi bien pour eux. Il faudrait des leçons plus dures.
 - **Un mot de vocabulaire n'a qu'une phrase** dans le cours : la nouvelle tentative alterne le mot seul et sa phrase.
 - **Phrases assemblées automatiquement** : le correcteur les accepte et les tests n'y trouvent aucune forme marocaine, mais une personne de Mostaganem doit en relire. Certaines sont correctes et un peu étranges.

@@ -218,14 +218,15 @@ const partage=(p,n,plan)=>{const moy=IDS.reduce((s,i)=>s+p.competences[i].niveau
  const s=IDS.reduce((t,i)=>t+b[i],0),r=Object.fromEntries(IDS.map(i=>[i,n>=6?Math.max(1,Math.floor(b[i]/s*n)):Math.floor(b[i]/s*n)]));let q=n-IDS.reduce((t,i)=>t+r[i],0);const o=[...IDS].sort((x,y)=>(b[y]/s*n-r[y])-(b[x]/s*n-r[x]));for(let k=0;q>0;k++,q--)r[o[k%5]]++;for(let k=0;q<0&&k<40;k++){const i=IDS.reduce((a,j)=>r[j]>r[a]?j:a);r[i]--;q++}return r};
 const intentions=(p,{taille,plan,O})=>{const I=[],pris=new Set(),sait=E.LECONS.filter(l=>p.lecons[l.id].preuve&&p.lecons[l.id].haut>=2.5).map(l=>l.id);
  // Après une longue pause, les vieilles confusions ne prouvent plus rien : on regarde d'abord ce qui est resté
- const B=p.reprise||taille<5?[]:p.blocages.slice(0,taille>=14?2:1);for(const b of B)I.push({raison:'remediation',blocage:b});let reste=taille-4*B.length;
+ const prevu=[...(plan?.revisions||[]),...(plan?.lecons||[]).filter(id=>!plan.revisions.includes(id))].slice(0,taille),B=p.reprise||taille<5?[]:p.blocages.slice(0,Math.min(taille>=14?2:1,Math.floor((taille-prevu.length)/4)));for(const b of B)I.push({raison:'remediation',blocage:b});let reste=taille-4*B.length;
+ // Ce que le planning a prévu aujourd'hui passe d'abord, une fois chacun : le reste de la séance suit les besoins de la personne
+ for(const id of prevu){const x=p.lecons[id],revu=plan.revisions.includes(id)&&sait.includes(id);I.push(revu?{raison:p.reprise?'reprise':'reactivation',lecon:id}:{raison:x.preuve?'progres':'nouveau',lecon:id,competence:DE[E.PAR[id].type]});if(revu)pris.add(id);reste--}
  // Réactiver : ce qui est dû ou s'endort, le plus fragile d'abord ; à défaut, une chose supposée connue après le positionnement
- const dort=sait.filter(id=>p.lecons[id].du||p.lecons[id].reste<.6||plan?.revisions.includes(id)).sort((x,y)=>(plan?.revisions.includes(y)||0)-(plan?.revisions.includes(x)||0)||p.lecons[x].reste-p.lecons[y].reste),suppose=E.LECONS.filter(l=>!p.lecons[l.id].preuve&&p.lecons[l.id].th>=2.5).map(l=>l.id);
- const nr=Math.min(p.reprise?Math.ceil(reste*.7):Math.ceil(reste*.25),dort.length*(p.reprise?2:1)),ordre=p.reprise?[...dort].sort((x,y)=>p.lecons[y].b-p.lecons[x].b):dort;for(let i=0;i<nr;i++){const id=ordre[i%ordre.length];I.push({raison:p.reprise?'reprise':'reactivation',lecon:id});pris.add(id)}reste-=nr;
+ const dort=sait.filter(id=>!pris.has(id)&&(p.lecons[id].du||p.lecons[id].reste<.6)).sort((x,y)=>p.lecons[x].reste-p.lecons[y].reste),suppose=E.LECONS.filter(l=>!p.lecons[l.id].preuve&&p.lecons[l.id].th>=2.5).map(l=>l.id);
+ const nr=pris.size>=taille*.25&&!p.reprise?0:Math.min(p.reprise?Math.ceil(reste*.7):Math.ceil(reste*.25),dort.length*(p.reprise?2:1)),ordre=p.reprise?[...dort].sort((x,y)=>p.lecons[y].b-p.lecons[x].b):dort;for(let i=0;i<nr;i++){const id=ordre[i%ordre.length];I.push({raison:p.reprise?'reprise':'reactivation',lecon:id});pris.add(id)}reste-=nr;
  const nv=Math.min(suppose.length,Math.ceil(reste*.25));for(const id of O.mele(suppose).slice(0,nv))I.push({raison:'verification',lecon:id});reste-=nv;
  const parts=partage(p,reste,plan);
- for(const c of IDS){let l;if(TYPE[c]){// Une révision demandée sur une leçon encore fragile se travaille comme une leçon en cours
-   l=[...[...(plan?.lecons||[]),...(plan?.revisions||[]).filter(id=>!sait.includes(id))].filter(id=>E.PAR[id].type==TYPE[c]),...enCours(p,TYPE[c]).map(x=>x.id)];if(p.reprise)l=l.filter(id=>p.lecons[id].preuve).concat(l)}
+ for(const c of IDS){let l;if(TYPE[c]){l=[...(plan?.lecons||[]).filter(id=>E.PAR[id].type==TYPE[c]),...enCours(p,TYPE[c]).map(x=>x.id)];if(p.reprise)l=l.filter(id=>p.lecons[id].preuve).concat(l)}
   // Comprendre et s'exprimer se travaillent avec ce qu'on connaît déjà un peu
   else{const comp=p.competences.comprehension.niveau,f=x=>p.lecons[x.id],base=E.LECONS.filter(x=>x.type!='V'&&(f(x).th>=(c=='expression'?1.8:1)||comp-x.e*.8>=2.2&&pret(p,x.id)));
    // Comprendre : des phrases à la hauteur de la personne. S'exprimer : d'abord ce qu'elle a déjà travaillé
@@ -254,16 +255,18 @@ const ouvrir=({w={},auj=new Date().toISOString().slice(0,10),niveau,plan,taille,
  const file=[],fait=[],fautes={},parRegle={},remedies=new Set(),connues=E.LECONS.filter(l=>p.lecons[l.id].haut>=2).map(l=>l.id);let ajout=0,rendue=null,manque=0,secours=30,stop=null;
  const prepare=b=>{remedies.add(b.code+b.lecon);return remede(b,{O,w,vus:ctx.vus,audio,connues}).map(q=>({q:{...q,competence:DE[E.PAR[q.lecon].type],pourquoi:RAISONS.remediation}}))};
  {const I=intentions(p,{taille:n,plan:pl,O}),R=I.filter(i=>i.blocage).flatMap(i=>prepare(i.blocage));let A=I.filter(i=>!i.blocage);
+  // Une compétence qui n'a encore aucune leçon ouverte laisse sa place : on la rend aux autres
+  manque=Math.max(0,n-A.length-R.length);
   // Commencer par une chose sûre, alterner les leçons, finir par le plus libre
   const sur=A.find(i=>p.lecons[i.lecon].preuve&&p.lecons[i.lecon].th>=2)||A[0],fin=A.findLast?.(i=>i!==sur&&(i.competence=='expression'||i.raison=='reactivation'));A=O.mele(A.filter(i=>i!==sur&&i!==fin));const L1=[];while(A.length){const d=L1.at(-1)?.lecon,k=A.findIndex(i=>i.lecon!=d);L1.push(A.splice(k<0?0:k,1)[0])}
   file.push(...[sur,...L1,fin].filter(Boolean).map(i=>({i})));if(R.length){file.splice(1,0,...R.slice(0,2));file.splice(Math.min(file.length,5),0,...R.slice(2,3));file.push(...R.slice(3))}}
- const monotone=q=>{const d=fait.slice(-2).map(x=>x.q);return d.length==2&&d.every(x=>sorteDe(x)==sorteDe(q)&&x.lecon==q.lecon)||fait.filter(x=>sorteDe(x.q)==sorteDe(q)&&x.q.lecon==q.lecon&&(x.q.h==q.h)).length>=3};
+ const troisieme=q=>{const d=fait.slice(-2).map(x=>x.q);return d.length==2&&d.every(x=>sorteDe(x)==sorteDe(q)&&x.lecon==q.lecon)},monotone=q=>{const d=fait.slice(-2).map(x=>x.q);return d.length==2&&d.every(x=>sorteDe(x)==sorteDe(q)&&x.lecon==q.lecon)||fait.filter(x=>sorteDe(x.q)==sorteDe(q)&&x.q.lecon==q.lecon&&(x.q.h==q.h)).length>=3};
  // Une leçon ne prend jamais plus d'un tiers de la séance, remédiation à part : au-delà, on récite
  const place=Math.max(3,Math.round(n*.34)),servies={},pleine=x=>{const id=x.q?.lecon||x.i.lecon,r=x.q?.raison=='remediation';return(servies[id]||0)>=place+(r?1:0)&&!(p.reprise&&!x.q)};
  const prochaine=()=>{if(rendue)return rendue;while(file.length){const x=file.shift();if(pleine(x)){// Comprendre ou s'exprimer peut se faire avec une autre leçon déjà vue
-   const l=x.i?.competence&&!TYPE[x.i.competence]&&E.LECONS.filter(l=>l.type!='V'&&p.lecons[l.id].preuve&&p.lecons[l.id].haut>=1.5&&(servies[l.id]||0)<place);if(l?.length)x.i={...x.i,lecon:O.un(l).id};else{if(!x.q?.encore)manque++;continue}}let q=x.q||null;if(!q)for(let k=0;k<6;k++){q=materialise(x.i,p,ctx);if(q&&!monotone(q))break}if(!q){manque++;continue}ctx.vus.add(net(q.modele.dz));ctx.vus.add(net(q.ok[0]));servies[q.lecon]=(servies[q.lecon]||0)+1;return rendue=q}
+   const l=x.i?.competence&&!TYPE[x.i.competence]&&E.LECONS.filter(l=>l.type!='V'&&p.lecons[l.id].preuve&&p.lecons[l.id].haut>=1.5&&(servies[l.id]||0)<place);if(l?.length)x.i={...x.i,lecon:O.un(l).id};else{if(!x.q?.encore)manque++;continue}}let q=x.q||null;if(!q)for(let k=0;k<6;k++){q=materialise(x.i,p,ctx);if(q&&!monotone(q))break}if(!q||!x.q&&secours>0&&troisieme(q)){manque++;continue}ctx.vus.add(net(q.modele.dz));ctx.vus.add(net(q.ok[0]));servies[q.lecon]=(servies[q.lecon]||0)+1;return rendue=q}
   // Un tirage impossible (leçon épuisée, pas de vrais sosies) ne raccourcit pas la séance
-  if(manque>0&&secours-->0){manque--;const l=[...enCours(p,'G'),...enCours(p,'C'),...enCours(p,'V')].filter(x=>(servies[x.id]||0)<place&&(p.lecons[x.id].preuve||pret(p,x.id)));if(l.length){const x=O.un(l);file.push({i:{lecon:x.id,raison:p.lecons[x.id].preuve?'progres':'nouveau',competence:DE[x.type]}});return prochaine()}}
+  if(manque>0&&secours-->0){manque--;const l=[...enCours(p,'G'),...enCours(p,'C'),...enCours(p,'V')].filter(x=>(servies[x.id]||0)<place&&(p.lecons[x.id].preuve||pret(p,x.id))),autre=l.filter(x=>x.id!=fait.at(-1)?.q.lecon);if(l.length){const x=O.un(autre.length?autre:l);file.push({i:{lecon:x.id,raison:p.lecons[x.id].preuve?'progres':'nouveau',competence:DE[x.type]}});return prochaine()}}
   return null};
  // Un double appui, une réponse en retard, une copie : seule la question affichée compte, et une seule fois
  const active=q=>!!q&&q===rendue,PERIME=()=>({perime:true,juste:null,explication:null,arret:null,suivi:{noter:[],reponse:null,erreur:null,apaise:[]}});
