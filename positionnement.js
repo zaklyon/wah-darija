@@ -23,7 +23,7 @@ const WahPositionnement=(()=>{
   lecon:l.id,genre:'ecoute',sens:'fr',h:'Que veut dire cette phrase ?',lu:{audio:ar},ok:[dz],fr:[fr],ar,voisins:[],modele:{dz,ar,fr}
  })));
  const valide=(id,q)=>q&&q.sens==='dz'&&q.ok?.length&&q.modele?.dz&&q.lu&&!q.lu.audio&&!q.lu.morceaux&&(
-  id==='expression'?q.genre==='trad'&&q.lu.fr&&norm(q.ok[0]).split(' ').length>=2:
+  id==='expression'?q.genre==='trad'&&(q.lu.fr||q.lu.cue)&&norm(q.ok[0]).split(' ').length>=2:
   id==='conjugaison'?q.o?.v&&['conj','sujet','temps','nie','trou','trad','corrige'].includes(q.genre):
   id==='vocabulaire'?['mot','trou','trad'].includes(q.genre):['trad','conj','trou','corrige','sujet','nie','temps'].includes(q.genre)
  );

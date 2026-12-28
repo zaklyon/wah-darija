@@ -95,3 +95,10 @@ test('30 parcours aléatoires : bornes, unicité, réponses du correcteur, recom
   assert.equal(P.suivant(p),null);assert.ok(b.domaines.every(d=>d.niveau===null||d.niveau>=0&&d.niveau<=3));
  }
 });
+test('régression : les phrases avancées avec consigne française restent disponibles',()=>{
+ for(let i=0;i<15;i++){
+  const {p,r,questions}=simule(()=>true,{audio:true});
+  assert.equal(questions.length,p.limite);
+  const x=r.domaines.find(d=>d.id==='expression');assert.equal(x.niveau,3);assert.equal(x.n,6);
+ }
+});
