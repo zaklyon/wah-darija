@@ -27,8 +27,8 @@ const PORTE={personne:'pr-reg',temps:'pa-reg',negation:'nie',genre:'accord',arti
 // Un échec ne dit pas dans quelle sorte d'exercice il a eu lieu, mais il porte la même heure que la confusion notée avec lui : on les relie.
 const LIT=/^([0-9a-z]+)(?:\.[0-9a-z]*)?([+^~*-])(.*)$/;
 const journal=w=>{const fautes=new Map(),J=[];
- for(const k in w)if(k[0]=='!')for(const x of K.retenues((w[k]?.e||[]).filter(x=>/^[0-9a-z]/.test(x)))){const m=x.match(/^([0-9a-z]+)(?:\.[0-9a-z]*)?([+-])(.*)$/);if(!m||m[2]!='+')continue;const t=parseInt(m[1],36);if(!fautes.has(t))fautes.set(t,[]);fautes.get(t).push({code:k.slice(1),detail:m[3]})}
- for(const k in w)if(k[0]=='#'&&w[k]?.e)for(const jour in w[k].e)for(const x of K.retenus(w[k].e[jour].filter(x=>LIT.test(x)))){const m=x.match(LIT);if(!m)continue;const t=parseInt(m[1],36),r=m[2];J.push({t,jour,id:k.slice(1),r,genre:m[3]||'',juste:'+^*'.includes(r),presque:r=='~',oral:r=='^',bilan:r=='*',fautes:'+^*'.includes(r)?[]:fautes.get(t)||[]})}
+ for(const k in w)if(k[0]=='!')for(const x of w[k]?.e||[]){const m=x.match(/^([0-9a-z]+)(?:\.[0-9a-z]*)?([+-])(.*)$/);if(!m||m[2]!='+')continue;const t=parseInt(m[1],36);if(!fautes.has(t))fautes.set(t,[]);fautes.get(t).push({code:k.slice(1),detail:m[3]})}
+ for(const k in w)if(k[0]=='#'&&w[k]?.e)for(const jour in w[k].e)for(const x of w[k].e[jour]){const m=x.match(LIT);if(!m)continue;const t=parseInt(m[1],36),r=m[2];J.push({t,jour,id:k.slice(1),r,genre:m[3]||'',juste:'+^*'.includes(r),presque:r=='~',oral:r=='^',bilan:r=='*',fautes:'+^*'.includes(r)?[]:fautes.get(t)||[]})}
  // Deux échecs à la même milliseconde : impossible de savoir à qui est l'erreur. Elle reste comptée dans les confusions, mais n'accuse aucune leçon
  const rates={};for(const a of J)if(!a.juste)rates[a.t]=(rates[a.t]||0)+1;for(const a of J)if(rates[a.t]>1)a.fautes=[];
  return J.sort((a,b)=>a.jour<b.jour?-1:a.jour>b.jour?1:a.t-b.t)};

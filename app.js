@@ -386,8 +386,8 @@ const regleMuet=v=>{if(v=='son'){S.snd=false;S.t=Date.now();save();
 
 // ---- Session
 let Q=null,ftok=0,seg=[]; // {kind,id,i,ex,n,h,err,st}
-const open=o=>{Q={i:0,h:5,err:0,ok:0,st:null,...o};Q.n=Q.ex?.length||0;Q.max=Q.h;Q.miss=[];$('ses').hidden=false;document.body.style.overflow='hidden';show()};
-const close=()=>{const pos=Q?.kind==='positionnement';Q=null;ftok++;hush();micro.jette();videSeg();$('ses').hidden=true;document.body.style.overflow='';if(pos){$('ex').innerHTML='';foot('')}draw()};
+const open=o=>{seance.solde(Q);Q={i:0,h:5,err:0,ok:0,st:null,...o};Q.n=Q.ex?.length||0;Q.max=Q.h;Q.miss=[];$('ses').hidden=false;document.body.style.overflow='hidden';show()};
+const close=()=>{const pos=Q?.kind==='positionnement';seance.solde(Q);Q=null;ftok++;hush();micro.jette();videSeg();$('ses').hidden=true;document.body.style.overflow='';if(pos){$('ex').innerHTML='';foot('')}draw()};
 const foot=(h,c='')=>{$('foot').innerHTML=h;$('ft').className=c};
 const btn=(t,dis)=>`<button class="cta" id="act" ${dis?'disabled':''}>${t}</button>`;
 const bub=(dz,ar,noSay)=>`<div class="say"><div class="bub">${noSay?'':spk(ar)}<div><span class="dz">${esc(dz)}</span><span class="ar">${ar}</span></div></div></div>`;
@@ -679,7 +679,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id=='killOk'){b.disabled=true;const id=me.id,v=V,{error}=await sb.rpc('delete_account');if(error){b.disabled=false;return $('kM').textContent=errT(error)}$('dlg').close();await v.efface().catch(()=>{});await sortir();jdel('wah1:'+id);return M.effacer('wah2:'+id)}
 });
 const hash=()=>{const m=/^#rejoindre-([0-9A-Fa-f]{8})$/.exec(location.hash);if(!m)return;setInv(m[1].toUpperCase());history.replaceState(null,'',location.pathname+location.search);tab='fam';if($('ses').hidden)draw()};
-addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire());document.addEventListener('visibilitychange',()=>document.hidden?sync?.envoyer():sync?.relire());
+addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire());document.addEventListener('visibilitychange',()=>{if(document.hidden){seance.range(Q);sync?.envoyer()}else sync?.relire()});addEventListener('pagehide',()=>seance.range(Q));
 // Page ressortie du cache du navigateur : son verrou a pu être repris par une autre, elle change de compteur
 addEventListener('pageshow',e=>{if(e.persisted){M.ouvrir('wah2'+qui);reprend();rafraichir();sync?.relire()}});
 addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend();rafraichir();sync?.modifie()});

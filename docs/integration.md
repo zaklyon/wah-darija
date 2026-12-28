@@ -34,14 +34,26 @@ Le moteur, le planning et le carnet ne font que lire. Aucun nouveau format de sa
 
 ## Après la revue de la PR #13
 
-- **« J'avais le même sens »** : une seule réponse compte. Le jugement de la personne prend la place de l'échec dans le suivi, dans le bilan et pour le moteur. Il reste plafonné à 3 sur 5, comme l'oral. Rien n'est effacé : une ligne avec le même identifiant est ajoutée, pour que deux appareils arrivent au même résultat dans tous les ordres. Quitter sans toucher ce bouton garde l'échec.
+- **« J'avais le même sens »** : une seule réponse compte, la même dans le suivi, dans le bilan et pour le moteur, plafonnée à 3 sur 5 comme l'oral. Voir « Une réponse s'écrit une fois ».
 - **Son coupé** : une question à écouter est remplacée tout de suite, sans être notée. S'il ne reste que de l'écoute, la séance se termine proprement. Le moteur connaît le mode sans parler dès le départ et suit ses changements.
 - **Planning du jour et carnet** : ils ne sortent plus de leurs leçons. Si une règle bloque, la séance finit plus tôt avec un message. Un retour à une leçon de base reste possible et dit pourquoi.
 - **Écran figé** (trouvé en corrigeant) : une question pouvait mettre 2 à 7 secondes à arriver sur l'ordinateur de test, surtout en vocabulaire. Le pire cas mesuré est maintenant d'environ 0,3 seconde. La comparaison des phrases a été accélérée dans `correction.js` ; 60 000 distances et 2 211 corrections donnent exactement les mêmes résultats qu'avant.
 
-Les tests sont dans `tests/revue-13.test.mjs`, et dans la partie 7 de `tests/integration.mjs` pour le vrai navigateur. Sur les onze tests de `revue-13`, dix échouent avec l'ancien code ; le onzième vérifie un comportement qui était déjà bon.
+Les tests sont dans `tests/revue-13.test.mjs`, et dans la partie 7 de `tests/integration.mjs` pour le vrai navigateur.
 
-Une ancienne version de l'app, sur un autre téléphone, lira le jugement comme une deuxième réponse jusqu'à sa mise à jour. Le compte redevient juste ensuite.
+### Une réponse s'écrit une fois
+
+Le suivi réunit les réponses de plusieurs appareils. Une réponse écrite ne change donc plus jamais.
+
+- Presque toutes s'écrivent tout de suite. Seule exception : une traduction libre refusée, tant que la personne peut encore toucher « J'avais le même sens ». La réponse attend sa décision en mémoire.
+- **Décidée** : une ligne `^`, jugée par la personne, sans erreur au carnet.
+- **Pas décidée** : une ligne d'échec. Elle s'écrit quand on continue, quitte, change de compte, recharge, ferme l'app ou passe à une autre app. Au retour, le bouton a disparu puisque c'est décidé.
+- La ligne porte le jour et l'heure de la réponse, même décidée après minuit.
+- Le format est exactement celui de la version en ligne : `suivi.js` ne change que d'une ligne d'affichage (le détail d'une confusion corrigée) et reçoit `planSemaine`.
+
+Seule perte possible : l'app est tuée net, sans même passer en arrière-plan, pendant que le bouton est affiché. Cette réponse-là n'est pas comptée.
+
+Vérifié par `tests/revue-13.test.mjs` (même milliseconde, minuit, 300 mélanges avec le vrai suivi en ligne, gardé dans `tests/en-ligne/`), par `npm run integration` (huit façons de décider ou de partir) et par `npm run mise-a-jour` (ancien et nouvel onglet ouverts ensemble).
 
 ## Ce qui remplace quoi
 
@@ -51,8 +63,8 @@ Une ancienne version de l'app, sur un autre téléphone, lira le jugement comme 
 
 ## Tests
 
-- `npm test` : 263 tests, dont 10 d'intégration (`tests/integration.test.mjs`) et 11 pour la revue (`tests/revue-13.test.mjs`).
-- `npm run integration` : dans un vrai navigateur, trois élèves virtuels (débutant, intermédiaire, avancé) passent le test puis font trois jours de séances. Puis : erreur qui revient, doubles appuis, sans parler, hors ligne, deux comptes sur deux onglets.
+- `npm test` : 268 tests, dont 10 d'intégration (`tests/integration.test.mjs`) et 16 pour les revues (`tests/revue-13.test.mjs`).
+- `npm run integration` : dans un vrai navigateur, trois élèves virtuels (débutant, intermédiaire, avancé) passent le test puis font trois jours de séances. Puis : erreur qui revient, doubles appuis, sans parler, hors ligne, deux comptes sur deux onglets, huit façons de décider ou de partir après « J'avais le même sens », son coupé.
 - `parcours`, `methode`, `epreuves`, `silencieux`, `positionnement` et `mise-a-jour` passent aussi.
 - GitHub lance l'intégration avec Chromium et avec WebKit, le moteur de Safari.
 
