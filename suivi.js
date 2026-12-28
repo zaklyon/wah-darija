@@ -22,8 +22,8 @@ const heure=x=>parseInt(x,36),ordre=(a,b)=>heure(a)-heure(b)||(a<b?-1:a>b?1:0),u
 const joue=(y,x,auj)=>{const[,h,r,g]=x.match(/^([0-9a-z]+)(?:\.[0-9a-z]*)?([+^~*-])(.*)$/),juste='+^*'.includes(r);y.t=Math.max(y.t||0,parseInt(h,36));y.n++;
  if(juste){y.o++;if(!y.j.includes(auj))y.j.push(auj);if(g&&!y.g.includes(g))y.g.push(g);
   // Un seul palier par jour : dix bonnes réponses de suite ne prouvent pas la mémoire à long terme.
-  // Une réponse orale que l'on juge soi-même ne dépasse pas le palier 3, une réponse choisie le palier 2 : reconnaître n'est pas produire.
-  const monte=y.m!==auj||!y.b;y.b=r=='*'?Math.max(3,y.b):Math.min(g=='choix'?Math.max(2,y.b):r=='^'?Math.max(3,y.b):5,y.b+(monte?1:0));if(monte)y.m=auj;y.d=jour(auj,PAS[y.b])}
+  // Une réponse orale que l'on juge soi-même ne dépasse pas le palier 3.
+  const monte=y.m!==auj||!y.b;y.b=r=='*'?Math.max(3,y.b):Math.min(r=='^'?Math.max(3,y.b):5,y.b+(monte?1:0));if(monte)y.m=auj;y.d=jour(auj,PAS[y.b])}
  else if(r=='~')y.d=jour(auj,1);
  else{y.b=Math.max(0,y.b-(y.b>3?2:1));y.d=auj;y.m=''}};
 const rejoue=({z,e})=>{const y={b:z?.b||0,d:z?.d||'',t:z?.t||0,n:z?.n||0,o:z?.o||0,j:[...z?.j||[]],g:[...z?.g||[]],m:z?.m||''};
@@ -58,5 +58,53 @@ const erreur=(w,code,detail,t)=>{if(code&&!['vide','inconnu'].includes(code))mar
 const apaise=(w,code,t)=>{if(w['!'+code]?.n)marqueErreur(w,code,signe(t)+'-')};
 const NOMS={personne:'La personne (je, tu, nous…)',temps:'Le temps du verbe',negation:'La négation ma … ch',genre:'Masculin, féminin, pluriel',article:'L’article el-',ordre:'L’ordre des mots',manque:'Des mots oubliés',forme:'La forme du mot',ailleurs:'Des formes marocaines',sens:'Le sens en français',precis:'La tournure exacte',mot:'Le choix du mot'};
 const faibles=(w,max=4)=>Object.keys(w).filter(k=>k[0]=='!'&&w[k].n>=2).sort((a,b)=>w[b].n-w[a].n).slice(0,max).map(k=>({code:k.slice(1),nom:NOMS[k.slice(1)]||k.slice(1),n:Math.round(w[k].n),c:Object.entries(w[k].c||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}));
-return{PAS,ETATS,NOMS,LIBRES,noter,etat,dues,erreur,apaise,faibles,jour,fusion,range,suivi}})();
+// Date.parse normalise certaines dates impossibles : verifier le retour ISO.
+const dateValide=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d;
+const planSemaine=(w,lecons,auj,budget=10)=>{
+ if(![5,10,15].includes(budget))throw new RangeError('budget');
+ if(!dateValide(auj))throw new RangeError('date');
+ const dates=Array.from({length:7},(_,i)=>jour(auj,i));
+ const fin=dates[6];
+ const ids=new Set();
+ const valid=lecons.filter(l=>{const id=l.id;if(!id||ids.has(id))return false;ids.add(id);return true;});
+ const revs=[];
+ const news=[];
+ valid.forEach((l,idx)=>{
+  const x=w['#'+l.id];
+  if(x&&typeof x.n==='number'&&x.n>0){
+   let d=x.d;
+   if(!dateValide(d))d=auj;
+   revs.push({id:l.id,b:x.b||0,d,idx});
+  } else news.push({id:l.id,idx});
+ });
+ const jours=dates.map(d=>({date:d,minutes:0,activites:[]}));
+ const used=new Set();
+ revs.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.b<b.b?-1:a.b>b.b?1:a.idx-b.idx);
+ const queue=[...revs];
+ let reste=0;
+ for(let i=0;i<7;i++){
+  let rest=budget;
+  while(queue.length&&rest>=2){
+   const r=queue[0];
+   if(r.d>dates[i])break;
+   if(used.has(r.id)){queue.shift();continue;}
+   jours[i].activites.push({id:r.id,type:'revision',minutes:2});
+   jours[i].minutes+=2;
+   rest-=2;
+   used.add(r.id);
+   queue.shift();
+  }
+  if(rest>=5){
+   const n=news.find(n=>!used.has(n.id));
+   if(n){
+    jours[i].activites.push({id:n.id,type:'nouvelle',minutes:5});
+    jours[i].minutes+=5;
+    used.add(n.id);
+   }
+  }
+ }
+ queue.forEach(r=>{if(r.d<=fin&&!used.has(r.id))reste++});
+ return{jours,reste};
+};
+return{PAS,ETATS,NOMS,LIBRES,noter,etat,dues,erreur,apaise,faibles,jour,fusion,range,suivi,planSemaine}})();
 if(typeof module!='undefined')module.exports=WahSuivi;
