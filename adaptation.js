@@ -195,7 +195,7 @@ const remede=(b,{O=outils(),w={},vus=new Set(),audio,connues=[]}={})=>{const id=
  return R};
 
 // ---- Composer : ce que la séance doit travailler, et pourquoi
-const RAISONS={remediation:'une règle à éclaircir',reactivation:'à réveiller, dans une phrase nouvelle',verification:'à vérifier : supposé connu',nouveau:'une nouvelle leçon',progres:'la suite de ta leçon',besoin:'comprendre et s’exprimer avec ce qui est déjà su',defi:'plus exigeant',reprise:'pour te remettre dans le bain',tentative:'la même règle, une autre phrase'};
+const RAISONS={remediation:'une règle à éclaircir',reactivation:'à réveiller, dans une phrase nouvelle',verification:'à vérifier : supposé connu',nouveau:'une nouvelle leçon',progres:'la suite de ta leçon',besoin:'comprendre et s’exprimer avec ce qui est déjà su',defi:'plus exigeant',reprise:'pour te remettre dans le bain',tentative:'la même règle, une autre phrase',cible:'dans ton carnet d’erreurs'};
 const BESOIN={comprehension:'pour mieux comprendre',expression:'pour t’exprimer avec ce que tu sais'};
 const pret=(p,id)=>(AVANT[id]||[]).every(a=>p.lecons[a].th>=1.6||p.lecons[a].haut>=2);
 const enCours=(p,type)=>{const l=E.LECONS.filter(l=>l.type==type),f=x=>p.lecons[x.id],cours=l.filter(x=>f(x).preuve&&f(x).haut<3).sort((a,b)=>f(b).jours-f(a).jours||f(b).haut-f(a).haut),neuf=l.filter(x=>!f(x).preuve&&f(x).th<2.5&&pret(p,x.id)).slice(0,2);
@@ -234,7 +234,12 @@ const intentions=(p,{taille,plan,O})=>{const I=[],pris=new Set(),sait=E.LECONS.f
    l=(c=='comprehension'?O.mele(base.filter(x=>x.e>=Math.min(comp-1.5,3))).concat(base).slice(0,2):[...actif.slice(0,2),...(actif.length<2?base.filter(x=>!f(x).preuve).slice(0,2-actif.length):[]),...O.mele(base.filter(x=>f(x).haut>=4.2)).slice(0,actif.length?1:3)]).map(x=>x.id);if(!l.length)l=enCours(p,'G').slice(0,1).map(x=>x.id)}
   l=[...new Set(l)];for(let i=0;i<parts[c]&&l.length;i++){const id=l[TYPE[c]?i%2==1&&l.length>1?1:0:i%l.length],x=p.lecons[id];I.push({raison:!x.preuve?'nouveau':!TYPE[c]?'besoin':x.th>=4?'defi':'progres',lecon:id,competence:c})}}
  return I};
-const materialise=(i,p,ctx)=>{const{O,w,audio,vus,perso,muet}=ctx,l=E.PAR[i.lecon],x=p.lecons[i.lecon],type=i.competence,c=p.competences,opt={O,w,audio,vus,perso},m0=i.marche??marcheDe(p,i.lecon,type),bonus=ctx.appui[i.lecon]||0;let q=null;
+// Seulement ce que le planning a prévu : deux questions par révision, cinq pour une nouvelle leçon
+const intentionsPlan=(p,l)=>l.filter(a=>E.PAR[a?.id]).flatMap(a=>{const x=p.lecons[a.id],sait=a.type=='revision'&&x.preuve&&x.haut>=2.5;return Array.from({length:a.type=='revision'?2:5},()=>sait?{raison:p.reprise?'reprise':'reactivation',lecon:a.id}:{raison:x.preuve?'progres':'nouveau',lecon:a.id,competence:DE[E.PAR[a.id].type]})});
+// Le carnet d'erreurs : la règle qui coince, d'abord là où la personne s'est trompée, puis dans les autres leçons qui la travaillent
+const intentionsCible=(p,{code,lecons},n)=>{const L1=lecons.filter(i=>E.PAR[i]),c=p.confusions.find(c=>c.code==code),l=c?.lecons.find(i=>L1.includes(i))||(L1.includes(PORTE[code])?PORTE[code]:L1[0]);if(!l)return[];const I=REGLES.has(code)?[{raison:'remediation',blocage:{lecon:l,code,detail:c?.detail||'',n:c?.n||1}}]:[],suite=[l,...L1.filter(i=>i!=l)].slice(0,4);
+ const deja=I.length;for(let k=0;k<n-4*deja;k++){const id=suite[(k+deja)%suite.length];I.push({raison:'cible',lecon:id,vise:code,competence:code=='sens'?'comprehension':DE[E.PAR[id].type]})}return I};
+const materialise=(i,p,ctx)=>{const{O,w,audio,vus,perso,muet}=ctx,l=E.PAR[i.lecon],x=p.lecons[i.lecon],type=i.competence,c=p.competences,opt={O,w,audio,vus,perso,...(i.vise&&REGLES.has(i.vise)?{accepte:q=>E.points(q).includes(i.vise)||!!q.voisins?.some(v=>v.code==i.vise)}:{})},m0=i.marche??marcheDe(p,i.lecon,type),bonus=ctx.appui[i.lecon]||0;let q=null;
  const m=entre(m0+(ctx.pousse[i.lecon]||0)+ctx.global,0,5),aide=aideDe(m,bonus);
  // Réactiver : jamais l'exercice d'origine. Une conversation, un verbe d'une autre leçon, ou deux idées reliées
  if(['reactivation','reprise','verification'].includes(i.raison)){const cible=i.raison=='reprise'?ctx.reussi.has(i.lecon)?Math.max(3.4,m):entre(m-.4,1.5,3):Math.max(3,m),autres=E.LECONS.filter(y=>y.id!=i.lecon&&p.lecons[y.id].haut>=2).map(y=>y.id),e=c.expression.niveau;
@@ -245,16 +250,19 @@ const materialise=(i,p,ctx)=>{const{O,w,audio,vus,perso,muet}=ctx,l=E.PAR[i.leco
  else if(type=='comprehension'){const n=c.comprehension.niveau;q=question(i.lecon,n<1?0:1,{...opt,genres:n<1?['choix']:n<2.2?['sens','ecoute','choix']:['sens','ecoute','dictee'],aide:aideDe(n,bonus)})||question(i.lecon,1,{...opt,genres:n<2.2?['sens','choix']:['sens']})}
  else if(type=='expression')q=question(i.lecon,Math.max(2,m),{...opt,genres:m<2.6?['tuiles','trou']:m<3.6?['sujet','nie','temps','trou','tuiles']:m<4.5?['trad','corrige','sujet']:['trad','construis','enchaine','situation'],aide})||question(i.lecon,Math.max(2,m),{...opt,aide});
  else q=question(i.lecon,m,{...opt,aide});
+ // Aucune phrase de cette leçon ne travaille la règle à cette marche : on prend la leçon telle quelle
+ if(!q&&i.vise)q=question(i.lecon,m,{O,w,audio,vus,perso,aide});
  if(!q)return null;
  // Dire à voix haute : seulement quand on sait déjà produire, et jamais comme preuve
  if(!q.forme&&q.sens=='dz'&&!muet&&(type=='expression'?m>=3.6:m>=4)&&!['dictee','corrige'].includes(q.genre)&&O.un([0,0,1]))q.forme='voix';
  return{...q,lecon:q.lecon||i.lecon,raison:i.raison,competence:type||DE[l.type],pourquoi:i.raison=='besoin'?BESOIN[type]:i.raison=='progres'&&x.th>=3?'pour consolider':RAISONS[i.raison]}};
 
 // ---- Une séance qui s'ajuste
-const ouvrir=({w={},auj=new Date().toISOString().slice(0,10),niveau,plan,taille,audio,muet=false,hasard=Math.random,vus=[]}={})=>{const O=outils(hasard),pl=lirePlan(plan,auj),p=profil(w,auj,{niveau}),n=entre(taille||pl?.taille||12,3,30),ctx={O,w,audio,muet,vus:new Set(vus.map(net)),perso:p.confusions.filter(c=>c.code=='personne').map(c=>c.detail),appui:p.reprise?Object.fromEntries(E.LECONS.map(l=>[l.id,1])):{},pousse:{},reussi:new Set(),global:0};
+const ouvrir=({w={},auj=new Date().toISOString().slice(0,10),niveau,plan,seulement,cible,taille,audio,muet=false,hasard=Math.random,vus=[]}={})=>{const O=outils(hasard),pl=lirePlan(plan,auj),p=profil(w,auj,{niveau}),etroit=seulement?.length||cible,n=entre(taille||(seulement?.length?seulement.reduce((s,a)=>s+(a.type=='revision'?2:5),0):pl?.taille)||12,2,30),ctx={O,w,audio,muet,vus:new Set(vus.map(net)),perso:p.confusions.filter(c=>c.code=='personne').map(c=>c.detail),appui:p.reprise?Object.fromEntries(E.LECONS.map(l=>[l.id,1])):{},pousse:{},reussi:new Set(),global:0};
  const file=[],fait=[],fautes={},parRegle={},remedies=new Set(),connues=E.LECONS.filter(l=>p.lecons[l.id].haut>=2).map(l=>l.id);let ajout=0,rendue=null,manque=0,secours=30,stop=null;
+ const permis=etroit?(seulement?.length?seulement.map(a=>a.id):cible.lecons).filter(i=>E.PAR[i]):null;
  const prepare=b=>{remedies.add(b.code+b.lecon);return remede(b,{O,w,vus:ctx.vus,audio,connues}).map(q=>({q:{...q,competence:DE[E.PAR[q.lecon].type],pourquoi:RAISONS.remediation}}))};
- {const I=intentions(p,{taille:n,plan:pl,O}),R=I.filter(i=>i.blocage).flatMap(i=>prepare(i.blocage));let A=I.filter(i=>!i.blocage);
+ {const I=seulement?.length?intentionsPlan(p,seulement):cible?intentionsCible(p,cible,n):intentions(p,{taille:n,plan:pl,O}),R=I.filter(i=>i.blocage).flatMap(i=>prepare(i.blocage));let A=I.filter(i=>!i.blocage);
   // Une compétence qui n'a encore aucune leçon ouverte laisse sa place : on la rend aux autres
   manque=Math.max(0,n-A.length-R.length);
   // Commencer par une chose sûre, alterner les leçons, finir par le plus libre
@@ -262,17 +270,17 @@ const ouvrir=({w={},auj=new Date().toISOString().slice(0,10),niveau,plan,taille,
   file.push(...[sur,...L1,fin].filter(Boolean).map(i=>({i})));if(R.length){file.splice(1,0,...R.slice(0,2));file.splice(Math.min(file.length,5),0,...R.slice(2,3));file.push(...R.slice(3))}}
  const troisieme=q=>{const d=fait.slice(-2).map(x=>x.q);return d.length==2&&d.every(x=>sorteDe(x)==sorteDe(q)&&x.lecon==q.lecon)},monotone=q=>{const d=fait.slice(-2).map(x=>x.q);return d.length==2&&d.every(x=>sorteDe(x)==sorteDe(q)&&x.lecon==q.lecon)||fait.filter(x=>sorteDe(x.q)==sorteDe(q)&&x.q.lecon==q.lecon&&(x.q.h==q.h)).length>=3};
  // Une leçon ne prend jamais plus d'un tiers de la séance, remédiation à part : au-delà, on récite
- const place=Math.max(3,Math.round(n*.34)),servies={},pleine=x=>{const id=x.q?.lecon||x.i.lecon,r=x.q?.raison=='remediation';return(servies[id]||0)>=place+(r?1:0)&&!(p.reprise&&!x.q)};
+ const place=etroit?n:Math.max(3,Math.round(n*.34)),servies={},pleine=x=>{const id=x.q?.lecon||x.i.lecon,r=x.q?.raison=='remediation';return(servies[id]||0)>=place+(r?1:0)&&!(p.reprise&&!x.q)};
  const prochaine=()=>{if(rendue)return rendue;while(file.length){const x=file.shift();if(pleine(x)){// Comprendre ou s'exprimer peut se faire avec une autre leçon déjà vue
    const l=x.i?.competence&&!TYPE[x.i.competence]&&E.LECONS.filter(l=>l.type!='V'&&p.lecons[l.id].preuve&&p.lecons[l.id].haut>=1.5&&(servies[l.id]||0)<place);if(l?.length)x.i={...x.i,lecon:O.un(l).id};else{if(!x.q?.encore)manque++;continue}}let q=x.q||null;if(!q)for(let k=0;k<6;k++){q=materialise(x.i,p,ctx);if(q&&!monotone(q))break}if(!q||!x.q&&secours>0&&troisieme(q)){manque++;continue}ctx.vus.add(net(q.modele.dz));ctx.vus.add(net(q.ok[0]));servies[q.lecon]=(servies[q.lecon]||0)+1;return rendue=q}
   // Un tirage impossible (leçon épuisée, pas de vrais sosies) ne raccourcit pas la séance
-  if(manque>0&&secours-->0){manque--;const l=[...enCours(p,'G'),...enCours(p,'C'),...enCours(p,'V')].filter(x=>(servies[x.id]||0)<place&&(p.lecons[x.id].preuve||pret(p,x.id))),autre=l.filter(x=>x.id!=fait.at(-1)?.q.lecon);if(l.length){const x=O.un(autre.length?autre:l);file.push({i:{lecon:x.id,raison:p.lecons[x.id].preuve?'progres':'nouveau',competence:DE[x.type]}});return prochaine()}}
+  if(manque>0&&secours-->0){manque--;const l=(permis&&!stop?permis.map(i=>E.PAR[i]):[...enCours(p,'G'),...enCours(p,'C'),...enCours(p,'V')]).filter(x=>(servies[x.id]||0)<place&&(permis||p.lecons[x.id].preuve||pret(p,x.id))),autre=l.filter(x=>x.id!=fait.at(-1)?.q.lecon);if(l.length){const x=O.un(autre.length?autre:l);file.push({i:{lecon:x.id,raison:p.lecons[x.id].preuve?'progres':'nouveau',competence:DE[x.type]}});return prochaine()}}
   return null};
  // Un double appui, une réponse en retard, une copie : seule la question affichée compte, et une seule fois
  const active=q=>!!q&&q===rendue,PERIME=()=>({perime:true,juste:null,explication:null,arret:null,suivi:{noter:[],reponse:null,erreur:null,apaise:[]}});
  const passer=q=>active(q)&&(rendue=null,true);
- // z vient de correction.js. x : {aide: a demandé un indice, oral: s'est jugé soi-même, choix: a choisi parmi des réponses}
- const repondre=(q,z,x={})=>{if(!active(q)||!z)return PERIME();const l=E.PAR[q.lecon],juste=!!z.juste&&!x.aide,presque=!!(z.presque||z.juste&&x.aide),genre=x.oral?'oral':x.choix||q.forme=='choix'?'choix':q.forme=='tuiles'?'tuiles':q.genre,v=voisinDe(q,z),detail=['personne','temps','genre','negation'].includes(z.code)?v?.detail||'':'',code=z.juste?'':z.code||'';rendue=null;
+ // z vient de correction.js. x : {aide: a demandé un indice, oral: s'est jugé soi-même, choix: a choisi parmi des réponses, ecrit: a préféré écrire au lieu de choisir}
+ const repondre=(q,z,x={})=>{if(!active(q)||!z)return PERIME();const l=E.PAR[q.lecon],juste=!!z.juste&&!x.aide,presque=!!(z.presque||z.juste&&x.aide),genre=x.oral?'oral':x.choix||q.forme=='choix'&&!x.ecrit?'choix':q.forme=='tuiles'?'tuiles':q.genre,v=voisinDe(q,z),detail=['personne','temps','genre','negation'].includes(z.code)?v?.detail||'':'',code=z.juste?'':z.code||'';rendue=null;
   fait.push({q,juste,presque,code,aide:!!x.aide});if(z.juste)ctx.reussi.add(q.lecon);const a={juste,presque,genre,oral:x.oral,fautes:code?[{code,detail}]:[]},le=p.lecons[q.lecon],P=Object.fromEntries(IDS.map(i=>[i,{th:p.competences[i].niveau,n:p.competences[i].preuves}])),y={th:le.th,n:le.n};compte(P,l.type,y,{...a,genre:genre=='conversation'&&q.sorte?q.sorte:genre},l.e);for(const i of IDS)p.competences[i].niveau=P[i].th;le.th=y.th;le.n=y.n;
   // Deux réussites sans aide : un cran d'aide en moins, puis une marche de plus. Un échec rend l'aide
   // Le bon réglage : réussir environ trois fois sur quatre. En dessous de la moitié on s'épuise, à tous les coups on n'apprend rien
@@ -301,5 +309,10 @@ const pourPlanning=(w,auj,{niveau,jours=7}={})=>{const p=profil(w,auj,{niveau}),
  for(let j=0;j<jours;j++){const d=K.jour(auj,j);for(const x of E.LECONS){const s=w?.['#'+x.id];if(s?.n&&s.d&&(j?s.d==d:s.d<=d)&&p.lecons[x.id].haut>=2)met(x.id,p.reprise?'reprise':'reactivation',d,2,2)}}
  for(const t of['C','G','V']){const x=enCours(p,t).filter(x=>p.lecons[x.id].haut<3)[0];if(x)met(x.id,p.lecons[x.id].preuve?'progres':'nouveau',null,5,3-Math.min(1,Math.max(0,3-p.competences[DE[t]].niveau)/3))}
  return{competences:p.competences,traits:p.traits,reprise:p.reprise,propositions:l.sort((a,b)=>a.priorite-b.priorite||((a.jour||'9')<(b.jour||'9')?-1:1))}};
-return{COMPETENCES,MARCHES,RAISONS,AVANT,PORTE,profil,ouvrir,composer,question,expliquer,nouvelleTentative,remede,pourPlanning,lirePositionnement,lirePlan,journal,outils,sorteDe,DUR,PLAFOND,enchaine,situation,croise}})();
+// L'ordre des nouvelles leçons pour le planning : ce que le test de niveau suppose connu passe à la fin. Sans test, l'ordre du cours
+const ordre=(w,auj,{niveau}={})=>{if(!lirePositionnement(niveau))return[...E.LECONS];const p=profil(w,auj,{niveau}),su=l=>!p.lecons[l.id].preuve&&p.lecons[l.id].th>=2.5;return[...E.LECONS.filter(l=>!su(l)),...E.LECONS.filter(su)]};
+// Ce que la séance du jour va travailler, en quelques mots : pour l'accueil
+const apercu=(w,auj,{niveau,plan}={})=>{const p=profil(w,auj,{niveau}),pl=lirePlan(plan,auj),neuve=pl?.lecons.find(i=>!p.lecons[i].preuve),cours=['G','C','V'].flatMap(t=>enCours(p,t)).filter(l=>p.lecons[l.id].preuve&&p.lecons[l.id].haut<3).sort((a,b)=>p.lecons[a.id].jours-p.lecons[b.id].jours)[0],id=neuve||cours?.id||enCours(p,'G')[0]?.id||E.LECONS[0].id;
+ return{lecon:id,neuf:!p.lecons[id].preuve,revoir:pl?pl.revisions.length:0,regle:p.reprise?null:p.blocages[0]||null,reprise:p.reprise,teste:!!lirePositionnement(niveau)}};
+return{ordre,apercu,COMPETENCES,MARCHES,RAISONS,AVANT,PORTE,profil,ouvrir,composer,question,expliquer,nouvelleTentative,remede,pourPlanning,lirePositionnement,lirePlan,journal,outils,sorteDe,DUR,PLAFOND,enchaine,situation,croise}})();
 if(typeof module!='undefined')module.exports=WahAdaptation;

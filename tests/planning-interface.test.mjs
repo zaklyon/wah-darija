@@ -6,6 +6,8 @@ import S from '../suivi.js';
 import E from '../exercices.js';
 import L from '../langue.js';
 import M from '../methode.js';
+import A from '../adaptation.js';
+import T from '../positionnement.js';
 const source=fs.readFileSync(new URL('../seance.js',import.meta.url),'utf8');
 const DATE='2026-12-28';
 const IDS=E.LECONS.map(l=>l.id);
@@ -19,10 +21,12 @@ const fixture=(w={},real=false)=>{
  const K={...S,planSemaine(...args){planCalls.push(args[3]);return S.planSemaine(...args)}};
  const CAT={...E,serie(ids,nivs,opts){series.push(copy({ids,nivs}));return real?E.serie(ids,nivs,opts):ids.map(id=>({lecon:id,sens:'fr',genre:'trad'}))}};
  const EP={creer:()=>({clic:()=>0}),habille:x=>{dressed++;return x}};
- const ctx=vm.createContext({WahExercices:CAT,WahLangue:L,WahSuivi:K,WahCorrection:{},WahEpreuves:EP,METHODE:M});
+ // Depuis l'intégration, c'est adaptation.js qui choisit les questions : on note ce que la séance lui demande, et il répond pour de vrai
+ const AD={...A,ouvrir(x){if(x.seulement)series.push({ids:x.seulement.flatMap(a=>Array(a.type==='revision'?2:5).fill(a.id))});return A.ouvrir(x)}};
+ const ctx=vm.createContext({WahAdaptation:AD,WahPositionnement:T,WahExercices:CAT,WahLangue:L,WahSuivi:K,WahCorrection:{},WahEpreuves:EP,METHODE:M});
  vm.runInContext(source,ctx);
  const o={$,esc,svg:()=>'',foot:()=>{},can:()=>false,sonActif:()=>false,muetB:()=>'<button data-muet=1>Je ne peux pas parler</button>',
- etat:()=>state,jour:()=>date,ouvre:q=>opened.push(copy(q)),
+ etat:()=>state,jour:()=>date,ouvre:q=>opened.push(q),
  garde:()=>{throw Error('ecriture prematurée')},gagne:()=>{throw Error('points prématurés')}};
  ctx.o=o;
  const seance=vm.runInContext('WahSeance.creer(o)',ctx);
@@ -64,9 +68,12 @@ test('Interface : budget modifie les vraies activites',()=>{
 test('Interface : lancement du jour avec niveaux et moteur existant',()=>{
  const w={['#'+IDS[0]]:seen(DATE,4)};
  const f=fixture(w);f.render();assert.equal(f.click({planLancer:''}),1);
- assert.deepEqual(f.series.at(-1),{ids:idsFor(planned(w)),nivs:[4,4,0,0,0,0,0]});
- assert.equal(f.opened[0].kind,'meth');assert.deepEqual(f.opened[0].fait,[]);
- assert.equal(f.dressed(),1);
+ assert.deepEqual(f.series.at(-1),{ids:idsFor(planned(w))});
+ const Q=f.opened[0];assert.equal(Q.kind,'meth');assert.equal(Q.fait.length,0);assert.equal(Q.titre,'Planning du jour');
+ // Toute la séance, question après question : seulement les leçons prévues, et le bon nombre
+ const vues=[];for(let q=Q.ex[0];q;q=Q.moteur.prochaine()){vues.push(q.lecon);Q.moteur.repondre(q,{juste:true})}
+ assert.equal(vues.length,7);assert.deepEqual([...new Set(vues)].sort(),[...new Set(idsFor(planned(w)))].sort());
+ assert.equal(vues.filter(i=>i===IDS[0]).length,2);
 });
 test('Interface : pas d ouverture de seance vide',()=>{
  const w=Object.fromEntries(IDS.map(id=>['#'+id,seen('2027-01-20')]));

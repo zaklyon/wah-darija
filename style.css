@@ -125,7 +125,7 @@ nav button svg{width:23px;height:23px}nav button[aria-current=true]{color:var(--
  .li .m{overflow-wrap:anywhere}.li .tag{font-size:11px}
 }
 /* Préparation orale */
-.eyebrow{font-size:13px;color:var(--link);font-weight:600;margin:0 0 8px}
+.eyebrow{font-size:13px;color:var(--link);font-weight:600;margin:0 0 8px}.eyebrow .pq{display:block;font-weight:400;color:var(--mute)}.appui p{margin:0}.appui p+p,.appui table+p{margin-top:8px}.face{margin:0}.ret .face{margin:10px 0 12px}
 .warmup,.choices{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .warmup button,.choices button{flex:1 1 124px;font-size:14px;padding:10px 6px;border-radius:12px}
 .warmup button{display:flex;align-items:center;gap:7px;justify-content:center;color:var(--link)}

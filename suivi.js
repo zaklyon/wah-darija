@@ -32,7 +32,7 @@ const rejoue=({z,e})=>{const y={b:z?.b||0,d:z?.d||'',t:z?.t||0,n:z?.n||0,o:z?.o|
 const borne=(k,e)=>{const[J,N]=BORNES[k[0]]||BORNES['#'];return Object.fromEntries(Object.keys(e).sort().slice(-J).map(j=>[j,e[j].slice(-N)]))};
 // ---- Confusions : {n, c: couples confondus, t} se rejoue de la même façon. e = ['heure+couple' ou 'heure-' quand le point est réussi]
 const rejoueErreur=({z,e})=>{let n=z?.n||0,t=z?.t||0;const c={...z?.c||{}};
- for(const x of e){const i=x.search(/[+-]/),k=x.slice(i+1);t=Math.max(t,heure(x));if(x[i]=='+'){n++;if(k)c[k]=(c[k]||0)+1}else n=Math.max(0,n-.5)}
+ for(const x of e){const i=x.search(/[+-]/),k=x.slice(i+1);t=Math.max(t,heure(x));if(x[i]=='+'){n++;if(k)c[k]=(c[k]||0)+1}else{n=Math.max(0,n-.5);if(!n)for(const d in c)delete c[d]}}
  return{n,c:Object.fromEntries(Object.entries(c).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).slice(0,8)),t,e,...(z?{z}:{})}};
 // ---- Format d'avant : ce qui était acquis devient le point de départ
 const range=(k,x)=>{if(!x||x.e)return x;const{b,d,t,n,o,j,g,m,c}=x;return k[0]=='!'?rejoueErreur({z:{n:n||0,c:c||{},t:t||0},e:[]}):rejoue({z:{b:b||0,d:d||'',t:t||0,n:n||0,o:o||0,j:[...j||[]].sort(),g:[...g||[]].sort(),m:m||''},e:{}})};
