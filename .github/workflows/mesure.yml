@@ -1,0 +1,17 @@
+name: mesure-fermeture
+on:
+  push:
+    branches: [claude/mesure-fermeture]
+permissions: {contents: read}
+jobs:
+  mesure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - run: node mesure.mjs webkit
+      - run: node mesure.mjs chromium
