@@ -28,10 +28,10 @@ test('débutant total : 24 questions accessibles, pas de fausse maîtrise',()=>{
  assert.equal(r.domaines.find(d=>d.id==='ecoute').niveau,null);
  assert.ok(r.lecons.every(id=>E.PAR[id].e<=1));
 });
-test('avancé : deux bonnes réponses par palier, les 30 questions',()=>{
+test('avancé : exploration rapide puis confirmation, les 30 questions',()=>{
  const {r,questions}=simule(()=>true,{audio:true});
  assert.equal(questions.length,30);
- for(const d of r.domaines){assert.equal(d.niveau,3,d.nom);assert.deepEqual(questions.filter(x=>x.domaine===d.id).map(x=>x.bande),[0,0,1,1,2,2]);assert.equal(d.ok,6)}
+ for(const d of r.domaines){assert.equal(d.niveau,3,d.nom);assert.deepEqual(questions.filter(x=>x.domaine===d.id).map(x=>x.bande),[0,1,2,2,2,2]);assert.equal(d.ok,6)}
 });
 test('comprend sa famille mais ne produit pas : profils séparés, même avec une oreille parfaite',()=>{
  const {r}=simule(a=>a.domaine==='ecoute',{audio:true});
@@ -100,5 +100,39 @@ test('régression : les phrases avancées avec consigne française restent dispo
   const {p,r,questions}=simule(()=>true,{audio:true});
   assert.equal(questions.length,p.limite);
   const x=r.domaines.find(d=>d.id==='expression');assert.equal(x.niveau,3);assert.equal(x.n,6);
+ }
+});
+
+test('les 64 séquences : 90 % de réussite permet au moins 90 % de repères avancés',()=>{
+ let proba=0,quatre=0,bases=0;
+ for(let m=0;m<64;m++){
+  const d={bande:0,echecs:0},preuves=[];
+  for(let i=0;i<6;i++){
+   const juste=!!(m&(1<<i));
+   preuves.push({bande:d.bande,juste});P.avance(d,juste);
+  }
+  const n=preuves.filter(e=>e.juste).length,niveau=P.estime(preuves);
+  if(niveau===3)proba+=.9**n*.1**(6-n);
+  if(n===4){quatre++;if(niveau>=2)bases++}
+  if(niveau===3)assert.ok(preuves.filter(e=>e.bande===2&&e.juste).length>=2);
+  if(n===0)assert.equal(niveau,0);
+ }
+ assert.ok(proba>=.90,proba);
+ assert.equal(quatre,15);assert.ok(bases>=14,bases);
+});
+test('les preuves aux paliers supérieurs comptent, sans inventer des réussites avancées',()=>{
+ assert.equal(P.estime([{bande:0,juste:true}]),null);
+ assert.equal(P.estime([0,1,2,2,2,2].map((b,i)=>({bande:b,juste:i!==3}))),3);
+ assert.equal(P.estime([0,1,2,2,2,1].map((b,i)=>({bande:b,juste:i<2||i===5}))),2);
+});
+test('être/avoir : seules les formes ambiguës sans complément sont exclues',()=>{
+ for(const [lecon,fr,ok] of [
+  ['ra','Il est',false],['ra','Vous êtes',false],['ra','Tu n’es pas (homme)',false],
+  ['ra','Il est malade',true],['avoir','Il a',false],['avoir','Je n’ai pas',false],
+  ['avoir','Il a deux frères',true],['poss','Ma maison',true],['pers','lui',true]
+ ])assert.equal(P.contexte({lecon,modele:{fr}}),ok,fr);
+ for(let i=0;i<30;i++){
+  const {questions}=simule(()=>false);
+  assert.ok(questions.every(a=>P.contexte(a.q)));
  }
 });

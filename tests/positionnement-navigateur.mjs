@@ -40,11 +40,13 @@ try{
  await p.locator('#pos-valide').click();assert.match(await p.locator('#pos-msg').innerText(),/Écris une réponse/);
  await p.locator('#pos-rep').fill('<img src=x onerror=alert(1)>');
  await p.locator('#pos-rep').press('Enter');
- assert.match(await p.locator('#ex h2').innerText(),/Réponse prise en compte/);
- await p.locator('[data-pos=suivant]').click();
+ assert.equal(await p.locator('#position-rep').getAttribute('data-pos-id'),'2');
+ assert.equal(await p.locator('[data-pos=suivant]').count(),0);
+ // Un deuxième submit périmé n'avance pas le diagnostic.
+ await p.evaluate(()=>{const f=document.createElement('form');f.id='position-rep';f.dataset.posId='1';document.body.appendChild(f);f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));f.remove()});
+ assert.equal(await p.locator('#position-rep').getAttribute('data-pos-id'),'2');
  for(let i=1;i<24;i++){
   await p.locator('[data-pos=passe]').click();
-  await p.locator('[data-pos=suivant]').click();
  }
  assert.match(await p.locator('#ex h2').innerText(),/Ton profil/);
  assert.match(await p.locator('#ex').innerText(),/24 réponses évaluées/);
@@ -65,7 +67,6 @@ try{
    if(audio===1){await p.locator('#pos-rep').fill('bonjour');await p.locator('#pos-valide').click();assert.match(await p.locator('#pos-msg').innerText(),/Écoute la phrase/);await p.locator('[data-pos=ecouter]').click()}
    await p.locator('[data-pos=inaudible]').click();
   }else await p.locator('[data-pos=passe]').click();
-  await p.locator('[data-pos=suivant]').click();
  }
  assert.equal(audio,6);assert.match(await p.locator('#ex').innerText(),/Compréhension orale\s+Non évalué/);
  await p.locator('[data-pos=fin]').click();await ferme(p);sortie('écoute lancée, indisponibilité sans pénalité, 30 questions');

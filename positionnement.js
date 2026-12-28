@@ -22,7 +22,30 @@ const WahPositionnement=(()=>{
  const audioQuestions=(b,can)=>candidats('ecoute',b).flatMap(l=>(l.type==='V'?(l.mots||[]).map(m=>[m[3],m[4],m[5]]):l.ex||[]).filter(x=>x[0]&&x[1]&&x[2]&&can(x[1])).map(([dz,ar,fr])=>({
   lecon:l.id,genre:'ecoute',sens:'fr',h:'Que veut dire cette phrase ?',lu:{audio:ar},ok:[dz],fr:[fr],ar,voisins:[],modele:{dz,ar,fr}
  })));
- const valide=(id,q)=>q&&q.sens==='dz'&&q.ok?.length&&q.modele?.dz&&q.lu&&!q.lu.audio&&!q.lu.morceaux&&(
+ // Dans le diagnostic, le titre de la leçon ne donne pas le contexte.
+ // Écarter uniquement les formes nues de être/avoir, pas les groupes courts
+ // complets comme « ma maison » ou les pronoms indépendants.
+ const contexte=q=>{
+  const fr=norm(q?.modele?.fr).replace(/[’]/g,"'").replace(/\s*\([^)]*\)\s*$/,'');
+  if(q?.lecon==='ra')return !/^(je suis|tu es|il est|elle est|nous sommes|vous êtes|ils sont|je ne suis pas|tu n'es pas|il n'est pas|elle n'est pas|nous ne sommes pas|vous n'êtes pas|ils ne sont pas)$/.test(fr);
+  if(q?.lecon==='avoir')return !/^(j'ai|tu as|il a|elle a|nous avons|vous avez|ils ont|je n'ai pas|tu n'as pas|il n'a pas|elle n'a pas|nous n'avons pas|vous n'avez pas|ils n'ont pas)$/.test(fr);
+  return true;
+ };
+ // Explorer plus vite les difficultés élevées ; une erreur seule ne fait pas redescendre.
+ const avance=(d,juste)=>{
+  if(juste){d.bande=Math.min(2,d.bande+1);d.echecs=0}
+  else if(++d.echecs>=2){d.bande=Math.max(0,d.bande-1);d.echecs=0}
+ };
+ // Un palier peut être étayé par des réponses à ce palier ou à des paliers
+ // plus difficiles. Deux réussites et 60 % minimum ; ne pas prétendre à une maîtrise.
+ const estime=preuves=>{
+  if(preuves.length<2)return null;
+  const solide=l=>{const ok=l.filter(e=>e.juste).length;return ok>=2&&ok/l.length>=.6};
+  let niveau=0;
+  for(let b=0;b<3;b++)if(solide(preuves.filter(e=>e.bande===b))||solide(preuves.filter(e=>e.bande>=b)))niveau=b+1;
+  return niveau;
+ };
+ const valide=(id,q)=>q&&contexte(q)&&q.sens==='dz'&&q.ok?.length&&q.modele?.dz&&q.lu&&!q.lu.audio&&!q.lu.morceaux&&(
   id==='expression'?q.genre==='trad'&&(q.lu.fr||q.lu.cue)&&norm(q.ok[0]).split(' ').length>=2:
   id==='conjugaison'?q.o?.v&&['conj','sujet','temps','nie','trou','trad','corrige'].includes(q.genre):
   id==='vocabulaire'?['mot','trou','trad'].includes(q.genre):['trad','conj','trou','corrige','sujet','nie','temps'].includes(q.genre)
@@ -33,7 +56,7 @@ const WahPositionnement=(()=>{
   // L'écoute est facultative ; s'il y a trop peu de phrases sonores à un niveau,
   // ne pas prétendre avoir testé les différents niveaux.
   const avecAudio=ec.every(a=>new Set(a.map(unique)).size>=NB);
-  const domaines=DOMAINES.filter(d=>d.id!=='ecoute'||avecAudio).map(d=>({...d,bande:0,serie:[],preuves:[],absentes:0}));
+  const domaines=DOMAINES.filter(d=>d.id!=='ecoute'||avecAudio).map(d=>({...d,bande:0,echecs:0,preuves:[],absentes:0}));
   return {domaines,ec,avecAudio,hasard,vus:new Set(),position:0,actuelle:null,phase:'questions',ticket:0,limite:domaines.length*NB};
  };
  const question=(p,d)=>{
@@ -66,7 +89,7 @@ const WahPositionnement=(()=>{
   const a=p.actuelle;
   if(!a||a.id!==id||p.phase!=='questions')return false;
   const d=p.domaines.find(d=>d.id===a.domaine),q=a.q;
-  if(indisponible||(passe&&d.id==='ecoute'&&!a.ecoute)){if(d.id!=='ecoute')return false;d.absentes++;d.serie=[]}
+  if(indisponible||(passe&&d.id==='ecoute'&&!a.ecoute)){if(d.id!=='ecoute')return false;d.absentes++;d.echecs=0}
   else{
    if(!passe&&(typeof rep!=='string'||!rep.trim()||rep.length>500))return false;
    // Une écoute non lancée ne constitue pas un essai d'écoute.
@@ -75,12 +98,7 @@ const WahPositionnement=(()=>{
     q.sens==='fr'?C.francais(rep,q):C.darija(rep,{...q,famille});
    const juste=!!z.juste;
    d.preuves.push({lecon:q.lecon,bande:a.bande,juste,code:juste?'':z.code||'sens',rep:passe?'':rep,attendu:q.attendu|| (q.sens==='fr'?q.fr[0]:q.ok[0]),dit:z.dit||'',regle:q.regle||'',question:q.h,stim:q.lu.fr||q.lu.cue||q.lu.dz||''});
-   d.serie.push(juste);
-   if(d.serie.length===2){
-    if(d.serie.every(Boolean))d.bande=Math.min(2,d.bande+1);
-    else if(d.serie.every(x=>!x))d.bande=Math.max(0,d.bande-1);
-    d.serie=[];
-   }
+   avance(d,juste);
   }
   p.actuelle=null;return true;
  };
@@ -91,12 +109,11 @@ const WahPositionnement=(()=>{
   const domaines=DOMAINES.map(d=>{
    const x=p.domaines.find(x=>x.id===d.id),preuves=x?.preuves||[];
    const parNiveau=Array.from({length:3},(_,b)=>{const l=preuves.filter(x=>x.bande===b);return{b,n:l.length,ok:l.filter(x=>x.juste).length}});
-   let niveau=preuves.length<2?null:0;
-   if(niveau!==null)for(const y of parNiveau){if(y.ok>=2&&y.ok/y.n>=2/3)niveau++;else break}
+   const niveau=estime(preuves);
    const erreurs=preuves.filter(x=>!x.juste);
    // Une lacune explicite vaut mieux qu'un palier extrapolé.
    const cible=niveau===null?null:Math.min(niveau,2);
-   const faibles=erreurs.filter(e=>e.bande===cible);
+   const faibles=[...erreurs].sort((a,b)=>a.bande-b.bande);
    const ids=niveau===null?[]:[...new Set([...faibles.map(e=>e.lecon),...candidats(d.id,cible).map(l=>l.id)])].slice(0,2);
    return{id:d.id,nom:d.nom,niveau,parNiveau,n:preuves.length,ok:preuves.filter(x=>x.juste).length,nonEvalue:NB-preuves.length,lecons:ids,erreurs};
   });
@@ -117,10 +134,6 @@ const WahPositionnement=(()=>{
   const affichage=Q=>{
    if(!Q.diagnostic)return intro();
    const p=Q.diagnostic;
-   if(Q.confirmation){
-    entete(compte(p),p.limite);$('ex').innerHTML='<p class="eyebrow">Test de niveau</p><h2 class="tt" tabindex="-1">Réponse prise en compte</h2><p class="but">Tu verras les réponses et les conseils à la fin du test.</p>';
-    foot('<button class="cta" data-pos="suivant">Continuer</button>');$('ex').querySelector('h2')?.focus();return;
-   }
    const a=suivant(p);if(!a)return resultat(p);
    entete(compte(p),p.limite);
    const q=a.q,l=q.lu,oral=a.domaine==='ecoute',d=DOMAINES.find(x=>x.id===a.domaine),num=compte(p)+1;
@@ -128,6 +141,12 @@ const WahPositionnement=(()=>{
    const stim=oral?'':(l.cue?'<p class="ask">'+esc(l.cue)+'</p>':'')+(l.dz?'<p class="ask dzq">'+esc(l.dz)+'</p>':'')+(l.ar&&!l.faux?'<p class="ar arq" lang="ar">'+esc(l.ar)+'</p>':'')+(l.fr?'<p class="ask">'+esc(l.fr)+'</p>':'');
    $('ex').innerHTML='<form class="q" id="position-rep" data-pos-id="'+a.id+'" autocomplete="off"><p class="eyebrow">'+esc(d.nom)+' · '+num+' / '+p.limite+'</p><h2 class="tt" tabindex="-1">'+esc(q.h)+'</h2>'+son+stim+'<label for="pos-rep">'+(q.sens==='fr'?'Ta réponse en français':'Ta réponse en darija')+'</label><input id="pos-rep" class="inp" type="text" maxlength="500" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="'+(q.sens==='fr'?'fr':'ar-Latn')+'" placeholder="'+(q.sens==='fr'?'En français':'En lettres latines ou en arabe')+'"><div class="aides"><button class="skip" type="button" data-pos="passe" data-pos-id="'+a.id+'">Je ne sais pas</button>'+(oral?'<button class="skip" type="button" data-pos="inaudible" data-pos-id="'+a.id+'">Je n’entends pas le son</button>':'')+'</div><p id="pos-msg" role="status"></p></form>';
    foot('<button class="cta" type="submit" form="position-rep" id="pos-valide">Valider ma réponse</button>');
+   if(Q.transition){
+    Q.transition=false;
+    const boutons=[...$('ex').querySelectorAll('[data-pos=passe],[data-pos=inaudible]')];
+    boutons.forEach(b=>b.disabled=true);
+    setTimeout(()=>boutons.forEach(b=>b.disabled=false),250);
+   }
    $('ex').querySelector('h2')?.focus({preventScroll:true});
   };
   const resultat=p=>{
@@ -140,12 +159,12 @@ const WahPositionnement=(()=>{
    foot('<button class="cta" data-pos="fin">Terminer</button>');$('ex').querySelector('h2')?.focus({preventScroll:true});
   };
   const traite=(Q,id,rep,options)=>{
-   if(!Q?.diagnostic||Q.confirmation)return false;
-   if(repond(Q.diagnostic,id,rep,options)){o.tais();Q.confirmation=true;affichage(Q);return true}
+   if(!Q?.diagnostic)return false;
+   if(repond(Q.diagnostic,id,rep,options)){o.tais();Q.transition=true;affichage(Q);return true}
    return false;
   };
   const envoyer=(Q,f)=>{
-   if(!Q?.diagnostic||Q.confirmation)return false;
+   if(!Q?.diagnostic)return false;
    const a=Q.diagnostic.actuelle;if(!a||String(a.id)!==f.dataset.posId)return false;
    const inp=$('pos-rep'),rep=inp?.value||'';
    if(!traite(Q,a.id,rep,{famille:o.famille(a.q)})){$('pos-msg').textContent=a.domaine==='ecoute'&&!a.ecoute?'Écoute la phrase, ou indique que le son est indisponible.':'Écris une réponse, ou passe la question.';inp?.focus()}
@@ -158,14 +177,13 @@ const WahPositionnement=(()=>{
     Q.diagnostic=cree({audio:d.pos==='avec'?o.canAudio:()=>false});affichage(Q);return true;
    }
    if(d.pos==='fin'){o.ferme();return true}
-   if(d.pos==='suivant'){if(Q.confirmation){Q.confirmation=false;affichage(Q)}return true}
    if(d.pos==='lecon'){
     const r=Q.diagnostic&&bilan(Q.diagnostic);
     if(r?.lecons.includes(d.posLecon))o.lecon(d.posLecon);
     return true;
    }
    const p=Q.diagnostic,a=p?.actuelle;
-   if(!a||Q.confirmation||String(a.id)!==d.posId)return true;
+   if(!a||String(a.id)!==d.posId)return true;
    if(d.pos==='ecouter'||d.pos==='lent'){
     if(a.domaine==='ecoute'&&o.canAudio(a.q.lu.audio)&&ecoute(p,a.id)){o.say(a.q.lu.audio,d.pos==='lent');$('pos-son').textContent='Tu peux réécouter ou répondre.'}
     return true;
@@ -175,6 +193,6 @@ const WahPositionnement=(()=>{
   };
   return{montre:affichage,clic,envoie:envoyer};
  };
- return{DOMAINES,NB,bande,candidats,cree,suivant,repond,ecoute,compte,bilan,interfacePour};
+ return{DOMAINES,NB,bande,candidats,contexte,avance,estime,cree,suivant,repond,ecoute,compte,bilan,interfacePour};
 })();
 if(typeof module!='undefined')module.exports=WahPositionnement;
