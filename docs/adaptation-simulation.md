@@ -11,16 +11,16 @@ Fichier produit par `npm run simule:adaptation` : 5 profils, 14 jours, 8 tirages
 
 | Profil | Jour | Réponses justes | Reconnaître | Écrire une phrase | À voix haute | Aide forte | Grammaire | Expression | Remédiation | Ancien réveillé |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Débutant total | 1er | 56 % | 81 % | 0 % | 13 % | 99 % | 51 % | 0 % | 20 % | 0 % |
-| Débutant total | 14e | 68 % | 27 % | 4 % | 11 % | 79 % | 38 % | 25 % | 27 % | 0 % |
-| Utilisateur avancé | 1er | 82 % | 8 % | 60 % | 23 % | 5 % | 37 % | 16 % | 17 % | 21 % |
-| Utilisateur avancé | 14e | 88 % | 7 % | 55 % | 27 % | 3 % | 34 % | 16 % | 11 % | 8 % |
-| Comprend, mais parle difficilement | 1er | 72 % | 23 % | 2 % | 14 % | 84 % | 53 % | 23 % | 22 % | 0 % |
-| Comprend, mais parle difficilement | 14e | 80 % | 11 % | 15 % | 14 % | 44 % | 40 % | 26 % | 18 % | 3 % |
-| Lacunes en grammaire | 1er | 58 % | 18 % | 24 % | 12 % | 59 % | 37 % | 7 % | 43 % | 12 % |
-| Lacunes en grammaire | 14e | 83 % | 14 % | 12 % | 16 % | 42 % | 48 % | 19 % | 19 % | 7 % |
-| Reprise après trois mois | 1er | 52 % | 19 % | 2 % | 16 % | 99 % | 41 % | 1 % | 26 % | 55 % |
-| Reprise après trois mois | 14e | 81 % | 12 % | 18 % | 14 % | 40 % | 30 % | 16 % | 16 % | 13 % |
+| Débutant total | 1er | 53 % | 80 % | 0 % | 15 % | 99 % | 54 % | 3 % | 19 % | 0 % |
+| Débutant total | 14e | 68 % | 28 % | 2 % | 15 % | 78 % | 37 % | 28 % | 22 % | 1 % |
+| Utilisateur avancé | 1er | 82 % | 8 % | 59 % | 23 % | 5 % | 36 % | 17 % | 17 % | 21 % |
+| Utilisateur avancé | 14e | 84 % | 7 % | 50 % | 19 % | 6 % | 44 % | 14 % | 15 % | 12 % |
+| Comprend, mais parle difficilement | 1er | 71 % | 21 % | 2 % | 14 % | 81 % | 52 % | 23 % | 21 % | 0 % |
+| Comprend, mais parle difficilement | 14e | 84 % | 12 % | 17 % | 16 % | 46 % | 38 % | 30 % | 16 % | 3 % |
+| Lacunes en grammaire | 1er | 61 % | 17 % | 22 % | 15 % | 64 % | 37 % | 10 % | 42 % | 12 % |
+| Lacunes en grammaire | 14e | 83 % | 11 % | 18 % | 17 % | 39 % | 48 % | 17 % | 18 % | 9 % |
+| Reprise après trois mois | 1er | 53 % | 20 % | 2 % | 16 % | 99 % | 41 % | 1 % | 26 % | 55 % |
+| Reprise après trois mois | 14e | 84 % | 10 % | 23 % | 17 % | 36 % | 37 % | 20 % | 16 % | 11 % |
 
 « À voix haute » : dit, puis jugé par la personne elle-même ; cela n’est jamais compté comme une preuve. « Aide forte » : règle, exemple ou indice montrés d’office. « Ancien réveillé » : une chose déjà sue, dans une phrase nouvelle.
 
@@ -28,15 +28,15 @@ Fichier produit par `npm run simule:adaptation` : 5 profils, 14 jours, 8 tirages
 
 | Profil | | Réponses justes | À la bonne hauteur | Produire une phrase | Reconnaître |
 |---|---|---|---|---|---|
-| Débutant total | moteur | 64 % | 58 % | 5 % | 43 % |
+| Débutant total | moteur | 63 % | 57 % | 4 % | 44 % |
 | Débutant total | avant | 16 % | 12 % | 43 % | 7 % |
-| Utilisateur avancé | moteur | 85 % | 65 % | 51 % | 8 % |
+| Utilisateur avancé | moteur | 83 % | 64 % | 51 % | 8 % |
 | Utilisateur avancé | avant | 87 % | 62 % | 64 % | 12 % |
-| Comprend, mais parle difficilement | moteur | 80 % | 73 % | 7 % | 14 % |
+| Comprend, mais parle difficilement | moteur | 79 % | 71 % | 6 % | 16 % |
 | Comprend, mais parle difficilement | avant | 57 % | 57 % | 50 % | 7 % |
-| Lacunes en grammaire | moteur | 79 % | 55 % | 20 % | 20 % |
+| Lacunes en grammaire | moteur | 78 % | 55 % | 21 % | 18 % |
 | Lacunes en grammaire | avant | 48 % | 45 % | 61 % | 11 % |
-| Reprise après trois mois | moteur | 67 % | 69 % | 19 % | 14 % |
+| Reprise après trois mois | moteur | 69 % | 69 % | 19 % | 14 % |
 | Reprise après trois mois | avant | 47 % | 50 % | 54 % | 7 % |
 
 « À la bonne hauteur » : l’élève avait entre 40 et 92 % de chances de réussir, ni perdu d’avance ni gagné d’avance. Pour l’utilisateur avancé, le moteur n’apporte presque rien sur ce point : la composition d’avant va déjà droit aux dernières leçons, et c’est le cours qui manque de contenu plus difficile.
@@ -48,12 +48,12 @@ Il oublie le « ch » de la négation et dit « ils » pour « nous ». Part des
 | Jour | Négation, moteur | Négation, avant | Personne, moteur | Personne, avant |
 |---|---|---|---|---|
 | 1er | 27 % | 85 % | 68 % | 70 % |
-| 2e | 12 % | 85 % | 66 % | 70 % |
-| 3e | 5 % | 85 % | 58 % | 70 % |
+| 2e | 12 % | 85 % | 59 % | 70 % |
+| 3e | 8 % | 85 % | 48 % | 70 % |
 | 5e | 5 % | 85 % | 36 % | 70 % |
-| 7e | 5 % | 85 % | 28 % | 70 % |
-| 10e | 5 % | 85 % | 19 % | 70 % |
-| 14e | 5 % | 85 % | 14 % | 70 % |
+| 7e | 5 % | 85 % | 26 % | 70 % |
+| 10e | 5 % | 85 % | 13 % | 70 % |
+| 14e | 5 % | 85 % | 11 % | 70 % |
 
 La baisse dépend de l’hypothèse `APPREND.regle` : une explication ciblée retire un cinquième de la règle fausse. Le modèle ne l’accorde qu’à une explication qui met les deux formes face à face, à un appui ou à un exercice qui vise cette règle, ce que la composition d’avant, simulée ici sans ses reprises, ne donne pas. **Cet écart est donc en partie posé d’avance** ; ce qui est mesuré, c’est que le moteur trouve les deux règles seul et dès les premiers jours.
 
@@ -122,16 +122,16 @@ Vu par le moteur avant la séance : comprend mieux qu’il ne parle. conjugaison
 | 4 | Être, en ce moment | compléter | une nouvelle leçon | ma ranich ____ · Je ne suis pas occupé | mechghoul | juste |
 | 5 | Être, en ce moment | assembler | la même leçon, une autre phrase | Dis-le en darija · Elle n'est pas occupée | ma rahach mechghoula | vide |
 | 6 | Moi, toi, lui | assembler | la même leçon, une autre phrase | On veut dire ceci, mais la phrase en darija ne convient pas. Réécris-la. · mnin nta · D’où es-tu ? (à une femme) | mnin nti | juste |
-| 7 | Je travaille, nous travaillons | changer de personne | une nouvelle leçon | Même phrase, avec « il » · tekketbi briya · Tu écris une lettre (à une femme) | yekteb briya | vide |
-| 8 | Être, en ce moment | choisir | la même leçon, une autre phrase | Dis-le en darija · Elle n'est pas contente | ma rahach fer7ana | juste |
-| 9 | La famille | compléter | une nouvelle leçon | ____ seknet bekri f Mosta · Ma tante a habité à Mosta autrefois | 3amti | vide |
-| 10 | Je travaille, nous travaillons | choisir | la même leçon, une autre phrase | Même phrase, avec « ils / elles » · dayman tecchorbi el-ma · Tu bois toujours de l'eau (à une femme) | dayman yecchorbou el-ma | juste |
-| 11 | Moi, toi, lui | comprendre | une nouvelle leçon | 7na men mosta | Nous, nous sommes de Mosta | juste |
-| 12 | Je travaille, nous travaillons | comprendre | une nouvelle leçon | neggo3dou hna | Nous restons ici | juste |
+| 7 | Être, en ce moment | dire | à dire à voix haute | Tu n'es pas occupé (à un homme) | ma rakch mechghoul | vide |
+| 8 | Je travaille, nous travaillons | assembler | une nouvelle leçon | Ma sœur travaille | khti tekhdem | juste |
+| 9 | Être, en ce moment | choisir | la même leçon, une autre phrase | Dis-le en darija · Elle n'est pas contente | ma rahach fer7ana | juste |
+| 10 | La famille | mot | une nouvelle leçon | Ma tante (sœur du père) | 3amti | inconnu |
+| 11 | Moi, toi, lui | comprendre | une nouvelle leçon | ana wah hiya la | Moi oui, elle non | juste |
+| 12 | Je travaille, nous travaillons | assembler | une nouvelle leçon | Cette phrase contient une erreur. Réécris-la correctement. · dayman ntouma yehder bel-3qel · Vous parlez toujours doucement (à plusieurs) | dayman tehhedrou bel-3qel | juste |
 | 13 | Moi, toi, lui | comprendre | une nouvelle leçon | hiya men mosta | Elle, elle est de Mosta | juste |
-| 14 | La maison | choisir | une nouvelle leçon | Yemma raha f ____ · Ma mère est dans la cuisine | el-kouzina | juste |
-| 15 | La famille | mot | une nouvelle leçon | Le mariage (la fête) | el-3ers | juste |
-| 16 | Je vois, je fais, je vais | assembler | une nouvelle leçon | Ma sœur voit mon père | khti tchouf bouya | juste |
+| 14 | La maison | compléter | une nouvelle leçon | ____ nta3i sghir · Ma chambre est petite | el-bit | vide |
+| 15 | La famille | compléter | une nouvelle leçon | ____ chbaba bezzaf · La mariée est très belle | el-3rousa | inconnu |
+| 16 | Je vois, je fais, je vais | assembler | une nouvelle leçon | Nous allons au marché | nrou7ou lel-souk | juste |
 
 ### Lacunes en grammaire
 
@@ -147,16 +147,17 @@ Vu par le moteur avant la séance : lacunes en grammaire. conjugaison 3,3, gramm
 | 4 | Fatigué, fatiguée, fatigués | assembler | la suite de ta leçon | Ma mère est fatiguée | yemma raha 3ayyana | personne |
 | 5 | J’ai travaillé, elle a compris | assembler | la base de cette règle | Hier, elle a écrit le numéro | el-bare7 ketbet en-nimiro | juste |
 | 6 | J’ai vu, il a dit, nous sommes allés | assembler | la même règle, une autre phrase | Ils n'ont pas eu peur du chien | ma khafouch men el-kelb | negation |
-| 7 | Fatigué, fatiguée, fatigués | choisir | la même règle, une autre phrase | Mon père est inquiet | bouya rah mqelleq | juste |
-| 8 | Se déplacer | compléter | la suite de ta leçon | ____ m3ammra bel-loto · La rue est pleine de voitures | ez-zenqa | juste |
-| 9 | J’ai vu, il a dit, nous sommes allés | assembler | la même règle, une autre phrase | Ils n'ont pas apporté de pain | ma jabouch el-khobz | juste |
-| 10 | J’ai vu, il a dit, nous sommes allés | dire | une règle à éclaircir | Ils n'ont pas fait le ménage | ma darouch el-ménage | negation |
-| 11 | Je travaille, nous travaillons | dire, verbe d’une autre leçon | à réveiller, dans une phrase nouvelle | Chaque jour, ils viennent avec mon frère | koul nhar ydjou m3a khouya | juste |
-| 12 | Quand j’étais petit, je jouais | comprendre | pour mieux comprendre | kounna nerrogdou | Nous dormions | juste |
-| 13 | Ne… pas | assembler | la suite de ta leçon | Dis « il n’y a pas de pain ». | ma kanch el-khobz | precis |
-| 14 | Je suis en train de… | conjuguer | la suite de ta leçon | « Travailler » (khdem) avec ra- (en train de) · tu (à un homme) | rak tekhdem | juste |
-| 15 | Où, quand, qui, pourquoi | compléter | pour t’exprimer avec ce que tu sais | win ____ · Où travailles-tu ? | tekhdem | juste |
-| 16 | La santé | dire | une nouvelle leçon | Je suis épuisé, je veux me reposer | 3yit, bghit nerta7 | juste |
+| 7 | Je suis en train de… | changer de personne | à dire à voix haute | Même phrase, avec « nous » · derwek raha testenna el-kar · Maintenant, elle est en train d'attendre le bus | derwek rana nestennaw el-kar | personne |
+| 8 | Fatigué, fatiguée, fatigués | choisir | la même règle, une autre phrase | Mon père est inquiet | bouya rah mqelleq | juste |
+| 9 | Se déplacer | compléter | la suite de ta leçon | Ndirou ____ f el-blad? · On fait un tour en ville ? | doura | juste |
+| 10 | J’ai vu, il a dit, nous sommes allés | assembler | la même règle, une autre phrase | Ils n'ont pas apporté de pain | ma jabouch el-khobz | juste |
+| 11 | J’ai vu, il a dit, nous sommes allés | dire | une règle à éclaircir | Ils n'ont pas fait le ménage | ma darouch el-ménage | juste |
+| 12 | Je travaille, nous travaillons | dire, verbe d’une autre leçon | à réveiller, dans une phrase nouvelle | Chaque jour, mes amis commencent tôt | koul nhar s7abi yebdaw bekri | juste |
+| 13 | Quand j’étais petit, je jouais | comprendre | pour mieux comprendre | kount nechrob latay | Je buvais du thé | juste |
+| 14 | Ne… pas | assembler | la suite de ta leçon | Elle ne veut pas de café | ma tebghich qahwa | juste |
+| 15 | Je suis en train de… | dire | la suite de ta leçon | Maintenant, ma grand-mère est en train de manger du pain | derwek 7anna raha takoul el-khobz | juste |
+| 16 | Où, quand, qui, pourquoi | assembler | pour t’exprimer avec ce que tu sais | La phrase en darija ne dit pas ceci. Réécris-la correctement. · win nekhdem · Où travailles-tu ? | win tekhdem | juste |
+| 17 | Fatigué, fatiguée, fatigués | assembler | la suite de ta leçon | Dis-le en darija · Les voisins sont inquiets | ej-jiran rahoum mqelqin | juste |
 
 ### Reprise après trois mois
 
