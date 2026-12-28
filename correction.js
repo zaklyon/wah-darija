@@ -62,6 +62,8 @@ const habit=k=>k.replace(/H/g,'h').replace(/q/g,'k').replace(/G/g,'r').replace(/
 const OUTIL=/^(Gadi.*|ma|ana|nte|nti|hua|hia|Hna|ntuma|huma|k(a|u)n.*)$/;
 // loin : la réponse est déjà refusée, on cherche seulement à la nommer
 const confusion=(rep,modele,bons,loin)=>{const ar=estArabe(rep),F=lexique(ar),M=sons(modele),R=sons(rep),permis=new Set(bons.filter(Boolean).flatMap(x=>sons(x).map(y=>nuL(y.t))));if(loin&&(M.length>1||R.length>1))return null;
+ // « b es-sokkor » (avec du sucre) et « bla sokkor » (sans sucre) : presque les mêmes sons, le sens contraire
+ const sans=l=>l.some(x=>x.t=='bla'),avec=l=>l.some(x=>x.t=='b');if(!ar&&(sans(M)&&!sans(R)&&avec(R)||sans(R)&&!sans(M)&&avec(M))){const s=sans(M);return{ecrit:s?'b':'bla',autre:{dz:s?'b':'bla',fr:s?'avec':'sans'},attendu:{dz:s?'bla':'b',fr:s?'sans':'avec'}}}
  const phrase=R.filter(r=>!OUTIL.test(r.t)).length>1;let doute=null;
  for(const r of R){const b=nuL(r.t),art=b!=r.t;if(permis.has(b))continue;
   const m=M.reduce((m,x)=>{const d=distance(nuL(x.t),b);return d<m.d?{d,x}:m},{d:1e9}),a=m.x&&F.get(nuL(m.x.t));if(!a||m.d<=.1||m.d>1&&!loin)continue;
