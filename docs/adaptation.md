@@ -1,6 +1,6 @@
 # Moteur de difficulté adaptative
 
-`adaptation.js` décide quel exercice donner, à quel niveau, avec combien d'aide, et quoi faire après une erreur. Il est testé mais **pas branché** : rien ne change dans l'app tant que `seance.js` ne l'appelle pas.
+`adaptation.js` décide quel exercice donner, à quel niveau, avec combien d'aide, et quoi faire après une erreur. Depuis l'intégration, il conduit la séance du jour, la séance du planning et les séances du carnet d'erreurs. Le branchement est décrit dans [integration.md](integration.md).
 
 - Fonctions pures : ni écran, ni réseau, ni stockage. Il lit la progression (`S.w`) sans la modifier.
 - Rien de nouveau à sauvegarder : tout est recalculé depuis le journal que `suivi.js` tient déjà.
@@ -37,7 +37,7 @@ const s=WahAdaptation.ouvrir({
 });
 let q; while(q=s.prochaine()){
   const z=/* afficher q, puis C.darija(rep,q), C.francais(rep,q) ou le choix fait */;
-  const r=s.repondre(q,z,{aide:indiceDemandé, oral:seJugeSeul, choix:aChoisi});
+  const r=s.repondre(q,z,{aide:indiceDemandé, oral:seJugeSeul, choix:aChoisi, ecrit:aEcritAuLieuDeChoisir});
   // r.explication, r.arret, r.suivi
 }
 s.bilan();
@@ -53,7 +53,7 @@ C'est une question d'`exercices.js` (`sens, h, lu, ok, ar, fr, voisins, modele�
 |---|---|
 | `forme` | `'choix'` (réponses dans `choix`), `'tuiles'` (mots dans `tuiles`), `'voix'` (à dire), ou rien : à écrire |
 | `marche` | 0 à 5 |
-| `aides` | 2 : premier indice ouvert ; 1 : indices à la demande ; 0 : aucun |
+| `aides` | 2 ou 1 : indices à la demande ; 0 : aucun |
 | `soutien` | `{regle, exemple:{dz,ar,fr}, contraste:[{dz,fr},{dz,fr}], truc}` ou `null`. Ne contient jamais la réponse |
 | `competence`, `raison`, `pourquoi` | `pourquoi` se montre tel quel : « à réveiller, dans une phrase nouvelle » |
 | `vise`, `etape` | règle travaillée et temps de la remédiation (1 à 4) |
@@ -116,28 +116,23 @@ Une forme plus libre est acceptée aussi, pour un jour, un tableau de jours ou `
 
 `focus` donne plus de place à une compétence sans effacer les autres. `minutes` fixe la taille (1,2 question par minute, entre 4 et 24). `repos` est transmis par `lirePlan`, mais c'est à l'app de ne pas lancer de séance. Une valeur absente ou abîmée est ignorée : le planning ne peut pas bloquer une séance.
 
-## Intégration
+## Séances étroites
 
-1. `index.html` : charger `adaptation.js` après `suivi.js`, avant `seance.js`.
-2. `sw.js` : l'ajouter à `CODE` et augmenter la version. Sans cela, il manquerait hors connexion.
-3. `seance.js` : pour la séance du jour, remplacer `composer()` par `ouvrir()` et demander la question suivante à `prochaine()` au lieu d'avancer dans `Q.ex`.
-4. `seance.js`, affichage : montrer `soutien` au-dessus de l'exercice ; accepter `forme:'choix'` même quand on peut parler ; ouvrir le premier indice si `aides` vaut 2.
-5. `seance.js`, `noter` et `retour` : appliquer `suivi`, montrer `explication`. **Retirer alors la reprise d'erreur actuelle**, sinon chaque faute reviendrait deux fois.
-6. Les épreuves, les conversations, la révision et le bilan ne changent pas : leurs résultats passent par le même suivi, donc le moteur en tient compte.
-7. Refaire passer `npm test`, `parcours`, `methode`, `epreuves` et `silencieux`.
+- `ouvrir({…, seulement:activites})` : uniquement ce que le planning prévoit aujourd'hui, deux questions par révision et cinq par nouvelle leçon.
+- `ouvrir({…, cible:{code, lecons}})` : la règle choisie dans le carnet d'erreurs. Remédiation d'abord, puis la même règle dans les autres leçons.
+- `ordre(w, auj, {niveau})` : les leçons dans l'ordre utile au planning ; ce que le test suppose connu passe à la fin.
+- `apercu(w, auj, {niveau, plan})` : de quoi annoncer la séance sur l'accueil.
 
-Conseil : garder la composition actuelle derrière un réglage au début, pour revenir en arrière d'une ligne.
-
-Une amélioration possible de `suivi.js`, non faite ici : noter aussi la sorte d'exercice quand la réponse est fausse (aujourd'hui `(juste&&genre||'')`). Le format le permet déjà et les niveaux seraient plus précis. À vérifier avec les tests de taille de la sauvegarde.
+Une question sur cinq environ se dit à voix haute, dès la première séance, sur une leçon déjà réussie. La personne se juge seule : cela aide, mais ne prouve rien.
 
 ## Limites
 
 - **Rien n'est calibré sur de vraies personnes.** Difficultés, plafonds et vitesses sont des choix raisonnés. Les élèves simulés prouvent que le moteur réagit bien, pas qu'on apprend mieux.
 - **L'expression mesurée est surtout écrite.** Le moteur ne juge jamais une prononciation.
 - **Un échec ne dit pas dans quel exercice il a eu lieu**, voir ci-dessus. Les leçons en cours sont donc souvent un peu sous-estimées.
-- **Une confusion de personne met plus de temps à céder que la négation** : selon les tirages, elle revient encore 13 à 23 % du temps après dix jours, contre 5 %.
-- **Le débutant produit peu** : 7 % de phrases entières au bout de deux semaines. C'est prudent, peut-être trop pour une app qui vise l'oral.
-- **Contenu limité pour les très avancés** : environ quatre questions sur dix leur sont trop faciles, et la composition actuelle fait aussi bien pour eux. Il faudrait des leçons plus dures.
+- **Une confusion de personne met plus de temps à céder que la négation** : selon les tirages, elle revient encore environ une fois sur cinq après dix jours, contre 5 %.
+- **Le débutant produit peu** : 4 % de phrases écrites, et une ou deux dites à voix haute par séance, au bout de deux semaines. C'est prudent, peut-être trop pour une app qui vise l'oral.
+- **Contenu limité pour les très avancés** : environ une question sur trois leur est trop facile, et la composition d'avant faisait presque aussi bien pour eux. Il faudrait des leçons plus dures.
 - **Un mot de vocabulaire n'a qu'une phrase** dans le cours : la nouvelle tentative alterne le mot seul et sa phrase.
 - **Phrases assemblées automatiquement** : le correcteur les accepte et les tests n'y trouvent aucune forme marocaine, mais une personne de Mostaganem doit en relire. Certaines sont correctes et un peu étranges.
 - **Rythme des leçons nouvelles** : trois leçons en cours au plus par domaine. Un débutant en rencontre une dizaine en deux semaines, à ajuster après de vrais essais.

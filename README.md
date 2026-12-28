@@ -11,7 +11,8 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 - `vocaux.js` : à qui sont les vocaux importés sur l'appareil
 - `micro.js` : réponse orale pendant une leçon, jetée dès qu'on en sort
 - `cours.js` : les leçons, à modifier pour ajouter des mots ou des chapitres
-- `adaptation.js` : choisit la difficulté selon la personne. Prêt et testé, pas encore branché (`docs/adaptation.md`)
+- `adaptation.js` : choisit chaque question selon la personne (`docs/adaptation.md`, `docs/integration.md`)
+- `carnet.js` : le carnet d'erreurs, lu dans le suivi (`docs/carnet.md`)
 - `langue.js` : conjugue et compose les phrases (51 verbes, 10 constructions)
 - `lexique.js` : les formes connues et leur sens, pour ne pas prendre un vrai mot pour une faute d'orthographe
 - `nouveautes.js` : la fenêtre « Quoi de neuf » pour les personnes qui reviennent. Pour annoncer une mise à jour, ajouter une entrée en tête de liste
@@ -41,7 +42,7 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 
 ## Tests
 
-`npm ci`, puis `npm test` (fusion, synchronisation, SQL, cours et voix) et `npm run parcours` (toutes les étapes dans un navigateur, deux appareils, mode avion) et `npm run methode` et `npm run epreuves` (chaque leçon, chaque bouton, chaque épreuve jouée en entier ; `NAVIGATEUR=webkit` pour le moteur de Safari). `npm run positionnement` vérifie le diagnostic complet, le clavier et le changement de compte sur deux onglets. GitHub lance aussi `tests/iphone.mjs` dans l'iPhone simulé d'Apple. Avant une mise en ligne, `npm run mise-a-jour` répète le passage de la version en production à la nouvelle, puis le retour arrière.
+`npm ci`, puis `npm test` (fusion, synchronisation, SQL, cours et voix) et `npm run parcours` (toutes les étapes dans un navigateur, deux appareils, mode avion) et `npm run methode` et `npm run epreuves` (chaque leçon, chaque bouton, chaque épreuve jouée en entier ; `NAVIGATEUR=webkit` pour le moteur de Safari). `npm run integration` joue le parcours complet avec trois élèves virtuels, hors ligne et sur deux comptes. `npm run positionnement` vérifie le diagnostic complet, le clavier et le changement de compte sur deux onglets. GitHub lance aussi `tests/iphone.mjs` dans l'iPhone simulé d'Apple. Avant une mise en ligne, `npm run mise-a-jour` répète le passage de la version en production à la nouvelle, puis le retour arrière.
 
 `node outils/apercu.mjs <dossier>` fabrique une copie d'essai sans compte. `npm run relecture:methode` refait la fiche à donner à la famille.
 
