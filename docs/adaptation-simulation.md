@@ -13,14 +13,14 @@ La colonne « actuelle » est la composition de `seance.js` aujourd’hui, sans 
 |---|---|---|---|---|---|---|---|---|---|
 | Débutant total | 1er | 68 % | 90 % | 0 % | 99 % | 50 % | 0 % | 22 % | 0 % |
 | Débutant total | 14e | 68 % | 29 % | 4 % | 85 % | 26 % | 31 % | 27 % | 0 % |
-| Utilisateur avancé | 1er | 86 % | 7 % | 78 % | 13 % | 36 % | 17 % | 14 % | 21 % |
-| Utilisateur avancé | 14e | 77 % | 7 % | 68 % | 16 % | 41 % | 17 % | 20 % | 12 % |
+| Utilisateur avancé | 1er | 86 % | 7 % | 78 % | 5 % | 36 % | 17 % | 14 % | 21 % |
+| Utilisateur avancé | 14e | 77 % | 7 % | 68 % | 5 % | 41 % | 17 % | 20 % | 12 % |
 | Comprend, mais parle difficilement | 1er | 72 % | 24 % | 2 % | 86 % | 52 % | 26 % | 21 % | 0 % |
-| Comprend, mais parle difficilement | 14e | 82 % | 10 % | 18 % | 48 % | 41 % | 25 % | 19 % | 7 % |
-| Lacunes en grammaire | 1er | 58 % | 16 % | 25 % | 61 % | 37 % | 7 % | 42 % | 12 % |
-| Lacunes en grammaire | 14e | 88 % | 17 % | 20 % | 29 % | 61 % | 13 % | 12 % | 5 % |
+| Comprend, mais parle difficilement | 14e | 82 % | 10 % | 18 % | 47 % | 41 % | 25 % | 19 % | 7 % |
+| Lacunes en grammaire | 1er | 58 % | 16 % | 25 % | 58 % | 37 % | 7 % | 42 % | 12 % |
+| Lacunes en grammaire | 14e | 88 % | 17 % | 20 % | 25 % | 61 % | 13 % | 12 % | 5 % |
 | Reprise après trois mois | 1er | 58 % | 17 % | 5 % | 99 % | 43 % | 1 % | 26 % | 55 % |
-| Reprise après trois mois | 14e | 81 % | 11 % | 19 % | 45 % | 36 % | 18 % | 18 % | 7 % |
+| Reprise après trois mois | 14e | 81 % | 11 % | 19 % | 40 % | 36 % | 18 % | 18 % | 7 % |
 
 « Aide forte » : règle, exemple ou indice montrés d’office. « Ancien réveillé » : une chose déjà sue, dans une phrase nouvelle.
 

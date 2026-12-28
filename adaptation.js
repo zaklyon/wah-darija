@@ -29,6 +29,8 @@ const LIT=/^([0-9a-z]+)(?:\.[0-9a-z]*)?([+^~*-])(.*)$/;
 const journal=w=>{const fautes=new Map(),J=[];
  for(const k in w)if(k[0]=='!')for(const x of w[k]?.e||[]){const m=x.match(/^([0-9a-z]+)(?:\.[0-9a-z]*)?([+-])(.*)$/);if(!m||m[2]!='+')continue;const t=parseInt(m[1],36);if(!fautes.has(t))fautes.set(t,[]);fautes.get(t).push({code:k.slice(1),detail:m[3]})}
  for(const k in w)if(k[0]=='#'&&w[k]?.e)for(const jour in w[k].e)for(const x of w[k].e[jour]){const m=x.match(LIT);if(!m)continue;const t=parseInt(m[1],36),r=m[2];J.push({t,jour,id:k.slice(1),r,genre:m[3]||'',juste:'+^*'.includes(r),presque:r=='~',oral:r=='^',bilan:r=='*',fautes:'+^*'.includes(r)?[]:fautes.get(t)||[]})}
+ // Deux échecs à la même milliseconde : impossible de savoir à qui est l'erreur. Elle reste comptée dans les confusions, mais n'accuse aucune leçon
+ const rates={};for(const a of J)if(!a.juste)rates[a.t]=(rates[a.t]||0)+1;for(const a of J)if(rates[a.t]>1)a.fautes=[];
  return J.sort((a,b)=>a.jour<b.jour?-1:a.jour>b.jour?1:a.t-b.t)};
 
 // ---- Estimer un niveau, de 0 à 5, réponse après réponse
@@ -56,8 +58,10 @@ const nombre=x=>typeof x=='number'&&isFinite(x)?entre(x,0,5):null;
 // Le bilan du test de niveau (positionnement.js, version 1) : quatre repères, de 0 à 3, par domaine. Une leçon ratée pendant le test n'est pas supposée connue
 const REPERE=[.5,1.5,2.8,4],lireBilan=x=>{const c={},l={};for(const d of x.domaines){if(!d||typeof d!='object')continue;const i=d.id=='ecoute'?'comprehension':d.id;if(IDS.includes(i)&&Number.isInteger(d.niveau)&&REPERE[d.niveau]!=null)c[i]=REPERE[d.niveau];for(const e of Array.isArray(d.erreurs)?d.erreurs:[])if(e&&E.PAR[e.lecon])l[e.lecon]=.8}return{competences:c,lecons:l,date:x.date}};
 const lirePositionnement=x=>{if(!x||typeof x!='object')return null;if(Array.isArray(x.domaines))x=lireBilan(x);const c={},l={};for(const i of IDS){const n=nombre(x.competences?.[i]);if(n!=null)c[i]=n}for(const i in x.lecons||{}){const n=nombre(x.lecons[i]);if(E.PAR[i]&&n!=null)l[i]=n}return Object.keys(c).length||Object.keys(l).length?{competences:c,lecons:l,date:/^\d{4}-\d\d-\d\d$/.test(x.date||'')?x.date:''}:null};
-const lirePlan=(x,auj)=>{if(!x||typeof x!='object')return null;const j=Array.isArray(x)?x.find(d=>d?.jour==auj):Array.isArray(x.jours)?x.jours.find(d=>d?.jour==auj):x.jours?x.jours[auj]:x.jour&&x.jour!=auj?null:x;if(!j||typeof j!='object')return null;
- const m=typeof j.minutes=='number'&&j.minutes>0?j.minutes:null,ids=l=>(Array.isArray(l)?l:[]).filter(i=>E.PAR[i]);return{minutes:m,taille:m?entre(Math.round(m*1.2),4,24):null,focus:(Array.isArray(j.focus)?j.focus:[j.focus]).filter(i=>IDS.includes(i)),lecons:ids(j.lecons),revisions:ids(j.revisions),repos:!!j.repos}};
+const lirePlan=(x,auj)=>{if(!x||typeof x!='object')return null;const de=d=>d?.date||d?.jour,j=Array.isArray(x)?x.find(d=>de(d)==auj):Array.isArray(x.jours)?x.jours.find(d=>de(d)==auj):x.jours?x.jours[auj]:de(x)&&de(x)!=auj?null:x;if(!j||typeof j!='object')return null;
+ // Le planning de la semaine donne des activités {id, type:'revision'|'nouvelle', minutes} ; la forme {lecons, revisions} reste acceptée
+ const act=(Array.isArray(j.activites)?j.activites:[]).filter(a=>a&&typeof a=='object'),avec=(l,f)=>[...(Array.isArray(l)?l:[]),...act.filter(f).map(a=>a.id)];
+ const m=typeof j.minutes=='number'&&j.minutes>0?j.minutes:null,ids=l=>[...new Set(l)].filter(i=>E.PAR[i]);return{minutes:m,taille:m?entre(Math.round(m*1.2),4,24):null,focus:(Array.isArray(j.focus)?j.focus:[j.focus]).filter(i=>IDS.includes(i)),lecons:ids(avec(j.lecons,a=>a.type!='revision')),revisions:ids(avec(j.revisions,a=>a.type=='revision')),repos:!!j.repos}};
 
 // ---- Le profil : tout est recalculé depuis le journal, rien n'est stocké en plus
 const profil=(w,auj,{niveau}={})=>{const N0=lirePositionnement(niveau),J=journal(w||{}),P={},lec={},vu={};
@@ -163,7 +167,7 @@ const expliquer=(q,z)=>{if(!z||z.juste)return null;const code=z.code||'inconnu',
  if(q.sens=='dz'&&!x.contraste.length&&v?.dz?.[0])x.contraste=[{dz:v.dz[0],fr:v.fr?.[0]||'',toi:true},{dz:q.ok[0],fr:q.modele.fr}];
  if(code=='vide'||code=='inconnu')x.constat=code=='vide'?'Pas grave. Lis le modèle, puis essaie avec une phrase plus simple.':z.dit;return x};
 // La même règle, une autre phrase : jamais celle qu'on vient de corriger, sinon on recopie
-const nouvelleTentative=(q,z,x={})=>{const O=x.O||outils(),code=z?.code,m=entre(x.marche??(q.marche??3)-1,1,4),vus=new Set([...(x.vus||[]),net(q.modele.dz),net(q.ok[0])]),o=q.o?.v?q.o:null,t=tpsV(q.lecon),fin=y=>y&&{...y,lecon:y.lecon||q.lecon,marche:y.marche??m,aides:y.aides??aideDe(m)>1?2:1,soutien:y.soutien??null,vise:code||''};
+const nouvelleTentative=(q,z,x={})=>{const O=x.O||outils(),code=z?.code,m=entre(x.marche??(q.marche??3)-1,1,4),vus=new Set([...(x.vus||[]),net(q.modele.dz),net(q.ok[0])]),o=q.o?.v?q.o:null,t=tpsV(q.lecon),fin=y=>y&&{...y,lecon:y.lecon||q.lecon,marche:y.marche??m,aides:y.aides??(aideDe(m)>1?2:1),soutien:y.soutien??null,vise:code||''};
  if(o&&t&&q.sens=='dz'&&['personne','temps','negation','forme'].includes(code)){// même personne, même temps, un autre verbe de la leçon
   const vs=O.mele(t.v.filter(v=>v!=o.v&&(!/^imp(neg)?$/.test(o.t)||L.V[v].imp))),p=o.s!=null?L.SUJETS[o.s][3]:o.p;
   for(const v of vs){const co=L.V[v].co,base={v,t:o.t,p,s:null,q:null,neg:code=='negation'?1:o.neg||0,c:co.length?O.un(co.map((_,i)=>i)):0};if(/^imp(neg)?$/.test(o.t))base.neg=0;
@@ -220,7 +224,8 @@ const intentions=(p,{taille,plan,O})=>{const I=[],pris=new Set(),sait=E.LECONS.f
  const nr=Math.min(p.reprise?Math.ceil(reste*.7):Math.ceil(reste*.25),dort.length*(p.reprise?2:1)),ordre=p.reprise?[...dort].sort((x,y)=>p.lecons[y].b-p.lecons[x].b):dort;for(let i=0;i<nr;i++){const id=ordre[i%ordre.length];I.push({raison:p.reprise?'reprise':'reactivation',lecon:id});pris.add(id)}reste-=nr;
  const nv=Math.min(suppose.length,Math.ceil(reste*.25));for(const id of O.mele(suppose).slice(0,nv))I.push({raison:'verification',lecon:id});reste-=nv;
  const parts=partage(p,reste,plan);
- for(const c of IDS){let l;if(TYPE[c]){l=[...(plan?.lecons||[]).filter(id=>E.PAR[id].type==TYPE[c]),...enCours(p,TYPE[c]).map(x=>x.id)];if(p.reprise)l=l.filter(id=>p.lecons[id].preuve).concat(l)}
+ for(const c of IDS){let l;if(TYPE[c]){// Une révision demandée sur une leçon encore fragile se travaille comme une leçon en cours
+   l=[...[...(plan?.lecons||[]),...(plan?.revisions||[]).filter(id=>!sait.includes(id))].filter(id=>E.PAR[id].type==TYPE[c]),...enCours(p,TYPE[c]).map(x=>x.id)];if(p.reprise)l=l.filter(id=>p.lecons[id].preuve).concat(l)}
   // Comprendre et s'exprimer se travaillent avec ce qu'on connaît déjà un peu
   else{const comp=p.competences.comprehension.niveau,f=x=>p.lecons[x.id],base=E.LECONS.filter(x=>x.type!='V'&&(f(x).th>=(c=='expression'?1.8:1)||comp-x.e*.8>=2.2&&pret(p,x.id)));
    // Comprendre : des phrases à la hauteur de la personne. S'exprimer : d'abord ce qu'elle a déjà travaillé
@@ -260,9 +265,11 @@ const ouvrir=({w={},auj=new Date().toISOString().slice(0,10),niveau,plan,taille,
   // Un tirage impossible (leçon épuisée, pas de vrais sosies) ne raccourcit pas la séance
   if(manque>0&&secours-->0){manque--;const l=[...enCours(p,'G'),...enCours(p,'C'),...enCours(p,'V')].filter(x=>(servies[x.id]||0)<place&&(p.lecons[x.id].preuve||pret(p,x.id)));if(l.length){const x=O.un(l);file.push({i:{lecon:x.id,raison:p.lecons[x.id].preuve?'progres':'nouveau',competence:DE[x.type]}});return prochaine()}}
   return null};
- const passer=()=>{rendue=null};
+ // Un double appui, une réponse en retard, une copie : seule la question affichée compte, et une seule fois
+ const active=q=>!!q&&q===rendue,PERIME=()=>({perime:true,juste:null,explication:null,arret:null,suivi:{noter:[],reponse:null,erreur:null,apaise:[]}});
+ const passer=q=>active(q)&&(rendue=null,true);
  // z vient de correction.js. x : {aide: a demandé un indice, oral: s'est jugé soi-même, choix: a choisi parmi des réponses}
- const repondre=(q,z,x={})=>{const l=E.PAR[q.lecon],juste=!!z.juste&&!x.aide,presque=!!(z.presque||z.juste&&x.aide),genre=x.oral?'oral':x.choix||q.forme=='choix'?'choix':q.forme=='tuiles'?'tuiles':q.genre,v=voisinDe(q,z),detail=['personne','temps','genre','negation'].includes(z.code)?v?.detail||'':'',code=z.juste?'':z.code||'';rendue=null;
+ const repondre=(q,z,x={})=>{if(!active(q)||!z)return PERIME();const l=E.PAR[q.lecon],juste=!!z.juste&&!x.aide,presque=!!(z.presque||z.juste&&x.aide),genre=x.oral?'oral':x.choix||q.forme=='choix'?'choix':q.forme=='tuiles'?'tuiles':q.genre,v=voisinDe(q,z),detail=['personne','temps','genre','negation'].includes(z.code)?v?.detail||'':'',code=z.juste?'':z.code||'';rendue=null;
   fait.push({q,juste,presque,code,aide:!!x.aide});if(z.juste)ctx.reussi.add(q.lecon);const a={juste,presque,genre,oral:x.oral,fautes:code?[{code,detail}]:[]},le=p.lecons[q.lecon],P=Object.fromEntries(IDS.map(i=>[i,{th:p.competences[i].niveau,n:p.competences[i].preuves}])),y={th:le.th,n:le.n};compte(P,l.type,y,{...a,genre:genre=='conversation'&&q.sorte?q.sorte:genre},l.e);for(const i of IDS)p.competences[i].niveau=P[i].th;le.th=y.th;le.n=y.n;
   // Deux réussites sans aide : un cran d'aide en moins, puis une marche de plus. Un échec rend l'aide
   // Le bon réglage : réussir environ trois fois sur quatre. En dessous de la moitié on s'épuise, à tous les coups on n'apprend rien
@@ -283,7 +290,7 @@ const ouvrir=({w={},auj=new Date().toISOString().slice(0,10),niveau,plan,taille,
    suivi:{noter:q.encore||q.recul?[]:['#'+q.lecon,...(q.mot?[q.mot]:[])],reponse:{juste,presque,genre,oral:x.oral?1:undefined},erreur:juste||z.juste?null:[code,detail],apaise:juste&&!x.oral?genre=='choix'?[]:E.points(q):[]}}};
  return{profil:p,taille:n,prochaine,repondre,passer,get reste(){return file.length+(rendue?1:0)},get fait(){return fait},bilan:()=>({faites:fait.length,justes:fait.filter(f=>f.juste).length,aidees:fait.filter(f=>f.aide).length,competences:Object.fromEntries(IDS.map(i=>[i,rond(p.competences[i].niveau)]))})}};
 // Sans réponse en route : la séance prévue, telle quelle
-const composer=o=>{const s=ouvrir(o),l=[];for(let q;l.length<40&&(q=s.prochaine());s.passer())l.push(q);return l};
+const composer=o=>{const s=ouvrir(o),l=[];for(let q;l.length<40&&(q=s.prochaine());s.passer(q))l.push(q);return l};
 
 // ---- Pour le planning : quoi placer, quand, pourquoi, combien de temps
 const pourPlanning=(w,auj,{niveau,jours=7}={})=>{const p=profil(w,auj,{niveau}),l=[],met=(lecon,raison,jour,minutes,priorite,x={})=>l.push({lecon,titre:E.PAR[lecon].t,competence:DE[E.PAR[lecon].type],raison,pourquoi:RAISONS[raison],jour,minutes,priorite,...x});

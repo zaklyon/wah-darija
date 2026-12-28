@@ -59,13 +59,17 @@ C'est une question d'`exercices.js` (`sens, h, lu, ok, ar, fr, voisins, modele�
 | `vise`, `etape` | règle travaillée et temps de la remédiation (1 à 4) |
 | `encore`, `recul` | nouvelle tentative, retour à une base : ne comptent pas dans le suivi |
 
+### Une question ne compte qu'une fois
+
+`repondre(q,…)` et `passer(q)` n'acceptent que la question affichée, l'objet même rendu par `prochaine()`. Après un double appui, une réponse en retard ou avec une copie, rien ne bouge : `repondre` rend `{perime:true}` avec un `suivi` vide, `passer` rend `false`.
+
 ### Après la réponse
 
 - `explication` : `{code, nature, constat, regle, truc, contraste, lecon:{id,titre}, modele}`, ou `null` si c'est juste.
 - `arret` : `{code, lecon}` quand il vaut mieux relire la leçon un autre jour, sinon `null`.
 - `suivi` : `{noter:[clés], reponse, erreur:[code,détail]|null, apaise:[codes]}`. Ce sont les arguments de `K.noter`, `K.erreur` et `K.apaise`.
 
-**La réponse et l'erreur doivent recevoir la même heure `t`**, comme `seance.js` le fait déjà. Un échec ne dit pas à quoi il est dû ; c'est l'heure commune qui le relie à la confusion.
+**La réponse et l'erreur doivent recevoir la même heure `t`**, comme `seance.js` le fait déjà. Un échec ne dit pas à quoi il est dû ; c'est l'heure commune qui le relie à la confusion. Si deux échecs tombent à la même milliseconde, le lien est ambigu : l'erreur reste comptée en général, sans accuser une leçon.
 
 ## Test de positionnement (ChatGPT)
 
@@ -93,7 +97,16 @@ Ce que le moteur donne : `WahAdaptation.pourPlanning(S.w, auj, {niveau, jours:7}
 
 `jour:null` : à placer où l'on veut. Priorité 1 d'abord. Les minutes sont une estimation.
 
-Ce que le moteur reçoit, au choix un jour, un tableau de jours ou `{jours}` :
+Ce que le moteur reçoit : le résultat du planning tel quel, `ouvrir({…, plan:semaine})`.
+
+```js
+{jours:[{date:'2026-12-28', minutes:7,
+  activites:[{id:'pr-reg', type:'revision', minutes:2}, {id:'nie', type:'nouvelle', minutes:5}]}], reste:0}
+```
+
+Il prend le jour demandé, place les révisions et les nouvelles leçons, puis complète la séance selon les besoins de la personne. Les minutes de chaque activité ne sont pas suivies à la lettre. **Ce format vient de l'exemple donné dans la revue de la PR #9** : le code du planning n'est pas encore dans le dépôt, donc le test de contrat est à refaire avec le vrai `planSemaine`.
+
+Une forme plus libre est acceptée aussi, pour un jour, un tableau de jours ou `{jours}` :
 
 ```js
 {jours:{'2027-03-01':{minutes:10, focus:['expression'], lecons:['nie'], revisions:['pers'], repos:false}}}
