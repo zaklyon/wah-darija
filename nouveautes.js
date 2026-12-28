@@ -1,0 +1,23 @@
+// « Quoi de neuf » : montré une seule fois à une personne qui revient, jamais à un nouveau visiteur (testé dans tests/nouveautes.*).
+//
+// Pour annoncer une mise à jour : ajouter une entrée EN TÊTE, avec v = numéro suivant. N'annoncer que ce qui change
+// quelque chose pour la personne, en quatre points au plus. Une correction interne ne mérite pas de fenêtre.
+//   p : [ce que c'est, ce qu'on peut y faire]   ou : où retrouver ce qui a changé de place
+const WahNouveautes=(()=>{
+const LISTE=[
+ {v:1,t:'Wah a changé',p:[
+  ['Séance du jour','Tu assembles, tu parles et tu écris, selon ce que tu as à revoir.'],
+  ['Scénarios','Au marché, en taxi, au téléphone avec ta grand-mère : 12 personnages, chacun sa voix.'],
+  ['46 leçons','Pour construire tes propres phrases. Si tu te trompes, l’app t’explique pourquoi.'],
+  ['À deux','Avec quelqu’un qui parle darija : tu lis le français, il ou elle te le dit à sa façon.']],
+  ou:'Tes anciennes étapes sont dans Cours, puis Parcours oral.'}];
+const derniere=l=>l[0]?.v||0;
+// Quelqu'un qui revient a déjà gagné ou noté quelque chose
+const revient=s=>!!(s.xp>0||Object.keys(s.done||{}).length||Object.keys(s.mine||{}).length||Object.keys(s.w||{}).some(k=>k[0]!='@'));
+const vu=s=>s.w?.['@nouveautes']?.v||0;
+// Ce qui n'a pas été vu, le plus récent d'abord. Après une longue absence, deux annonces suffisent
+const aVoir=(s,l=LISTE)=>revient(s)?l.filter(x=>x.v>vu(s)).slice(0,2):[];
+// Gardé avec la progression : vu sur le téléphone, vu aussi sur l'ordinateur
+const marque=(s,t,l=LISTE)=>{if(derniere(l)>vu(s))s.w['@nouveautes']={v:derniere(l),t}};
+return{LISTE,derniere,revient,vu,aVoir,marque}})();
+if(typeof module!='undefined')module.exports=WahNouveautes;

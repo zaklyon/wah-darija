@@ -11,6 +11,13 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 - `vocaux.js` : à qui sont les vocaux importés sur l'appareil
 - `micro.js` : réponse orale pendant une leçon, jetée dès qu'on en sort
 - `cours.js` : les leçons, à modifier pour ajouter des mots ou des chapitres
+- `langue.js` : conjugue et compose les phrases (51 verbes, 10 constructions)
+- `lexique.js` : les formes connues et leur sens, pour ne pas prendre un vrai mot pour une faute d'orthographe
+- `nouveautes.js` : la fenêtre « Quoi de neuf » pour les personnes qui reviennent. Pour annoncer une mise à jour, ajouter une entrée en tête de liste
+- `correction.js` : compare les sons, accepte les écritures et nomme l'erreur
+- `methode.js`, `themes.js`, `conversations.js` : les 46 leçons, le vocabulaire en phrases, les conversations
+- `exercices.js`, `suivi.js`, `seance.js` : les questions, ce qui est acquis, les écrans
+- `epreuves.js`, `epreuves-contenu.js` : les six épreuves sans clavier et leurs phrases
 - `voix/` : une voix par mot et par phrase, un fichier par chapitre
 - `config.js` : adresse et clé **publique** du projet Supabase
 - `supabase/schema.sql` puis `supabase/migrations/` : tables et règles de sécurité
@@ -30,7 +37,11 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 
 ## Tests
 
-`npm ci`, puis `npm test` (fusion, synchronisation, SQL, cours et voix) et `npm run parcours` (toutes les étapes dans un navigateur, deux appareils, mode avion). Le site lui-même n'a besoin d'aucune installation.
+`npm ci`, puis `npm test` (fusion, synchronisation, SQL, cours et voix) et `npm run parcours` (toutes les étapes dans un navigateur, deux appareils, mode avion) et `npm run methode` et `npm run epreuves` (chaque leçon, chaque bouton, chaque épreuve jouée en entier ; `NAVIGATEUR=webkit` pour le moteur de Safari). GitHub lance aussi `tests/iphone.mjs` dans l'iPhone simulé d'Apple. Avant une mise en ligne, `npm run mise-a-jour` répète le passage de la version en production à la nouvelle, puis le retour arrière.
+
+`node outils/apercu.mjs <dossier>` fabrique une copie d'essai sans compte. `npm run relecture:methode` refait la fiche à donner à la famille.
+
+Documentation : `docs/methode.md` (audit et méthode), `docs/langue.md` (sources et doutes), `docs/benchmark.md` (42 outils), `docs/relecture-methode.md` (à faire valider). Le site lui-même n'a besoin d'aucune installation.
 
 ## Données
 

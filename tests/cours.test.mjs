@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 const paquets=COURSE.map((_,i)=>paquet(i)),voix=new Map(paquets.flatMap((p,i)=>p.map(x=>[x.id,{u:i,a:x.a}])));
 test('chaque mot, phrase, récit et réplique a sa voix, déclarée dans app.js',()=>{
  assert.deepEqual(textes.filter(x=>!voix.has(cid(x.ar))).map(x=>x.dz),[]);
- const decl=new Map([...app.match(/Object\.entries\(\{(0:.*?)\}\)/)[1].matchAll(/(\d+):'([^']*)'/g)].flatMap(([,u,l])=>l.split(' ').map(i=>[i,+u])));
+ const decl=new Map([...app.match(/Object\.entries\(\{\.\.\.VOIX_METHODE,(0:.*?)\}\)/)[1].matchAll(/(\d+):'([^']*)'/g)].flatMap(([,u,l])=>l.split(' ').map(i=>[i,+u])));
  for(const[id,x]of voix)assert.equal(decl.get(id),x.u,id);assert.equal(decl.size,voix.size);
  const utiles=new Set(textes.map(x=>cid(x.ar)));assert.deepEqual([...voix.keys()].filter(i=>!utiles.has(i)),[],'voix orphelines');
  for(const[id,x]of voix){const b=Buffer.from(x.a,'base64');assert.ok(b.length>2000&&(b.toString('latin1',0,3)=='ID3'||b[0]==0xff),id+' : mp3 illisible')}
@@ -22,3 +22,6 @@ test('identifiants stables : aucune progression existante ne perd son mot ou son
  const n=[a.mots.filter(m=>!connu.mots.includes(m)),Object.keys(a.etapes).filter(e=>!(e in connu.etapes))].flat();assert.deepEqual(n,[],'nouveautés à enregistrer : npm run identifiants');
  for(const[neuf,vieux]of Object.entries(MEME_VOIX))assert.ok(textes.some(x=>x.ar==neuf)&&!textes.some(x=>x.ar==vieux),neuf);
 });
+
+test('voix de la méthode : déclarées, présentes, lisibles et gardées hors connexion',()=>{const lit=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'),V=new Function(lit('voix-methode.js')+';return VOIX_METHODE')(),sw=lit('sw.js');
+ for(const[f,ids]of Object.entries(V)){const l=JSON.parse(lit(`voix/${f}.json`));assert.deepEqual(l.map(x=>x.id),ids.split(' '),f);for(const x of l){const b=Buffer.from(x.a,'base64');assert.ok(b.length>1500&&(b[0]==0xff||b.slice(0,3)=='ID3'),f+' '+x.id)}assert.ok(sw.includes(`'${f}'`),f+' absent de sw.js')}});

@@ -1,0 +1,3 @@
+// Les tests cliquent sur un bouton par son nom ; ce chemin passe par les menus, comme une personne, quand le bouton est sur une autre page.
+const ROUTES=[[/^#next$|\[data-node|^#quickReview$/,['cours','oral']],[/^#reset$|^#share$|data-voix=|#t-reg/,['me','reg']],[/data-scene|#moreLabel/,['rev']],[/^\[data-tab=lex\]$/,['cours']],[/data-tab=fam\]$/,['me']]];
+export const navigue=page=>{const P=Object.getPrototypeOf(page),clic=P.click;if(P.menus)return;P.menus=true;P.click=async function(x,o){const r=ROUTES.find(([m])=>m.test(x));if(r&&!await this.isVisible(x)&&!await this.isVisible('#ses')){await clic.call(this,`nav [data-tab=${r[1][0]}]`);if(r[1][1])await clic.call(this,`#sous [data-tab=${r[1][1]}]`)}return clic.call(this,x,o)}};
