@@ -10,7 +10,17 @@ const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jso
 const srv=http.createServer(async(req,res)=>{
  const file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
  if(!file.startsWith(root+'/')){res.writeHead(403);return res.end()}
- try{const b=await fs.readFile(file);res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});res.end(b)}catch{res.writeHead(404);res.end()}
+ try{
+  let b=await fs.readFile(file);
+  // S est dans le bloc privé de app.js : un accesseur existe uniquement
+  // dans le serveur de test, jamais dans le fichier livré en production.
+  if(file===path.join(root,'app.js')){
+   const marque="let S=fresh(),qui='';",src=b.toString('utf8');
+   assert.ok(src.includes(marque),'point d’instrumentation du test');
+   b=src.replace(marque,marque+'window.__diagTestEtat=()=>S;');
+  }
+  res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});res.end(b)
+ }catch{res.writeHead(404);res.end()}
 });
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+srv.address().port+'/',M=process.env.NAVIGATEUR||'chromium';
@@ -29,8 +39,8 @@ async function ouvrir(comptes=false){
 }
 const debut=async(p,audio=false)=>{await p.locator('#positionnement [data-pos=ouvrir]').click();await p.locator('[data-pos='+(audio?'avec':'sans')+']').click()};
 const instant=p=>p.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('wah2')||k.startsWith('wah1')).sort().map(k=>[k,localStorage.getItem(k)])));
-const progression=p=>p.evaluate(()=>WahEtat.canon({xp:S.xp,days:S.days,streak:S.streak,done:S.done,mine:S.mine,w:Object.fromEntries(Object.entries(S.w).filter(([k])=>!k.startsWith('@')))}));
-const resultat=p=>p.evaluate(()=>WahPositionnement.lireSauve(S.w));
+const progression=p=>p.evaluate(()=>{const S=window.__diagTestEtat();return WahEtat.canon({xp:S.xp,days:S.days,streak:S.streak,done:S.done,mine:S.mine,w:Object.fromEntries(Object.entries(S.w).filter(([k])=>!k.startsWith('@')))})});
+const resultat=p=>p.evaluate(()=>WahPositionnement.lireSauve(window.__diagTestEtat().w));
 const ferme=p=>p.locator('#ses').waitFor({state:'hidden'});
 const layout=async p=>{const out=await p.evaluate(()=>{const w=document.documentElement.clientWidth;return [...document.querySelectorAll('#ses button,#ses input,#ses h2,#ses h3,#ses p')].filter(e=>e.offsetParent&&e.getBoundingClientRect().width&&(e.getBoundingClientRect().right>w+1||e.getBoundingClientRect().left<-1)).map(e=>e.textContent||e.id)});assert.deepEqual(out,[])};
 try{
