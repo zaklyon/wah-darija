@@ -122,19 +122,82 @@ const WahPositionnement=(()=>{
   const lecons=[...new Set(ordre.flatMap(d=>d.lecons.slice(0,1)))].slice(0,3);
   return{version:1,domaines,premiereEtape:lecons.length?E.PAR[lecons[0]].e:null,repere:minimum,lecons,questions:domaines.reduce((n,d)=>n+d.n,0)};
  };
+ // Un emplacement réservé dans la carte extensible de la sauvegarde, pas
+ // un mot, une leçon ou un événement de suivi. Les anciens clients le
+ // fusionnent déjà comme une valeur datée, et une remise à zéro l'efface.
+ const CLE='@wah-positionnement';
+ const CODES=new Set(['personne','temps','negation','genre','article','ordre','manque','forme','ailleurs','sens','precis','mot','non-su','inconnu','vide']);
+ const repere=n=>['À travailler','Premiers repères','Bases du quotidien','Phrases plus complexes'][n]||'Non évalué';
+ const idCours=id=>typeof id==='string'&&Object.hasOwn(E.PAR,id);
+ const ids=(a,max)=>Array.isArray(a)?[...new Set(a.slice(0,30).filter(idCours))].slice(0,max):[];
+ const dateValide=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d;
+ const entier=n=>Number.isInteger(n)&&n>=0&&n<=NB;
+ // Liste blanche : ni réponse saisie, ni modèle, consigne, détail, transcription,
+ // nom de compte, ni enregistrement. Recalcule les indicateurs depuis les effectifs.
+ const synthese=(r,date)=>{
+  if(r?.version!==1||!dateValide(date)||!Array.isArray(r.domaines)||r.domaines.length!==DOMAINES.length)return null;
+  const domaines=[];
+  for(const d of DOMAINES){
+   const x=r.domaines.find(e=>e?.id===d.id);
+   if(!x||!Array.isArray(x.parNiveau)||x.parNiveau.length!==3)return null;
+   const parNiveau=[];
+   for(let b=0;b<3;b++){
+    const y=x.parNiveau[b];
+    if(y?.b!==b||!entier(y.n)||!entier(y.ok)||y.ok>y.n)return null;
+    parNiveau.push({b,n:y.n,ok:y.ok});
+   }
+   const n=parNiveau.reduce((s,y)=>s+y.n,0),ok=parNiveau.reduce((s,y)=>s+y.ok,0);
+   if(n>NB)return null;
+   const preuves=parNiveau.flatMap(y=>Array.from({length:y.n},(_,i)=>({bande:y.b,juste:i<y.ok})));
+   const niveau=estime(preuves),erreurs=[];
+   if(Array.isArray(x.erreurs))for(const e of x.erreurs.slice(0,NB)){
+    if(erreurs.length>=n-ok)break;
+    if(idCours(e?.lecon)&&typeof e.code==='string'&&CODES.has(e.code))erreurs.push({lecon:e.lecon,code:e.code});
+   }
+   domaines.push({id:d.id,nom:d.nom,niveau,parNiveau,n,ok,nonEvalue:NB-n,lecons:niveau===null?[]:ids(x.lecons,2),erreurs});
+  }
+  const effectifs=domaines.filter(d=>d.niveau!==null);
+  if(!effectifs.length)return null;
+  const ordre=[...effectifs].sort((a,b)=>a.niveau-b.niveau||a.ok/a.n-b.ok/b.n||DOMAINES.findIndex(x=>x.id===a.id)-DOMAINES.findIndex(x=>x.id===b.id));
+  const lecons=[...new Set(ordre.flatMap(d=>d.lecons.slice(0,1)))].slice(0,3);
+  return{version:1,date,domaines,premiereEtape:lecons.length?E.PAR[lecons[0]].e:null,repere:Math.min(...effectifs.map(d=>d.niveau)),lecons,questions:domaines.reduce((n,d)=>n+d.n,0)};
+ };
+ const horodatage=t=>Number.isSafeInteger(t)&&t>=0;
+ const lireSauve=w=>{
+  const x=w?.[CLE];return horodatage(x?.t)?synthese(x.bilan,x.bilan?.date):null;
+ };
+ const archive=(w,r,date,t)=>{
+  if(!horodatage(t))return null;
+  const bilan=synthese(r,date);if(!bilan)return null;
+  const ancien=w?.[CLE]?.t;
+  return{t:Math.max(t,horodatage(ancien)&&ancien<Number.MAX_SAFE_INTEGER?ancien+1:0),bilan};
+ };
+ // Suivi réellement travaillé, séparé du test initial. Pas de pourcentage de
+ // maîtrise de l'oral ou de l'expression déduit d'un simple exercice écrit.
+ const parcours=(w,auj,K)=>DOMAINES.filter(d=>['grammaire','conjugaison','vocabulaire'].includes(d.id)).map(d=>{
+  const l=E.LECONS.filter(l=>l.type===({grammaire:'G',conjugaison:'C',vocabulaire:'V'}[d.id]));
+  return{id:d.id,nom:d.nom,total:l.length,solides:l.filter(l=>K.etat(w?.['#'+l.id],auj)>=3).length};
+ });
+ const tableau=(w,auj,K,esc)=>{
+  const r=lireSauve(w),pr=parcours(w,auj,K);
+  const ligne=d=>'<div class="li"><div class="m"><b>'+esc(d.nom)+'</b><p>'+esc(d.niveau===null?'Non évalué':repere(d.niveau))+(d.n?' · '+d.ok+'/'+d.n+' réponses justes':'')+'</p></div></div>';
+  const bilanHtml=r?'<p class="jn">Dernier test : '+esc(new Date(r.date+'T12:00Z').toLocaleDateString('fr-FR',{timeZone:'UTC'}))+'</p>'+r.domaines.map(ligne).join('')+'<p class="jn">Repères du test, pas une mesure de maîtrise ni un niveau officiel.</p>'+(r.lecons.length?'<h4>Cours conseillés</h4>'+r.lecons.map(id=>'<button class="cours" data-lecon="'+esc(id)+'"><span class="t">'+esc(E.PAR[id].t)+'</span><span aria-hidden="true">›</span></button>').join(''):''):'<p>Fais le test pour obtenir tes repères par compétence.</p>';
+  const progress=pr.map(d=>'<div class="li"><div class="m"><b>'+esc(d.nom)+'</b><p>'+d.solides+'/'+d.total+' cours solides ou acquis</p><div class="bar" role="img" aria-label="'+esc(d.solides+' cours solides sur '+d.total)+'"><i style="width:'+(d.total?100*d.solides/d.total:0)+'%"></i></div></div></div>').join('');
+  return '<div class="box" id="diag-bilan"><h3>Mon niveau</h3>'+bilanHtml+'<button class="ghost large" data-pos="ouvrir">'+(r?'Refaire le test de niveau':'Faire le test de niveau')+'</button></div><div class="box"><h3>Mes cours par compétence</h3>'+progress+'<p class="jn">L’écoute et l’expression écrite sont évaluées séparément dans le diagnostic.</p></div>';
+ };
  // Écran autonome dans le conteneur de leçon déjà protégé contre les changements de compte.
  const interfacePour=o=>{
   const {$,esc,foot}=o;
   const entete=(n,total)=>{$('pbar').style.width=(total?100*n/total:0)+'%';$('hearts').innerHTML='';$('hearts').removeAttribute('aria-label');$('body').scrollTop=0};
   const intro=()=>{
-   entete(0,1);$('ex').innerHTML='<p class="eyebrow">Mon parcours</p><h2 class="tt" tabindex="-1">Où en es-tu en darija ?</h2><p class="but">Un diagnostic pour trouver les cours qui te correspondent, même si tu comprends déjà ta famille.</p><div class="box"><p>24 à 30 questions, environ 8 à 12 minutes. Écris en lettres latines ou en arabe, sans aide. La difficulté évolue selon tes réponses.</p><p>Tu peux passer une question. Rien ne modifie tes points, tes cours acquis ni ta progression.</p><p>Le test estime tes compétences dans Wah, pas un niveau officiel. Il ne note ni ta prononciation ni ton expression orale.</p></div>';
+   entete(0,1);$('ex').innerHTML='<p class="eyebrow">Mon parcours</p><h2 class="tt" tabindex="-1">Où en es-tu en darija ?</h2><p class="but">Un diagnostic pour trouver les cours qui te correspondent, même si tu comprends déjà ta famille.</p><div class="box"><p>24 à 30 questions, environ 8 à 12 minutes. Écris en lettres latines ou en arabe, sans aide. La difficulté évolue selon tes réponses.</p><p>Tu peux passer une question. Rien ne modifie tes points ni tes cours acquis. Seul le bilan résumé sera conservé dans ton profil, sans tes réponses.</p><p>Le test estime tes compétences dans Wah, pas un niveau officiel. Il ne note ni ta prononciation ni ton expression orale.</p></div>';
    const audio=o.canAudio&&[0,1,2].every(b=>new Set(audioQuestions(b,o.canAudio).map(unique)).size>=NB);
    foot((audio?'<button class="cta" data-pos="avec">Commencer avec écoute</button><button class="ghost large" data-pos="sans">Sans le son</button>':'<button class="cta" data-pos="sans">Commencer sans le son</button>'));
   };
   const affichage=Q=>{
    if(!Q.diagnostic)return intro();
    const p=Q.diagnostic;
-   const a=suivant(p);if(!a)return resultat(p);
+   const a=suivant(p);if(!a)return resultat(Q);
    entete(compte(p),p.limite);
    const q=a.q,l=q.lu,oral=a.domaine==='ecoute',d=DOMAINES.find(x=>x.id===a.domaine),num=compte(p)+1;
    const son=oral?'<div class="row"><button type="button" class="ghost" data-pos="ecouter" data-pos-id="'+a.id+'">Écouter</button><button type="button" class="ghost" data-pos="lent" data-pos-id="'+a.id+'">Plus lent</button></div><p id="pos-son" class="jn" aria-live="polite">Écoute avant de répondre.</p>':'';
@@ -149,13 +212,14 @@ const WahPositionnement=(()=>{
    }
    $('ex').querySelector('h2')?.focus({preventScroll:true});
   };
-  const resultat=p=>{
-   const r=bilan(p);entete(1,1);
+  const resultat=Q=>{
+   const r=bilan(Q.diagnostic);entete(1,1);
+   if(Q.bilanEnregistre===undefined)Q.bilanEnregistre=o.sauve?.(Q,r)||'non';
    const niveaux=['À travailler','Premiers repères repérés','Bases repérées','Phrases plus complexes repérées'];
    const cards=r.domaines.map(d=>'<div class="box"><h3>'+esc(d.nom)+'</h3><p><b>'+esc(d.niveau===null?'Non évalué':niveaux[d.niveau])+'</b>'+(d.n? ' · '+d.ok+' / '+d.n+' bonnes réponses':'')+'</p>'+(d.nonEvalue&&d.n?'<p class="jn">'+d.nonEvalue+' question(s) non évaluée(s).</p>':'')+(d.lecons.length?'<p class="jn">Cours conseillés : '+d.lecons.map(id=>esc(E.PAR[id].t)).join(', ')+'</p>':'')+'</div>').join('');
    const rec=r.lecons.map(id=>'<button class="cours" data-pos="lecon" data-pos-lecon="'+esc(id)+'"><span class="t">'+esc(E.PAR[id].t)+'<small>Étape '+(E.PAR[id].e+1)+'</small></span><span aria-hidden="true">›</span></button>').join('');
    const erreurs=r.domaines.flatMap(d=>d.erreurs).slice(0,8).map(e=>'<div class="li"><div class="m"><b>'+esc(E.PAR[e.lecon].t)+'</b><p>'+esc(e.question)+(e.stim?' — '+esc(e.stim):'')+'</p><p>Ta réponse : '+esc(e.rep||'Question passée')+'</p><p>Réponse attendue : <b>'+esc(e.attendu)+'</b></p>'+(e.dit?'<p>'+esc(e.dit)+'</p>':'')+(e.regle?'<p>'+esc(e.regle)+'</p>':'')+'</div></div>').join('');
-   $('ex').innerHTML='<p class="eyebrow">Diagnostic terminé</p><h2 class="tt" tabindex="-1">Ton profil d’apprentissage</h2><p class="but">'+r.questions+' réponses évaluées. Ce bilan est indicatif, il ne déverrouille ni ne valide de cours.</p>'+cards+'<h3>Par où commencer ?</h3>'+(rec||'<p>Refais le test pour obtenir davantage de repères.</p>')+(erreurs?'<details><summary>Revoir quelques réponses et explications</summary>'+erreurs+'</details>':'')+'<div class="box"><h3>Et à l’oral ?</h3><p>Essaie de raconter ta journée à un proche. Wah ne peut pas mesurer ta fluidité ni ta prononciation : le résultat écrit ne remplace pas une conversation.</p></div><p class="jn">Ce diagnostic reste dans cette séance ; il n’est pas enregistré dans ton compte.</p>';
+   $('ex').innerHTML='<p class="eyebrow">Diagnostic terminé</p><h2 class="tt" tabindex="-1">Ton profil d’apprentissage</h2><p class="but">'+r.questions+' réponses évaluées. Ce bilan est indicatif, il ne déverrouille ni ne valide de cours.</p>'+cards+'<h3>Par où commencer ?</h3>'+(rec||'<p>Refais le test pour obtenir davantage de repères.</p>')+(erreurs?'<details><summary>Revoir quelques réponses et explications</summary>'+erreurs+'</details>':'')+'<div class="box"><h3>Et à l’oral ?</h3><p>Essaie de raconter ta journée à un proche. Wah ne peut pas mesurer ta fluidité ni ta prononciation : le résultat écrit ne remplace pas une conversation.</p></div><p class="jn">'+(Q.bilanEnregistre==='local'?'Bilan conservé dans ton profil. Retrouve-le dans Moi → Progrès.':Q.bilanEnregistre==='attente'?'Bilan en mémoire ; synchronisation en attente.':'Le bilan n’a pas pu être enregistré.')+' Les réponses détaillées restent dans cette séance.</p>';
    foot('<button class="cta" data-pos="fin">Terminer</button>');$('ex').querySelector('h2')?.focus({preventScroll:true});
   };
   const traite=(Q,id,rep,options)=>{
@@ -193,6 +257,6 @@ const WahPositionnement=(()=>{
   };
   return{montre:affichage,clic,envoie:envoyer};
  };
- return{DOMAINES,NB,bande,candidats,contexte,avance,estime,cree,suivant,repond,ecoute,compte,bilan,interfacePour};
+ return{DOMAINES,NB,CLE,bande,candidats,contexte,avance,estime,cree,suivant,repond,ecoute,compte,bilan,synthese,lireSauve,archive,parcours,tableau,interfacePour};
 })();
 if(typeof module!='undefined')module.exports=WahPositionnement;
