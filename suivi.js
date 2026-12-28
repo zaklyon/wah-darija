@@ -22,8 +22,8 @@ const heure=x=>parseInt(x,36),ordre=(a,b)=>heure(a)-heure(b)||(a<b?-1:a>b?1:0),u
 const joue=(y,x,auj)=>{const[,h,r,g]=x.match(/^([0-9a-z]+)(?:\.[0-9a-z]*)?([+^~*-])(.*)$/),juste='+^*'.includes(r);y.t=Math.max(y.t||0,parseInt(h,36));y.n++;
  if(juste){y.o++;if(!y.j.includes(auj))y.j.push(auj);if(g&&!y.g.includes(g))y.g.push(g);
   // Un seul palier par jour : dix bonnes réponses de suite ne prouvent pas la mémoire à long terme.
-  // Une réponse orale que l'on juge soi-même ne dépasse pas le palier 3.
-  const monte=y.m!==auj||!y.b;y.b=r=='*'?Math.max(3,y.b):Math.min(r=='^'?Math.max(3,y.b):5,y.b+(monte?1:0));if(monte)y.m=auj;y.d=jour(auj,PAS[y.b])}
+  // Une réponse orale que l'on juge soi-même ne dépasse pas le palier 3, une réponse choisie le palier 2 : reconnaître n'est pas produire.
+  const monte=y.m!==auj||!y.b;y.b=r=='*'?Math.max(3,y.b):Math.min(g=='choix'?Math.max(2,y.b):r=='^'?Math.max(3,y.b):5,y.b+(monte?1:0));if(monte)y.m=auj;y.d=jour(auj,PAS[y.b])}
  else if(r=='~')y.d=jour(auj,1);
  else{y.b=Math.max(0,y.b-(y.b>3?2:1));y.d=auj;y.m=''}};
 const rejoue=({z,e})=>{const y={b:z?.b||0,d:z?.d||'',t:z?.t||0,n:z?.n||0,o:z?.o||0,j:[...z?.j||[]],g:[...z?.g||[]],m:z?.m||''};

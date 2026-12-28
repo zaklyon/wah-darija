@@ -166,7 +166,7 @@ const dMe=()=>{const w=[...Array(7)].map((_,i)=>{const d=day(i-6);return{v:S.day
  $('t-me').innerHTML=`<h2>Mes progrès</h2>${acct()}<div class="box"><div class="st"><div><b>${strk()}</b>${strk()>1?'jours de suite':'jour de suite'}</div><div><b>${L}/${NODES.length}</b>étapes</div><div><b>${Object.keys(S.w).filter(k=>BY[k]).length}</b>mots</div></div>
  <h3>Points sur 7 jours</h3><div class="week">${w.map(x=>`<div>${x.v||''}<i style="height:${x.v/mx*76}px"></i>${x.n}</div>`).join('')}</div></div>`};
 const sgm=(n,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-set="${n}" data-v="${v}" aria-pressed="${String(S[n])==String(v)}">${t}</button>`).join('')}</div>`;
-const dReg=()=>{$('t-reg').innerHTML=`<h2>Réglages</h2><div class="box"><h3 style="margin-top:0">Objectif par jour</h3>${sgm('goal',[[15,'15 pts'],[30,'30 pts'],[60,'60 pts']])}<h3>Écriture arabe</h3>${sgm('arab',[[true,'Affichée'],[false,'Masquée']])}<h3>Exercices écrits</h3>${sgm('ecr',[[false,'Non'],[true,'Oui']])}<h3>Son</h3>${sgm('snd',[[true,'Activé'],[false,'Coupé']])}<p style="margin-top:10px;font-size:15px;color:var(--mute)">${hear()?"La voix est une voix de synthèse algérienne. Pour le vrai accent, ajoute la voix d'un proche ci-dessous.":"Aucune voix arabe n'est disponible sur cet appareil : l'app fonctionne sans le son."}</p></div>
+const dReg=()=>{$('t-reg').innerHTML=`<h2>Réglages</h2><div class="box"><h3 style="margin-top:0">Objectif par jour</h3>${sgm('goal',[[15,'15 pts'],[30,'30 pts'],[60,'60 pts']])}<h3>Écriture arabe</h3>${sgm('arab',[[true,'Affichée'],[false,'Masquée']])}<h3>Exercices écrits</h3>${sgm('ecr',[[false,'Non'],[true,'Oui']])}<h3>En public</h3><div class="seg"><button data-muet="0" aria-pressed="${!muet}">Je peux parler</button><button data-muet="1" aria-pressed="${muet}">Je ne peux pas</button></div><p style="margin-top:10px;font-size:15px;color:var(--mute)">Sans parler, tu choisis entre des réponses qui se ressemblent. Reconnaître aide, mais une leçon ne devient solide qu’en parlant ou en écrivant.</p><h3>Son</h3>${sgm('snd',[[true,'Activé'],[false,'Coupé']])}<p style="margin-top:10px;font-size:15px;color:var(--mute)">${hear()?"La voix est une voix de synthèse algérienne. Pour le vrai accent, ajoute la voix d'un proche ci-dessous.":"Aucune voix arabe n'est disponible sur cet appareil : l'app fonctionne sans le son."}</p></div>
  <div class="box"><h3 style="margin-top:0">Vraies voix</h3><p>Un proche lit une leçon dans un vocal, et l'app remplace la voix de synthèse par la sienne. Ces vocaux restent sur cet appareil, ils ne sont jamais envoyés en ligne.</p><details><summary>Choisir une leçon</summary>${NODES.filter(n=>n.l!=null).map(n=>{const L=items(n.u,n.l);return`<button class="li" data-voix="${n.u}-${n.l}"><span class="m">${esc(n.t)}</span><span style="color:var(--mute);font-size:15px">${L.filter(x=>real(x.ar)).length}/${L.length}</span></button>`}).join('')}</details></div> <div class="row" style="margin-top:16px"><button class="ghost" id="share">Partager l'app</button><button class="ghost" id="reset">Remettre à zéro</button></div>`};
 const dAide=()=>{$('t-aide').innerHTML=`<h2>Aide</h2>${Nv.LISTE.length?'<button class="ghost" data-neuf="voir" style="margin-bottom:16px">Quoi de neuf dans Wah</button>':''}<div class="box"><h3 style="margin-top:0">Comprendre la transcription</h3><p>L'écrit n'est là que pour t'aider à prononcer.</p><ul><li><b>3</b> : le ayn ع, gorge serrée, comme dans 3andi</li><li><b>7</b> : ح, h fort et soufflé, comme dans b7ar</li><li><b>kh</b> : خ, comme la jota espagnole</li><li><b>gh</b> : غ, proche du r français</li><li><b>r</b> : toujours roulé</li><li><b>q</b> : ق, k du fond de la gorge, souvent écrit 9</li><li><b>g</b> : ڨ, comme dans gare</li></ul></div>
  <div class="box"><h3 style="margin-top:0">D'où viennent les mots</h3><p>Les mots marqués « relevé à Mosta » ou « relevé à Oran » figurent dans les études ci-dessous. Les autres mots, les phrases et les dialogues suivent l'usage algérien courant et n'ont pas été relus par un locuteur : si ta famille dit autrement, note sa version dans le lexique.</p><ul><li><a href="https://revistas.uca.es/index.php/aam/article/download/7977/8094/37083">Moscoso García, arabe de Mostaganem, 2021</a></li><li><a href="https://www.gerflint.fr/Base/Algerie4/chachou.pdf">Chachou, parler urbain de Mostaganem, 2009</a></li><li><a href="https://www.academia.edu/9952060/Guerrero_J_2015_Preliminary_Notes_on_the_Current_Arabic_Dialect_of_Oran_Western_Algeria_Romano_Arabica_15_pp_219_233">Guerrero, dialecte d'Oran, 2015</a></li></ul></div>
@@ -244,16 +244,17 @@ const sceneView=()=>{
    html+=can(x.ar)?pls(x.ar,'Écouter')+`<details><summary>Voir le texte</summary>${bub(x.dz,x.ar,true)}</details>`:bub(x.dz,x.ar,true);
    html+='<div class="opts">'+shuf([x.fr,...x.near].map((fr,i)=>`<button class="opt" data-pick="${i}">${esc(fr)}</button>`)).join('')+'</div>';
   }else{
-   html+='<p>Essaie à voix haute ou dans ta tête. Le micro reste coupé.</p>'+
-    (q.choices?`<div class="tip">Commence par « ${esc(x.dz.split(' ')[0])}… »</div>`:'<button class="ghost switchMode" data-turn="help">Un indice</button>');
+   if(muet&&q.mi!==idx+'/'+q.i){q.mi=idx+'/'+q.i;q.mc=choixDe(x.dz,x.ar)}
+   if(muet&&q.mc)html+=opts(q.mc,'qx')+muetB();else html+='<p>Essaie à voix haute ou dans ta tête. Le micro reste coupé.</p>'+
+    (q.choices?`<div class="tip">Commence par « ${esc(x.dz.split(' ')[0])}… »</div>`:'<button class="ghost switchMode" data-turn="help">Un indice</button>')+(muet?'':muetB());
   }
-  foot(listen?'<p class="aside">Écoute les détails avant de choisir.</p>':'<button class="cta" data-turn="reveal">Comparer avec le modèle</button>');
+  foot(listen||muet&&q.mc?'<p class="aside">'+(listen?'Écoute':'Lis')+' les détails avant de choisir.</p>':'<button class="cta" data-turn="reveal">Comparer avec le modèle</button>');
   load(x.ar);
  }else{
-  const self=q.answer===-1,good=q.answer===0,chosen=x.near[q.answer-1];
+  const self=q.answer===-1,good=q.answer===0,chosen=q.answer===-2?q.choisi:x.near[q.answer-1];
   html+=`<h2 class="task" tabindex="-1">${self?'Une réponse possible':good?'Bien vu !':'Compare les deux sens'}</h2>
    <p>${esc(x.cue)}</p>
-   ${self||good?'':`<div class="contrast"><b>Ton choix</b><p>${esc(chosen)}</p></div>`}
+   ${self||good?'':`<div class="contrast"><b>Ton choix</b><p>${esc(chosen)}</p>${q.answer===-2?`<p>${esc(q.dit)}</p>`:''}</div>`}
    <div class="example"><strong class="dz">${esc(x.dz)}</strong> <span class="ar" lang="ar">${esc(x.ar)}</span>
     <p>${esc(x.fr)}</p>${pls(x.ar,'Écouter')}</div>
    <div class="tip">${esc(x.note)}</div>`;
@@ -336,8 +337,8 @@ const studyAction=d=>{
 const recallView=e=>{
  const prompt=e.t==='form';
  $('ex').innerHTML=`<div class="recall"><p class="eyebrow">${prompt?esc(ATELIERS.fiches[e.index].type):'Compréhension'}</p>
-  <h2 class="task">${prompt?esc(e.fr):can(e.ar)?'Écoute, puis dis ce que tu as compris.':'Que signifie cette expression ?'}</h2>
-  ${prompt?`<p>Réponds à voix haute ou écris en lettres latines.</p>
+  <h2 class="task">${prompt?esc(e.fr):can(e.ar)?muet?'Écoute. Qu’as-tu compris ?':'Écoute, puis dis ce que tu as compris.':'Que signifie cette expression ?'}</h2>
+  ${prompt?`<p>${muet?'Écris ta réponse en lettres latines, ou dis-la dans ta tête.':'Réponds à voix haute ou écris en lettres latines.'}</p>
    <input class="inp" id="attempt" aria-label="Ta réponse en darija" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Ta réponse (facultatif)">
    <details><summary>Un indice</summary><p>${esc(e.dz.split(' ')[0].slice(0,1))}… · ${e.dz.split(' ').length===1?'un mot':e.dz.split(' ').length+' mots'} dans le modèle</p></details>`:
    can(e.ar)?pls(e.ar,'Réécouter')+`<details><summary>Voir le texte</summary>${bub(e.dz,e.ar,true)}</details>`:bub(e.dz,e.ar,true)}
@@ -367,9 +368,21 @@ const recallAnswer=e=>{
 
 // ---- Méthode (seance.js)
 const seance=WahSeance.creer({$,esc,svg,spk,can:(ar,v)=>real(ar)||gen(ar,v),load,foot:(h,c)=>foot(h,c),micro:{get url(){return micro.url},jette:()=>micro.jette(),arreter:()=>micro.arreter()},micB:()=>micB(),
- say:(ar,lent,v)=>{ftok++;return say(ar,lent,v)},courant:()=>Q,tais:()=>{ftok++;hush()},bip:beep,sonne,etat:()=>S,jour:()=>day(),garde:()=>save(),gagne:n=>{gain(n);save()},sonActif:()=>S.snd,ouvre:x=>{ftok++;hush();open(x)},ferme:()=>close()});
+ say:(ar,lent,v)=>{ftok++;return say(ar,lent,v)},courant:()=>Q,tais:()=>{ftok++;hush()},bip:beep,sonne,etat:()=>S,jour:()=>day(),garde:()=>save(),gagne:n=>{gain(n);save()},sonActif:()=>S.snd,muet:()=>muet,muetB:()=>muetB(),ouvre:x=>{ftok++;hush();open(x)},ferme:()=>close()});
 // Clavier d'iPhone : la fenêtre de leçon suit la partie visible de l'écran, le bouton reste au-dessus des touches
 if(window.visualViewport){const cale=()=>{const v=visualViewport,s=$('ses');s.style.height=v.height+'px';s.style.top=v.offsetTop+'px';s.style.bottom='auto'};visualViewport.addEventListener('resize',cale);visualViewport.addEventListener('scroll',cale)}
+
+// ---- Sans parler : dans le bus, au travail. L'app ne demande plus de parler, on choisit entre des réponses qui se ressemblent (choix.js).
+// Propre à cet appareil, et gardé jusqu'à ce qu'on le coupe : un rappel reste visible partout où il agit
+let muet=!!jget('wah-muet');
+const muetB=()=>muet?`<p class="sansvoix"><span>Sans parler</span><button type="button" class="skip" data-muet="0">Je peux parler</button>${S.snd&&hear()?'<button type="button" class="skip" data-muet="son">Couper le son</button>':''}</p>`:'<p class="sansvoix"><button type="button" class="skip" data-muet="1">Je ne peux pas parler</button></p>';
+const choixDe=(dz,ar)=>WahChoix.proposer({ok:[dz],ar,voisins:[]}),opts=(l,attr)=>`<div class="opts">${l.map((x,i)=>`<button class="opt dz" data-${attr}="${i}">${esc(x.dz)}</button>`).join('')}</div>`;
+const marqueC=(l,i,attr)=>document.querySelectorAll(`[data-${attr}]`).forEach((b,k)=>{b.disabled=true;if(l[k].juste)b.classList.add('good');else if(k==i)b.classList.add('bad')});
+const regleMuet=v=>{if(v=='son'){S.snd=false;S.t=Date.now();save();
+  // Le son coupé, une dictée n'a plus de sens : ces questions sortent de la séance, sauf celle qui est affichée
+  if(Q?.kind=='meth'&&Q.ex)Q.ex=Q.ex.filter((q,i)=>i<Q.i||!['dictee','ecoute'].includes(q.genre))}
+ else{muet=v=='1';muet?jset('wah-muet',1):jdel('wah-muet')}
+ ftok++;hush();micro.jette();if(!$('ses').hidden&&Q)return show();draw()};
 
 // ---- Session
 let Q=null,ftok=0,seg=[]; // {kind,id,i,ex,n,h,err,st}
@@ -389,9 +402,11 @@ const show=()=>{$('ses').className=Q.ep?'ep-'+Q.ep+(Q.lieu?' lieu-'+Q.lieu:''):'
  }
  if(e.t=='ty')b+=`<div class="say"><div class="bub"><span class="dz">${esc(e.fr)}</span></div></div><input class="inp" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Lettres latines ou arabes" aria-label="Ta réponse"><p style="margin-top:10px;color:var(--mute);font-size:15px">Les petites différences d’orthographe sont acceptées.</p>`;
  if(e.t=='bd')b+=`<div class="say"><div class="bub"><span class="dz" style="font-size:24px">${esc(e.fr)}</span></div></div><div class="line" id="line"></div><div class="bank" id="bank">${e.b.map((x,i)=>`<button class="chip" data-c="${i}">${esc(x)}</button>`).join('')}</div>`;
- if(e.t=='sp'){micro.jette();b+=`<p class="ask">${esc(e.fr)}</p><div id="rep">${micB()}</div>`}
+ if(e.t=='sp'&&muet)e.mq??=choixDe(e.dz,e.ar);
+ if(e.t=='sp'&&muet&&e.mq){b=`<h2>Choisis en darija</h2><p class="ask">${esc(e.fr)}</p>${opts(e.mq,'o')}${muetB()}`}
+ else if(e.t=='sp'){micro.jette();b+=`<p class="ask">${esc(e.fr)}</p><div id="rep">${micB()}</div>${muetB()}`}
  if(e.t=='pr'){const f=k=>e.p.find(x=>x[2]==k);b+='<div class="pairs">'+e.L.map((k,i)=>`<button class="opt ${e.au?'lis':''}" data-p="L${i}"><b>${e.au?svg('play')+'Écouter '+(i+1):esc(f(k)[0])}</b></button><button class="opt" data-p="R${i}">${esc(f(e.R[i])[1])}</button>`).join('')+'</div>'}
- $('ex').innerHTML=b;foot(e.t=='pr'?'':e.t=='sp'?btn(can(e.ar)?'Écouter la réponse':'Voir la réponse'):btn('Vérifier',true));
+ $('ex').innerHTML=b;foot(e.t=='pr'?'':e.t=='sp'&&!(muet&&e.mq)?btn(can(e.ar)?'Écouter la réponse':'Voir la réponse'):btn('Vérifier',true));
  if(e.t=='ty'&&matchMedia('(pointer:fine)').matches)$('ans').focus()};
 const recitV=()=>{const R=COURSE[Q.u].r;$('ex').innerHTML=`<h2 class="tt">${esc(R.t)}</h2><p style="margin-bottom:18px">${hear()?"Écoute l'histoire en entier, sans lire. Tu réponds ensuite à trois questions.":'Lis cette histoire, puis réponds à trois questions.'}</p>${hear()?`<div class="row pls"><button class="cta" data-re="${Q.u}">${svg('play')}Écouter le récit</button><button class="ghost" data-re="${Q.u}" data-slow="1">Plus lent</button></div>`:''}<details style="margin-top:14px" ${hear()?'':'open'}><summary>Voir le texte</summary>${R.l.map(x=>`<div class="li">${spk(x[1])}<div class="m"><span class="dz">${esc(x[0])}</span> <span class="ar">${x[1]}</span><p>${esc(x[2])}</p></div></div>`).join('')}</details>`;foot(btn('Répondre aux questions'));R.l.forEach(x=>load(x[1]))};
 // Entraînement oral libre. Les réponses et le tri restent dans la leçon ouverte.
@@ -425,7 +440,7 @@ const practice=action=>{
  const scene=x&&Q.u===0&&Q.l===0?portScenes[x.fr]:null;
  const content=x?`
   <p class="eyebrow">À toi de parler · ${a.index+1} / ${total}</p>
-  <p class="scene">${esc(scene||'Essaie de le dire en darija à voix haute.')}</p>
+  <p class="scene">${esc(scene||muet?'Essaie de le dire en darija, dans ta tête.':'Essaie de le dire en darija à voix haute.')}</p>
   <h2 class="prompt">${esc(x.fr)}</h2>
   ${a.shown?`<div class="solution">
     <strong lang="ar-Latn" class="dz">${esc(x.dz)}</strong>
@@ -450,7 +465,7 @@ const practice=action=>{
 const intro=()=>{const l=COURSE[Q.u].l[Q.l];$('ex').innerHTML=`<p class="eyebrow">${esc(COURSE[Q.u].p)} · Leçon ${Q.l+1}</p><h2 class="tt">${esc(l.t)}</h2><div class="tip">${esc(l.tip)}</div>${sheet(Q.u*3+Q.l)}<div class="warmup">${hear()?`<button class="ghost" id="rept">${svg('spk')}Écouter les mots</button>`:''}${l.s.length?`<button id="practice" data-practice="start">${svg('chat')}Dire ${l.s.length} phrases</button>`:''}</div>${WORDS.filter(w=>w.u==Q.u&&w.l==Q.l).map(w=>`<div class="li">${spk(w.ar)}<div class="m"><span class="dz">${esc(w.dz)}</span> <span class="ar">${w.ar}</span><p>${esc(w.fr)}</p></div>${src(w.s)}</div>`).join('')}<button class="skip" data-voix="${Q.u}-${Q.l}" style="margin-top:12px">Ajouter la voix d'un proche</button>`;foot(btn('Commencer'));items(Q.u,Q.l).forEach(x=>load(x.ar))};
 const typed=(v,e)=>{const ok=[e.a,...WORDS.filter(w=>w.fr==e.fr).map(w=>w.dz)],pris=new Set(ok);
  return WahCorrection.darija(v,{ok:[...pris],ar:e.ar,famille:[S.mine[e.k]?.v],voisins:WORDS.filter(w=>w.k!=e.k&&w.fr!=e.fr&&!pris.has(w.dz)).map(w=>({dz:[w.dz],ar:w.ar==e.ar?null:w.ar,code:'mot',dit:''}))}).juste};
-const result=(ok,sol,ar)=>{const e=Q.ex[Q.i];Q.st.done=true;beep(ok);if(e.k)grade(e.k,ok);if(ok)Q.ok++;else{Q.err++;Q.h--;const w=BY[e.k],m=w?[w.dz,w.fr,w.ar]:e.t=='bd'?[e.a,e.fr,e.ar]:e.full?[e.full,e.fr,e.ar]:[e.dz,e.a,e.ar];if(e.re==null&&!Q.miss?.some(x=>x[0]==m[0]))(Q.miss??=[]).push(m);if(Q.h>0)Q.ex.push({...e,again:1})}save();hd();
+const result=(ok,sol,ar)=>{const e=Q.ex[Q.i];Q.st.done=true;beep(ok);if(e.k)grade(e.k,ok,e.t=='sp');if(ok)Q.ok++;else{Q.err++;Q.h--;const w=BY[e.k],m=w?[w.dz,w.fr,w.ar]:e.t=='bd'?[e.a,e.fr,e.ar]:e.full?[e.full,e.fr,e.ar]:[e.dz,e.a,e.ar];if(e.re==null&&!Q.miss?.some(x=>x[0]==m[0]))(Q.miss??=[]).push(m);if(Q.h>0)Q.ex.push({...e,mq:null,again:1})}save();hd();
  foot(`<div class="fb"><div><h3>${ok?'Juste':'Pas ça'}</h3><p>${ok&&!sol?'':(ok?'':'Réponse : ')+esc(sol||'')} ${ar?`<span class="ar">${ar}</span>`:''}</p></div>${ar?spk(ar):''}</div>${btn(Q.h>0?'Continuer':'Voir le résultat')}`,ok?'good':'bad');$('act').focus({preventScroll:true})};
 const items=(u,l)=>[...WORDS.filter(w=>w.u==u&&w.l==l).map(w=>({dz:w.dz,ar:w.ar,fr:w.fr})),...COURSE[u].l[l].s.map(sen)];
 // Parler : on dit la phrase, on entend le modèle, on s'évalue
@@ -475,6 +490,7 @@ const recGo=async b=>{if(micro.enCours)return micro.arreter();hush();const r=awa
  if(r=='ok'){b.textContent='Arrêter';b.classList.add('on')}else if(r=='refus'){mic=false;b.replaceWith(Object.assign(document.createElement('p'),{textContent:"Le micro n'est pas disponible ici. Dis-le à voix haute puis compare."}))}};
 const check=()=>{const e=Q.ex[Q.i];if(e.re!=null){ftok++;hush()}
  if(e.t==='sense'||e.t==='form')return recallAnswer(e);
+ if(e.t=='sp'&&muet&&e.mq){const x=e.mq[Q.st.v];if(!x)return;marqueC(e.mq,Q.st.v,'o');document.querySelector('#ex .sansvoix')?.remove();if(!x.juste)$('ex').insertAdjacentHTML('beforeend',`<p class="dit">${esc(x.dit)}</p>`);say(e.ar);return result(x.juste,e.dz,e.ar)}
  if(e.t=='sp'){Q.st.rev=1;micro.arreter();$('rep').innerHTML=model(e);say(e.ar);return foot('<p style="margin-bottom:10px;color:var(--mute)">Tu l\'as dit comment ?</p><div class="rate"><button class="ghost" data-g="0">Je ne savais pas</button><button class="ghost" data-g="1">Presque</button><button class="cta" data-g="2">Bien dit</button></div>')}
  if(e.t=='mc'){const v=e.o[Q.st.v],ok=v==e.a;document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(e.o[i]==e.a)b.classList.add('good');else if(i==Q.st.v)b.classList.add('bad')});result(ok,e.a)}
  if(e.t=='ty'){$('ans').disabled=true;const ok=typed($('ans').value,e);speak(e.ar);result(ok,e.a,e.ar)}
@@ -487,8 +503,9 @@ const pair=b=>{const e=Q.ex[Q.i],s=Q.st,side=b.dataset.p[0],k=e[side][+b.dataset
  if(pk==k){beep(true);[prev,b].forEach(x=>{x.classList.add('good','gone');x.disabled=true;if(x.dataset.p[0]=='L')x.textContent=BY[k].dz});if(++s.m==e.p.length){if(!s.bad)e.p.forEach(p=>S.w[p[2]]||grade(p[2],true));result(true,'')}}
  else{beep(false);s.bad=1;[prev,b].forEach(x=>{x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),500)})}};
 const dlg=go=>{const D=COURSE[Q.u].d,L=D.l,from=Q.i;while(L[Q.i]&&L[Q.i][0]=='a')Q.i++;Q.vis??={};hd();const cur=L[Q.i];if(!Q.on){Q.on=1;go=true;L.forEach(x=>load(x[3]))}
- $('ex').innerHTML=`<h2>${esc(D.n)}</h2><div class="chat">${L.slice(0,Q.i).map((x,i)=>`<div class="${x[0]=='m'?'me':''}">${spk(x[3])}<span>${x[0]=='m'||Q.vis[i]||!can(x[3])||!cur?`<span class="dz">${esc(x[1])}</span><p>${esc(x[2])}</p>`:`<button data-vis="${i}">Voir le texte</button>`}</span></div>`).join('')}</div>`+(cur?`<h2 style="margin-bottom:6px">À toi, à voix haute</h2><p class="ask">${esc(cur[2])}</p>${Q.rev?model({dz:cur[1],ar:cur[3]}):''}`:hear()?'<button class="ghost" id="replay" style="width:100%">Réécouter toute la conversation</button>':'');
- foot(btn(cur?(Q.rev?'Continuer':can(cur[3])?'Écouter la réponse':'Voir la réponse'):'Terminer'));
+ if(muet&&cur&&!Q.rev&&Q.dq?.i!==Q.i){const l=choixDe(cur[1],cur[3]);Q.dq=l&&Object.assign(l,{i:Q.i})}const dq=muet&&cur&&!Q.rev&&Q.dq?.i===Q.i?Q.dq:null;
+ $('ex').innerHTML=`<h2>${esc(D.n)}</h2><div class="chat">${L.slice(0,Q.i).map((x,i)=>`<div class="${x[0]=='m'?'me':''}">${spk(x[3])}<span>${x[0]=='m'||Q.vis[i]||!can(x[3])||!cur?`<span class="dz">${esc(x[1])}</span><p>${esc(x[2])}</p>`:`<button data-vis="${i}">Voir le texte</button>`}</span></div>`).join('')}</div>`+(cur?`<h2 style="margin-bottom:6px">À toi${muet?'':', à voix haute'}</h2><p class="ask">${esc(cur[2])}</p>${Q.rev?(Q.dq?.dit?`<p class="dit">${esc(Q.dq.dit)}</p>`:'')+model({dz:cur[1],ar:cur[3]}):dq?opts(dq,'dq')+muetB():muetB()}`:hear()?'<button class="ghost" id="replay" style="width:100%">Réécouter toute la conversation</button>':'');
+ foot(dq?'':btn(cur?(Q.rev?'Continuer':can(cur[3])?'Écouter la réponse':'Voir la réponse'):'Terminer'));
  requestAnimationFrame(()=>{if(Q?.i>1)$('body').scrollTop=1e5});if(Q.rev&&go)say(cur[3]);else if(go&&Q.i>from)say(L[Q.i-1][3])};
 // Mains libres : français, silence pour répondre, darija deux fois
 const free=()=>{hd();const x=Q.items[Q.i];$('ex').innerHTML=`<h2>${Q.play?(Q.rev?'Écoute, puis répète':Q.wait?'À toi, dis-le':'Écoute'):'En pause'}</h2><p class="ask">${esc(x.fr)}</p>${Q.rev?`<p class="dz ask" style="color:var(--link)">${esc(x.dz)}</p>`:''}`;foot(btn(Q.play?'Pause':'Lancer'))};
@@ -521,7 +538,7 @@ const start=n=>{if(Object.values(GEN).includes(String(n.u)))pack(n.u);if(n.d)ope
 const modal=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
 // ---- Quoi de neuf (nouveautes.js). Affiché à l'accueil seulement, jamais par-dessus une leçon ou une autre fenêtre
 const Nv=WahNouveautes,neufM=(l,accueil)=>{const n=Object.keys(S.done).length,pl=x=>x>1?'s':'';
- modal(`<div class="neuf">${l.map((x,i)=>`<h3${i?'':' tabindex="-1" autofocus'}>${x.t}</h3>${accueil&&!i?`<p>Ta progression est intacte${S.xp?` : ${S.xp} point${pl(S.xp)}${n?` et ${n} étape${pl(n)}`:''}`:''}.</p>`:''}<ul>${x.p.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ul>${x.ou?`<p>${x.ou}</p>`:''}`).join('')}<div class="row"><button class="cta" data-x>${accueil?'C’est parti':'Fermer'}</button>${accueil&&n?'<button class="ghost" data-neuf="oral">Retrouver mes étapes</button>':''}</div></div>`);
+ modal(`<div class="neuf">${l.map((x,i)=>`<h3${i?'':' tabindex="-1" autofocus'}>${x.t}</h3>${accueil&&x.v==1?`<p>Ta progression est intacte${S.xp?` : ${S.xp} point${pl(S.xp)}${n?` et ${n} étape${pl(n)}`:''}`:''}.</p>`:''}<ul>${x.p.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ul>${x.ou?`<p>${x.ou}</p>`:''}`).join('')}<div class="row"><button class="cta" data-x>${accueil?'C’est parti':'Fermer'}</button>${accueil&&n&&l.some(x=>x.ou)?'<button class="ghost" data-neuf="oral">Retrouver mes étapes</button>':''}</div></div>`);
  if(accueil)$('dlg').dataset.neuf=qui||'-'};
 // Fermée, de n'importe quelle façon : vue. Sauf si la personne a changé entre-temps
 $('dlg').addEventListener('close',()=>{const n=$('dlg').dataset.neuf;delete $('dlg').dataset.neuf;if(n&&n==(qui||'-')){Nv.marque(S,Date.now());save()}});
@@ -537,6 +554,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(seance.clic(d,b,Q))return;
  if(d.subject!=null||d.sheet!=null||d.train!=null||d.studyClose!=null)return studyAction(d);
  if(d.scene!=null)return beginScene(+d.scene);
+ if(d.muet!=null)return regleMuet(d.muet);
+ if(d.qx!=null&&Q?.kind=='scene'&&Q.answer===null){const x=Q.mc[+d.qx];Q.answer=x.juste?0:-2;Q.choisi=x.dz;Q.dit=x.dit;return sceneView()}
+ if(d.dq!=null&&Q?.kind=='dlg'&&!Q.rev){const x=Q.dq[+d.dq];beep(x.juste);Q.dq.dit=x.dit;Q.rev=1;return dlg(true)}
  if(d.turn||d.pick!=null)return sceneAction(d.turn,d.pick);
  if(b.id==='quickReview'){tab='rev';draw();return scrollTo(0,0)}
  if(d.say!=null){ftok++;return say(d.say,!!d.slow,d.voixDe)}

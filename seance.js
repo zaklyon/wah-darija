@@ -32,7 +32,7 @@ const creer=o=>{
  const dJour=()=>{const r=resume(),e=r.etape;
   $('jour').innerHTML=`<p class="ou">Étape ${e.n+1}, ${esc(e.t)}</p><h2>Séance du jour</h2><p class="jl">${(t=>t[0].toUpperCase()+t.slice(1))(r.l.map(esc).join(', '))}. Environ dix minutes.</p>
    <div class="bar" role="img" aria-label="${e.ok} compétences solides sur ${e.sur} dans cette étape"><i style="width:${e.ok/e.sur*100}%"></i></div><p class="jn">${e.ok} compétence${e.ok>1?'s':''} solide${e.ok>1?'s':''} sur ${e.sur} dans cette étape</p>
-   <button class="cta" id="seance">${r.neuf?'Commencer':'Continuer'}</button>${r.neuf?`<button class="skip" data-lecon="${r.n.id}">Lire d’abord la leçon</button>`:''}`};
+   <button class="cta" id="seance">${r.neuf?'Commencer':'Continuer'}</button>${r.neuf?`<button class="skip" data-lecon="${r.n.id}">Lire d’abord la leçon</button>`:''}${o.muetB()}`};
 
  // ---- Onglet Cours
  const rang=l=>{const n=etatDe(l.id);return`<button class="cours" data-lecon="${l.id}"><span class="ty ty${l.type}" aria-hidden="true">${{C:'C',G:'G',V:'V'}[l.type]}</span><span class="t">${esc(l.t)}<small>${TYPES[l.type]}, ${K.ETATS[n].toLowerCase()}</small></span>${jauge(n)}</button>`};
@@ -74,13 +74,14 @@ const creer=o=>{
    (l.dz?`<p class="ask dzq ${l.faux?'fx':''}">${esc(l.dz).replace('____','<span class="blank">&nbsp;</span>')}</p>${l.ar&&!l.faux?`<p class="ar arq" lang="ar">${esc(l.ar)}</p>`:''}`:'')+(l.fr?`<p class="${l.dz||l.morceaux?'sfr':'ask'}">${esc(l.fr)}</p>`:'')};
  const poser=Q=>{const q=Q.ex[Q.i];Q.r=null;Q.aide=0;
   $('pbar').style.width=Q.i/Q.ex.length*100+'%';$('hearts').innerHTML='';$('hearts').removeAttribute('aria-label');$('body').scrollTop=0;
-  const forme=Q.ecrit&&q.forme=='voix'?'':q.forme,tu=forme=='tuiles',doublon=tu&&q.lu.morceaux?.every(m=>q.tuiles.includes(m)),vu=doublon?{...q,lu:{...q.lu,morceaux:null}}:q;Q.pris=[];
+  if(o.muet()&&!Q.ecrit&&(q.forme=='voix'||Q.choisir==Q.i)&&q.sens=='dz')q.choix??=WahChoix.proposer(q);const choix=o.muet()&&!Q.ecrit&&(q.forme=='voix'||Q.choisir==Q.i)&&q.choix,forme=choix?'choix':q.forme=='voix'&&(Q.ecrit||o.muet())?'':q.forme,tu=forme=='tuiles',doublon=tu&&q.lu.morceaux?.every(m=>q.tuiles.includes(m)),vu=doublon?{...q,lu:{...q.lu,morceaux:null}}:q;Q.pris=[];
   $('ex').innerHTML=`<form id="rep" class="q" autocomplete="off"><p class="eyebrow">${esc(titre(q))}${Q.bilan!=null?`, ${Q.i+1} sur ${Q.ex.length}`:''}</p><h2>${esc(tu&&(q.genre=='trad'||doublon)?'Assemble la phrase':q.h)}</h2>${stim(vu)}
-   ${tu?'<div id="tuiles"></div>':''}<input class="inp" id="mot" ${tu?'hidden':''} type="text" enterkeyhint="send" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" lang="${q.sens=='fr'?'fr':'ar-Latn'}" aria-label="${q.sens=='fr'?'Ta traduction en français':'Ta réponse en darija'}" placeholder="${q.sens=='fr'?'En français':'En lettres latines ou en arabe'}">
-   ${q.sens=='fr'||tu?'':`<div class="ltr" role="group" aria-label="Lettres du darija">${LETTRES.map(x=>`<button type="button" data-ltr="${x}">${x}</button>`).join('')}</div>`}
-   <div class="aides">${Q.bilan!=null?'':`<button type="button" class="skip" data-aide>Un indice</button>`}${q.sens=='fr'||tu||Q.bilan!=null?'':`<button type="button" class="skip" data-oral>Répondre à voix haute</button>`}<button type="button" class="skip" data-passe>Je ne sais pas</button></div><div id="ind" aria-live="polite"></div></form>`;
-  foot('<button class="cta" id="ok" type="submit" form="rep" disabled>Vérifier</button>');
-  if(q.lu.audio)say(q.lu.audio);if(q.modele.ar)load(q.modele.ar);if(tu)etalT(Q);else if(forme=='voix')oral(Q);else if(matchMedia('(pointer:fine)').matches)$('mot').focus()};
+   ${tu?'<div id="tuiles"></div>':''}<input class="inp" id="mot" ${tu||choix?'hidden':''} type="text" enterkeyhint="send" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" lang="${q.sens=='fr'?'fr':'ar-Latn'}" aria-label="${q.sens=='fr'?'Ta traduction en français':'Ta réponse en darija'}" placeholder="${q.sens=='fr'?'En français':'En lettres latines ou en arabe'}">
+   ${q.sens=='fr'||tu||choix?'':`<div class="ltr" role="group" aria-label="Lettres du darija">${LETTRES.map(x=>`<button type="button" data-ltr="${x}">${x}</button>`).join('')}</div>`}
+   ${choix?`<div class="opts" id="choix">${choix.map((x,i)=>`<button type="button" class="opt dz" data-qc="${i}">${esc(x.dz)}</button>`).join('')}</div><div class="aides"><button type="button" class="skip" data-ecrire>Je préfère écrire</button></div>${o.muetB()}`:''}
+   <div class="aides" ${choix?'hidden':''}>${Q.bilan!=null?'':`<button type="button" class="skip" data-aide>Un indice</button>`}${q.sens=='fr'||tu||Q.bilan!=null?'':o.muet()?'<button type="button" class="skip" data-choisir>Choisir une réponse</button>':`<button type="button" class="skip" data-oral>Répondre à voix haute</button>`}<button type="button" class="skip" data-passe>Je ne sais pas</button></div><div id="ind" aria-live="polite"></div></form>`;
+  foot(choix?'':'<button class="cta" id="ok" type="submit" form="rep" disabled>Vérifier</button>');
+  if(q.lu.audio)say(q.lu.audio);if(q.modele.ar)load(q.modele.ar);if(tu)etalT(Q);else if(forme=='voix')oral(Q);else if(!choix&&matchMedia('(pointer:fine)').matches)$('mot').focus()};
  const etalT=Q=>{const q=Q.ex[Q.i];$('tuiles').innerHTML=`<div class="ligneT" aria-label="Ta phrase">${Q.pris.map((i,k)=>`<button type="button" data-ot="${k}">${esc(q.tuiles[i])}</button>`).join('')||'<span>Touche les mots dans l’ordre</span>'}</div><div class="bancT">${q.tuiles.map((t,i)=>`<button type="button" data-tu="${i}" ${Q.pris.includes(i)?'disabled':''}>${esc(t)}</button>`).join('')}</div>`;$('mot').value=Q.pris.map(i=>q.tuiles[i]).join(' ');if($('ok'))$('ok').disabled=!Q.pris.length};
  const indice=Q=>{const q=Q.ex[Q.i];Q.aide++;const m=(q.attendu||q.ok[0]).split(' ');
   $('ind').innerHTML=Q.aide==1&&q.sens=='dz'&&q.regle&&!q.regle.includes(':')?`<p>${esc(q.regle)}</p>`:q.sens=='fr'?`<p>${esc(q.modele.fr.split(' ').slice(0,2).join(' '))}…</p>`:`<p>${m.map(x=>esc(x.replace(/^(el|ed|es|et|er|en|ech|ej|ez|lel)-/,'').slice(0,Math.min(3,Q.aide+1)))+'…').join(' ')}</p>`};
@@ -91,17 +92,21 @@ const creer=o=>{
   if(!z.juste&&q.o?.v&&q.sens=='dz'&&['inconnu','forme','manque'].includes(z.code)&&rep.trim().split(/\s+/).length<=(q.attendu||q.ok[0]).split(' ').length){const x=E.autreVerbe(rep,q,C.ecart);if(x)Object.assign(z,{dit:x,code:'mot'})}
   if(z.juste&&Q.aide)z.aide=1;Q.r={rep,z};if(Q.essai){if(z.juste){Q.essai=0;return suite(Q)}return retour(Q,z,rep,true)}
   noter(Q,q,{juste:z.juste&&!z.aide,presque:z.presque||z.aide,genre:q.forme=='tuiles'?'tuiles':q.genre},z);retour(Q,z,rep)};
+ // Choisir : les mauvaises réponses ressemblent à la bonne, et disent ce qu'elles veulent dire
+ const choisit=(Q,i)=>{const q=Q.ex[Q.i],l=q.choix,x=l[i];if(!x||Q.r)return;$('choix').querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(l[k].juste)b.classList.add('good');else if(k==i)b.classList.add('bad')});
+  const z={juste:!!x.juste,exact:!!x.juste,dit:x.dit,code:x.code,modele:q.ok[0],choix:1},nie=/\bma\b/.test(q.ok[0]);Q.r={rep:x.dz,z};
+  noter(Q,q,{juste:z.juste,genre:'choix',codes:[...new Set(l.map(y=>y.code))].filter(c=>c=='personne'||c=='temps'||c=='negation'&&nie)},z);retour(Q,z,x.dz)};
  const noter=(Q,q,r,z)=>{const w=W(),t=Date.now(),premiere=!q.encore;
   if(premiere){// Bilan réussi sur une leçon jamais ouverte : inutile de la refaire depuis le début
-   K.noter(w,'#'+q.lecon,{...r,bilan:Q.bilan!=null&&!w['#'+q.lecon]?.n},auj(),t);if(q.mot)K.noter(w,q.mot,r,auj(),t);
+   K.noter(w,'#'+q.lecon,{...r,bilan:Q.bilan!=null&&r.genre!='choix'&&!w['#'+q.lecon]?.n},auj(),t);if(q.mot)K.noter(w,q.mot,r,auj(),t);
    Q.fait.push({q,juste:!!r.juste,presque:!!r.presque,z,soi:!!(r.juste&&r.oral),aide:!!z?.aide})}
   if(!r.juste&&z){K.erreur(w,z.code,z.code=='personne'||z.code=='temps'||z.code=='genre'?(q.voisins||[]).find(v=>v.dit==z.dit)?.detail:'',t)}// Une réussite n'apaise que les points que la question testait, et seulement si l'app a vérifié la réponse
-  else if(r.juste&&!r.oral)for(const c of E.points(q))K.apaise(w,c,t);
+  else if(r.juste&&!r.oral)for(const c of r.codes||E.points(q))K.apaise(w,c,t);
   // Raté : une question du même type revient plus loin, avec une autre phrase
   if(!r.juste&&!r.presque&&Q.bilan==null&&(Q.rev=(Q.rev||0)+1)<=4){const n=E.question(q.lecon,Math.max(0,palier(q.lecon)-1),opts());if(n)Q.ex.splice(Math.min(Q.ex.length,Q.i+4),0,{...n,encore:1})}
   o.garde()};
  const diff=z=>z.mots?z.mots.map(m=>m.faux?`<mark>${esc(m.texte)}</mark>`:esc(m.texte)).join(' '):esc(z.modele);
- const retour=(Q,z,rep,encore)=>{const q=Q.ex[Q.i],bon=z.juste,m=q.modele,f=$('rep');f.querySelectorAll('.aides,#ind').forEach(x=>x.remove());f.querySelectorAll('.ltr').forEach(x=>x.hidden=true);f.querySelectorAll('#tuiles button').forEach(x=>x.disabled=true);$('mot').disabled=true;$('mot').blur();o.bip(bon);
+ const retour=(Q,z,rep,encore)=>{const q=Q.ex[Q.i],bon=z.juste,m=q.modele,f=$('rep');f.querySelectorAll('.aides,#ind,.sansvoix').forEach(x=>x.remove());f.querySelectorAll('.ltr').forEach(x=>x.hidden=true);f.querySelectorAll('#tuiles button').forEach(x=>x.disabled=true);$('mot').disabled=true;$('mot').blur();o.bip(bon);
   const mal=(q.voisins||[]).find(v=>v.dit==z.dit&&v.code=='personne'),pm=mal?.detail?.split(' pour ')[0],ix=['je','tu, à un homme','tu, à une femme','il','elle','nous','vous','ils'].indexOf(pm);
   const rate=z.code!='vide';
   const div=document.createElement('div');div.className='ret '+(bon?'bon':'non');div.innerHTML=`<h3 tabindex="-1">${bon?(z.aide?'Juste, avec un indice':'Juste'):!rate?'La réponse':z.presque?'Presque':'Pas encore'}</h3>${bon?'':rate&&z.dit?`<p class="dit">${esc(z.dit)}</p>`:''}${z.note?`<p>${esc(z.note)}</p>`:''}
@@ -109,13 +114,13 @@ const creer=o=>{
    ${m.ar&&q.genre!='conj'?`<p class="ar" lang="ar">${esc(m.ar)}</p>`:''}${q.sens=='fr'&&(q.lu.audio)?`<p class="dz">${esc(m.dz)}</p>`:''}${q.genre=='dictee'?`<p>${esc(m.fr)}</p>`:''}${son(m.ar)}
    ${!bon&&q.regle?`<p class="rg">${esc(q.regle)}</p>`:''}${q.doute&&!bon&&q.o?'<p class="doute">Forme construite avec la règle de l’Ouest, à confirmer avec ta famille.</p>':''}
    ${!bon&&q.o?.v&&!['mot'].includes(q.genre)?`<details ${ix>=0?'open':''}><summary>${esc(L.maj(L.V[q.o.v].fr.inf))}, toutes les personnes</summary>${tableau(q.o.v,q.o.t,{bon:q.o.s!=null?L.SUJETS[q.o.s][3]:q.o.p,mal:ix})}</details>`:''}
-   ${!bon&&rate&&q.sens=='dz'&&!q.tuiles&&Q.bilan==null&&!C.estArabe(rep)?`<button type="button" class="skip" data-chez>Chez nous, on le dit comme je l’ai écrit</button>`:''}${q.libre&&!bon&&rate?`<button type="button" class="skip" data-memesens>J’avais le même sens, dit autrement</button>`:''}`;
+   ${!bon&&rate&&q.sens=='dz'&&!q.tuiles&&!z.choix&&Q.bilan==null&&!C.estArabe(rep)?`<button type="button" class="skip" data-chez>Chez nous, on le dit comme je l’ai écrit</button>`:''}${q.libre&&!bon&&rate&&!z.choix?`<button type="button" class="skip" data-memesens>J’avais le même sens, dit autrement</button>`:''}`;
   $('rep').append(div);
-  foot(bon||Q.bilan!=null?`<button class="cta" data-suite>${Q.i+1<Q.ex.length?'Continuer':'Voir le résultat'}</button>`:`<div class="duo"><button class="ghost" data-suite>Continuer</button><button class="cta" data-refaire>Réécrire la phrase</button></div>`,'');
+  foot(bon||z.choix||Q.bilan!=null?`<button class="cta" data-suite>${Q.i+1<Q.ex.length?'Continuer':'Voir le résultat'}</button>`:`<div class="duo"><button class="ghost" data-suite>Continuer</button><button class="cta" data-refaire>Réécrire la phrase</button></div>`,'');
   div.querySelector('h3').focus({preventScroll:true});div.scrollIntoView({block:'nearest'});if(m.ar&&q.genre!='dictee'&&q.genre!='ecoute')say(m.ar)};
  // À voix haute : on dit, on compare, on se juge sur un point précis
  const oral=Q=>{const q=Q.ex[Q.i],f=$('rep');f.querySelectorAll('.aides,.ltr,#ind,#mot').forEach(x=>x.remove());micro.jette();
-  const d=document.createElement('div');d.id='voixHaute';d.innerHTML=`<p class="haute">Dis-le à voix haute, puis compare.</p>${o.micB()} <button type="button" class="skip" data-ecrire>Je préfère écrire</button>`;f.append(d);foot('<button class="cta" data-compare>Comparer avec le modèle</button>')};
+  const d=document.createElement('div');d.id='voixHaute';d.innerHTML=`<p class="haute">Dis-le à voix haute, puis compare.</p>${o.micB()} <button type="button" class="skip" data-ecrire>Je préfère écrire</button>${o.muetB()}`;f.append(d);foot('<button class="cta" data-compare>Comparer avec le modèle</button>')};
  const compare=Q=>{const q=Q.ex[Q.i],m=q.modele;micro.arreter();const pt=q.o?.v?`As-tu dit exactement « ${(q.attendu||q.ok[0])} » ?`:'As-tu dit la même chose ?';
   $('voixHaute').innerHTML=`<div class="ret"><p class="mod dz">${esc(m.dz)}</p>${m.ar?`<p class="ar" lang="ar">${esc(m.ar)}</p>`:''}${son(m.ar)}<button class="ghost" id="mine2" ${micro.url?'':'hidden'}>Me réécouter</button>${q.regle?`<p class="rg">${esc(q.regle)}</p>`:''}<p><b>${esc(pt)}</b></p></div>`;
   foot('<div class="trio"><button class="ghost" data-jug="0">Non</button><button class="ghost" data-jug="1">Presque</button><button class="cta" data-jug="2">Oui</button></div>');if(m.ar)say(m.ar)};
@@ -184,7 +189,7 @@ const creer=o=>{
   if(d.retour!=null){o.ferme();return 1}if(d.ferme!=null){o.ferme();return 1}
   if(d.entrainer){lance(habille(E.lecon(d.entrainer,opts())),{titre:E.PAR[d.entrainer].t});return 1}
   if(d.ltr){const i=$('mot'),a=i.selectionStart??i.value.length,z=i.selectionEnd??a;i.value=i.value.slice(0,a)+d.ltr+i.value.slice(z);i.focus();i.setSelectionRange(a+d.ltr.length,a+d.ltr.length);$('ok').disabled=false;return 1}
-  if(d.aide!=null){indice(Q);return 1}if(d.oral!=null){oral(Q);return 1}if(d.compare!=null){compare(Q);return 1}
+  if(d.aide!=null){indice(Q);return 1}if(d.oral!=null){oral(Q);return 1}if(d.choisir!=null){Q.choisir=Q.i;q.choix??=WahChoix.proposer(q);if(q.choix)poser(Q);else b.outerHTML='<span class="skip">Pas de choix pour cette phrase</span>';return 1}if(d.qc!=null){choisit(Q,+d.qc);return 1}if(d.compare!=null){compare(Q);return 1}
   if(d.passe!=null){if(Q.stage=='conv')repond(Q,'');else corriger(Q,'');return 1}
   if(d.jug!=null){const g=+d.jug;noter(Q,q,{juste:g==2,presque:g==1,genre:'oral',oral:1},null);suite(Q);return 1}
   if(d.suite!=null){Q.essai=0;suite(Q);return 1}

@@ -5,6 +5,8 @@
 //   p : [ce que c'est, ce qu'on peut y faire]   ou : où retrouver ce qui a changé de place
 const WahNouveautes=(()=>{
 const LISTE=[
+ {v:2,t:'Tu ne peux pas parler ?',p:[
+  ['Dans le bus, au travail','Touche « Je ne peux pas parler » : tu choisis entre des réponses proches.']]},
  {v:1,t:'Wah a changé',p:[
   ['Séance du jour','Tu assembles, tu parles et tu écris, selon ce que tu as à revoir.'],
   ['Scénarios','Au marché, en taxi, au téléphone avec ta grand-mère : 12 personnages, chacun sa voix.'],
