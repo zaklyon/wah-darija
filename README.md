@@ -11,6 +11,7 @@ Site pour apprendre à comprendre et parler le darija de Mostaganem : 16 chapitr
 - `vocaux.js` : à qui sont les vocaux importés sur l'appareil
 - `micro.js` : réponse orale pendant une leçon, jetée dès qu'on en sort
 - `cours.js` : les leçons, à modifier pour ajouter des mots ou des chapitres
+- `adaptation.js` : choisit la difficulté selon la personne. Prêt et testé, pas encore branché (`docs/adaptation.md`)
 - `langue.js` : conjugue et compose les phrases (51 verbes, 10 constructions)
 - `lexique.js` : les formes connues et leur sens, pour ne pas prendre un vrai mot pour une faute d'orthographe
 - `nouveautes.js` : la fenêtre « Quoi de neuf » pour les personnes qui reviennent. Pour annoncer une mise à jour, ajouter une entrée en tête de liste

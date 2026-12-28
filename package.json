@@ -8,6 +8,7 @@
   "methode": "node tests/methode.mjs",
   "mise-a-jour": "node tests/mise-a-jour.mjs",
   "silencieux": "node tests/silencieux.mjs",
+  "simule:adaptation": "node outils/simule-adaptation.mjs",
   "epreuves": "node tests/epreuves.mjs",
   "relecture": "node outils/relecture.mjs",
   "relecture:methode": "node outils/relecture-methode.mjs",
