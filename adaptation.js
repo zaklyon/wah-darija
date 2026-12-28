@@ -204,7 +204,7 @@ const enCours=(p,type)=>{const l=E.LECONS.filter(l=>l.type==type),f=x=>p.lecons[
  if(cours.length<3&&cours.filter(x=>f(x).haut<1.5).length<2)cours.splice(1,0,...neuf.splice(0,1));return[...cours,...neuf,...l.filter(x=>f(x).preuve&&f(x).haut>=3).sort((a,b)=>f(a).th-f(b).th)]};
 const marcheDe=(p,id,type)=>{const x=p.lecons[id],c=p.competences,cc=c[DE[E.PAR[id].type]].niveau,e=c.expression.niveau;
  // Une leçon neuve ne repart pas de zéro pour quelqu'un d'avancé, ni après deux ou trois réponses : ses propres résultats prennent le dessus peu à peu. Et produire librement demande un minimum d'aisance à s'exprimer
- const attendu=cc>=4?cc-1.2:cc-2;let th=Math.max(x.th,x.preuve?(x.th*x.n+attendu*4)/(x.n+4):attendu);
+ const attendu=cc-entre(2-(cc-2.5)*.93,.6,2);let th=Math.max(x.th,x.preuve?(x.th*x.n+attendu*4)/(x.n+4):attendu);
  // Quelqu'un qui comprend bien n'a rien à apprendre d'un choix : il commence par assembler
  if(c.comprehension.niveau>=3)th=Math.max(th,1.7);const haut=th>=3.4&&type!='expression'?e+2.2:type=='expression'?Math.max(2.6,e+1.2):5;return entre(Math.min(th+(type=='expression'?.8:.3),haut),0,5)};
 // Répartir les questions entre les cinq compétences selon leur retard, le planning, et sans en abandonner aucune
@@ -243,7 +243,7 @@ const intentionsCible=(p,{code,lecons},n)=>{const L1=lecons.filter(i=>E.PAR[i]),
 const materialise=(i,p,ctx)=>{const{O,w,audio,vus,perso,muet}=ctx,l=E.PAR[i.lecon],x=p.lecons[i.lecon],type=i.competence,c=p.competences,opt={O,w,audio,vus,perso,...(i.vise&&REGLES.has(i.vise)?{accepte:q=>E.points(q).includes(i.vise)||!!q.voisins?.some(v=>v.code==i.vise)}:{})},m0=i.marche??marcheDe(p,i.lecon,type),bonus=ctx.appui[i.lecon]||0;let q=null;
  const m=entre(m0+(ctx.pousse[i.lecon]||0)+ctx.global,0,5),aide=aideDe(m,bonus);
  // Réactiver : jamais l'exercice d'origine. Une conversation, un verbe d'une autre leçon, ou deux idées reliées
- if(['reactivation','reprise','verification'].includes(i.raison)){const cible=i.raison=='reprise'?ctx.reussi.has(i.lecon)?Math.max(3.4,m):entre(m-.4,1.5,3):Math.max(3,m),autres=E.LECONS.filter(y=>y.id!=i.lecon&&p.lecons[y.id].haut>=2).map(y=>y.id),e=c.expression.niveau;
+ if(['reactivation','reprise','verification'].includes(i.raison)){const cible=i.raison=='reprise'?ctx.reussi.has(i.lecon)?Math.max(3.4,m):entre(m-.4,1.5,3):i.raison=='verification'?Math.max(3,m,Math.min(4.2,c[DE[l.type]].niveau)):Math.max(3,m),autres=E.LECONS.filter(y=>y.id!=i.lecon&&p.lecons[y.id].haut>=2).map(y=>y.id),e=c.expression.niveau;
   if(cible>=3&&e>=1.5&&(i.raison!='reprise'||ctx.reussi.has(i.lecon)))for(const f of O.mele([()=>situation(i.lecon,O,vus),()=>croise(i.lecon,autres,O),...(cible>=4&&e>=2.5?[()=>enchaine(i.lecon,O)]:[])])){q=f();if(q&&!estVue(q,vus))break;q=null}
   if(q)q={...q,marche:q.sorte=='croise'?4:5,aides:entre(aide,0,2),soutien:null};else q=question(i.lecon,cible,{...opt,aide})}
  // Une leçon bien installée se vérifie sur un verbe qu'elle n'a jamais montré, ou dans une vraie réponse
