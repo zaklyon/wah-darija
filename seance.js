@@ -8,7 +8,7 @@ const creer=o=>{
  const jauge=n=>`<span class="jg" role="img" aria-label="${K.ETATS[n]}">${[1,2,3,4].map(i=>`<i class="${n==2?(i==1?'fr':''):i<=n?'on':''}"></i>`).join('')}</span>`;
  const audio=ar=>o.sonActif()&&can(ar),opts=()=>({w:W(),audio});
  const titre=q=>E.PAR[q.lecon]?.t||q.titre||'';
- const EP=WahEpreuves.creer(o);let filtre='tout';
+ const EP=WahEpreuves.creer(o);let filtre='tout';let planBudget=10;
  // Trois façons de répondre qui alternent : assembler, écrire, parler. Écrire reste la preuve, le reste évite la page de devoirs
  const habille=WahEpreuves.habille;
 
@@ -32,7 +32,7 @@ const creer=o=>{
  const dJour=()=>{const r=resume(),e=r.etape;
   $('jour').innerHTML=`<p class="ou">Étape ${e.n+1}, ${esc(e.t)}</p><h2>Séance du jour</h2><p class="jl">${(t=>t[0].toUpperCase()+t.slice(1))(r.l.map(esc).join(', '))}. Environ dix minutes.</p>
    <div class="bar" role="img" aria-label="${e.ok} compétences solides sur ${e.sur} dans cette étape"><i style="width:${e.ok/e.sur*100}%"></i></div><p class="jn">${e.ok} compétence${e.ok>1?'s':''} solide${e.ok>1?'s':''} sur ${e.sur} dans cette étape</p>
-   <button class="cta" id="seance">${r.neuf?'Commencer':'Continuer'}</button>${r.neuf?`<button class="skip" data-lecon="${r.n.id}">Lire d’abord la leçon</button>`:''}${o.muetB()}`};
+   <button class="cta" id="seance">${r.neuf?'Commencer':'Continuer'}</button>${r.neuf?`<button class="skip" data-lecon="${r.n.id}">Lire d’abord la leçon</button>`:''}${o.muetB()}${(()=>{const p=K.planSemaine(W(),E.LECONS,auj(),planBudget);const d0=p.jours[0];const act=d0.activites;const btn=act.length?`<button class="cta" data-plan-lancer>Lancer la séance du planning</button>`:`<button class="cta" data-plan-lancer disabled>Lancer la séance du planning</button>`;const reste=p.reste>0?`<p data-plan-reste="${p.reste}">${p.reste} révisions en attente après ces sept jours</p>`:'';const jours=p.jours.map(j=>`<div class="box" data-plan-date="${j.date}"><h3>${new Date(j.date+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}</h3><p>${j.minutes} min estimées</p>${j.activites.length?j.activites.map(a=>`<p class="${a.type}">${a.type==='revision'?'Révision : ':'Nouvelle leçon : '}${esc(E.PAR[a.id]?.t||'')}</p>`).join(''):'<p>Repos</p>'}</div>`).join('');return`<div class="box"><h2>Planning de la semaine</h2><p>Choisis ton temps par jour. Estimation indicative.</p><div class="seg" role="group" aria-label="Temps par jour">${[5,10,15].map(b=>`<button class="ghost" data-plan-budget="${b}" aria-pressed="${b===planBudget?'true':'false'}">${b} min</button>`).join('')}</div>${btn}${jours}${reste}</div>`})()}`};
 
  // ---- Onglet Cours
  const rang=l=>{const n=etatDe(l.id);return`<button class="cours" data-lecon="${l.id}"><span class="ty ty${l.type}" aria-hidden="true">${{C:'C',G:'G',V:'V'}[l.type]}</span><span class="t">${esc(l.t)}<small>${TYPES[l.type]}, ${K.ETATS[n].toLowerCase()}</small></span>${jauge(n)}</button>`};
@@ -175,6 +175,8 @@ const creer=o=>{
  const ouvreLecon=id=>o.ouvre({kind:'meth',stage:'lecon',id,fait:[]});
  // ---- Boutons. Renvoie vrai si le clic était pour nous
  const clic=(d,b,Q)=>{const q=Q?.ex?.[Q.i];if(EP.clic(d,b,Q))return 1;
+  if(d.planBudget!=null){const v=String(d.planBudget);if(!Q&&['5','10','15'].includes(v)){planBudget=+v;dJour()}return 1}
+  if(d.planLancer!=null){if(Q)return 1;const p=K.planSemaine(W(),E.LECONS,auj(),planBudget);const act=p.jours[0].activites;if(act.length){const ids=[],niv=[];act.forEach(a=>{const n=a.type==='revision'?2:5;const b=a.type==='revision'?Math.max(1,palier(a.id)):0;for(let i=0;i<n;i++){ids.push(a.id);niv.push(b)}});lance(habille(E.serie(ids,niv,opts())),{titre:'Séance du jour'})}return 1}
   if(b.id=='seance'){const p=plan();lance(composer(),{titre:'Séance du jour'});return 1}
   if(d.lecon){ouvreLecon(d.lecon);return 1}
   if(d.filtre){filtre=d.filtre;dCours();return 1}

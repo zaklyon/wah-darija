@@ -58,5 +58,53 @@ const erreur=(w,code,detail,t)=>{if(code&&!['vide','inconnu'].includes(code))mar
 const apaise=(w,code,t)=>{if(w['!'+code]?.n)marqueErreur(w,code,signe(t)+'-')};
 const NOMS={personne:'La personne (je, tu, nous…)',temps:'Le temps du verbe',negation:'La négation ma … ch',genre:'Masculin, féminin, pluriel',article:'L’article el-',ordre:'L’ordre des mots',manque:'Des mots oubliés',forme:'La forme du mot',ailleurs:'Des formes marocaines',sens:'Le sens en français',precis:'La tournure exacte',mot:'Le choix du mot'};
 const faibles=(w,max=4)=>Object.keys(w).filter(k=>k[0]=='!'&&w[k].n>=2).sort((a,b)=>w[b].n-w[a].n).slice(0,max).map(k=>({code:k.slice(1),nom:NOMS[k.slice(1)]||k.slice(1),n:Math.round(w[k].n),c:Object.entries(w[k].c||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}));
-return{PAS,ETATS,NOMS,LIBRES,noter,etat,dues,erreur,apaise,faibles,jour,fusion,range,suivi}})();
+// Date.parse normalise certaines dates impossibles : verifier le retour ISO.
+const dateValide=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d;
+const planSemaine=(w,lecons,auj,budget=10)=>{
+ if(![5,10,15].includes(budget))throw new RangeError('budget');
+ if(!dateValide(auj))throw new RangeError('date');
+ const dates=Array.from({length:7},(_,i)=>jour(auj,i));
+ const fin=dates[6];
+ const ids=new Set();
+ const valid=lecons.filter(l=>{const id=l.id;if(!id||ids.has(id))return false;ids.add(id);return true;});
+ const revs=[];
+ const news=[];
+ valid.forEach((l,idx)=>{
+  const x=w['#'+l.id];
+  if(x&&typeof x.n==='number'&&x.n>0){
+   let d=x.d;
+   if(!dateValide(d))d=auj;
+   revs.push({id:l.id,b:x.b||0,d,idx});
+  } else news.push({id:l.id,idx});
+ });
+ const jours=dates.map(d=>({date:d,minutes:0,activites:[]}));
+ const used=new Set();
+ revs.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.b<b.b?-1:a.b>b.b?1:a.idx-b.idx);
+ const queue=[...revs];
+ let reste=0;
+ for(let i=0;i<7;i++){
+  let rest=budget;
+  while(queue.length&&rest>=2){
+   const r=queue[0];
+   if(r.d>dates[i])break;
+   if(used.has(r.id)){queue.shift();continue;}
+   jours[i].activites.push({id:r.id,type:'revision',minutes:2});
+   jours[i].minutes+=2;
+   rest-=2;
+   used.add(r.id);
+   queue.shift();
+  }
+  if(rest>=5){
+   const n=news.find(n=>!used.has(n.id));
+   if(n){
+    jours[i].activites.push({id:n.id,type:'nouvelle',minutes:5});
+    jours[i].minutes+=5;
+    used.add(n.id);
+   }
+  }
+ }
+ queue.forEach(r=>{if(r.d<=fin&&!used.has(r.id))reste++});
+ return{jours,reste};
+};
+return{PAS,ETATS,NOMS,LIBRES,noter,etat,dues,erreur,apaise,faibles,jour,fusion,range,suivi,planSemaine}})();
 if(typeof module!='undefined')module.exports=WahSuivi;
