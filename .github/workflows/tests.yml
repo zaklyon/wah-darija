@@ -21,3 +21,4 @@ jobs:
       - run: npm run epreuves
       - run: npm run silencieux
       - run: npm run positionnement
+      - run: npm run integration
