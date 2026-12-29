@@ -28,6 +28,8 @@ jobs:
         env: {NAVIGATEUR: webkit}
       - run: npm run guides
         env: {NAVIGATEUR: webkit}
+      - run: npm run guides:passe
+        env: {NAVIGATEUR: webkit}
   iphone:
     runs-on: macos-15
     timeout-minutes: 45
