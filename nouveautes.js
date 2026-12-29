@@ -5,6 +5,9 @@
 //   p : [ce que c'est, ce qu'on peut y faire]   ou : où retrouver ce qui a changé de place
 const WahNouveautes=(()=>{
 const LISTE=[
+ {v:4,t:'Des cours pour construire tes phrases',p:[
+  ['Cours guidés','17 leçons expliquées en situation : compare les phrases et comprends ce qui change.'],
+  ['À toi de construire','Trois phrases à écrire dans chaque cours guidé, avec un modèle expliqué, sans points.']]},
  {v:3,t:'Des séances faites pour toi',p:[
   ['Test de niveau','Tu connais déjà un peu le darija ? Vingt-quatre questions et tu pars du bon endroit.'],
   ['Séance du jour','Chaque question s’adapte à tes réponses, avec de moins en moins d’aide.'],
