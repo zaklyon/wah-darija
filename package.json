@@ -7,6 +7,7 @@
   "parcours": "node tests/parcours.mjs",
   "methode": "node tests/methode.mjs",
   "guides": "node tests/guides-navigateur.mjs",
+  "guides:passe": "node tests/guides-passe-navigateur.mjs",
   "mise-a-jour": "node tests/mise-a-jour.mjs",
   "silencieux": "node tests/silencieux.mjs",
   "simule:adaptation": "node outils/simule-adaptation.mjs",
