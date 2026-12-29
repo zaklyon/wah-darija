@@ -29,19 +29,18 @@ const creer=({stockage,verrous=null,merge,id=neuf,heure=Date.now})=>{
   concerne:k=>k==P||!!k?.startsWith(P+'#'),
   get id(){return app}}};
 // Une réponse pas encore décidée, gardée sur l'appareil dès qu'elle est donnée : Safari peut jeter ce qu'une page écrit en se fermant.
-// Une note par onglet (« wah-attente#id »), jamais synchronisée. Qui trouve celle d'un autre demande d'abord s'il est encore là (canal) :
-// un onglet ouvert répond et garde sa note. Sans réponse, elle est rangée. Pas de verrou ici : WebKit peut garder celui d'un onglet fermé.
-// Un onglet qui répond trop tard voit que sa note n'est plus là, et n'écrit rien ; deux onglets qui la rangent réunissent les mêmes lignes
-const attente=({stockage,canal=null,id=neuf,delai=1000})=>{const A='wah-attente',nom=id(),vivants=new Set();let k='',parti=false;
- const cles=p=>{const l=[];for(let i=0;i<stockage.length;i++){const x=stockage.key(i);if(x?.startsWith(A+p+'#'))l.push(x)}return l},la=()=>{try{return stockage.getItem(k)!=null}catch(e){return false}};
- const dit=x=>{try{canal?.postMessage(x)}catch(e){}};if(canal)canal.onmessage=({data:d})=>{if(d?.ici)vivants.add(d.ici);else if(d?.qui&&d.qui==k&&!parti&&la())dit({ici:k})};
- return{la,
+// Une note par onglet (« wah-attente#id »), jamais synchronisée. Ouvrir l'app ou y revenir range celles des autres onglets, sans chercher s'ils
+// vivent encore : sous WebKit, la page d'un onglet fermé peut garder ses verrous et répondre encore. Celui qui avait posé la note voit
+// qu'elle n'est plus là, et n'écrit rien. Réunir deux fois les mêmes lignes ne change rien non plus
+const attente=({stockage,id=neuf})=>{const A='wah-attente',nom=id();let k='';
+ const cles=p=>{const l=[];for(let i=0;i<stockage.length;i++){const x=stockage.key(i);if(x?.startsWith(A+p+'#'))l.push(x)}return l};
+ return{
   poser(p,f){k=A+p+'#'+nom;try{stockage.setItem(k,JSON.stringify(f));return true}catch(e){return false}},
   oter(){try{if(k)stockage.removeItem(k)}catch(e){}},
   effacer(p){for(const x of cles(p))stockage.removeItem(x)},
   part(v){parti=v}, // la page se ferme : elle ne répond plus
   // ranger(note) rend true quand elle est écrite dans la progression
-  async reprendre(p,ranger){const l=cles(p).filter(x=>x!=k);if(!l.length)return;if(canal){for(const x of l){vivants.delete(x);dit({qui:x})}await new Promise(r=>setTimeout(r,delai))}
-   for(const x of l)if(!vivants.has(x)){let v=null;try{v=JSON.parse(stockage.getItem(x))}catch(e){}if(v&&ranger(v))stockage.removeItem(x)}}}};
+  reprendre(p,ranger){for(const x of cles(p))if(x!=k){let v=null;try{v=JSON.parse(stockage.getItem(x))}catch(e){}if(v&&ranger(v))stockage.removeItem(x)}},
+  concerne:x=>!!k&&x==k}};
 return{creer,attente}})();
 if(typeof module!='undefined')module.exports=WahMemoire;

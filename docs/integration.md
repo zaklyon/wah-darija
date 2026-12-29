@@ -54,11 +54,11 @@ Le suivi réunit les réponses de plusieurs appareils. Une réponse écrite ne c
 **App fermée ou tuée pendant l'attente.** WebKit, le moteur de Safari, prévient l'app qu'elle se ferme mais peut jeter ce qu'elle écrit à ce moment-là, sans erreur (mesuré sur GitHub ; Chromium garde tout). L'app ne dépend donc plus de la fermeture :
 
 - La réponse est notée sur l'appareil dès qu'elle est donnée (`wah-attente…`, dans `memoire.js`), avec ses lignes déjà prêtes. Cette note n'est jamais synchronisée et ne change pas le format des sauvegardes.
-- À l'ouverture suivante, ou quand un autre onglet revient devant, ces lignes rejoignent le suivi de la même personne. Réunir deux fois les mêmes lignes ne change rien.
-- Un onglet encore ouvert garde sa note : on lui demande d'abord s'il est là. Pas de verrou pour cela, WebKit peut garder celui d'un onglet fermé (mesuré aussi).
+- À l'ouverture suivante, ou quand un autre onglet s'ouvre ou revient devant, ces lignes rejoignent le suivi de la même personne. Réunir deux fois les mêmes lignes ne change rien.
+- Deux fenêtres côte à côte : ouvrir WAH dans la seconde vaut décision, et le bouton disparaît dans la première. L'app ne cherche pas à savoir si l'autre onglet vit encore : sous WebKit, la page d'un onglet fermé peut garder ses verrous et répondre encore (mesuré aussi).
 - Jusqu'à cette réouverture, un autre téléphone ne voit pas encore cette réponse.
 
-Vérifié par `tests/revue-13.test.mjs` (même milliseconde, minuit, 300 mélanges avec le vrai suivi en ligne, gardé dans `tests/en-ligne/`), par `npm run integration` (neuf façons de décider ou de partir, dont une app dont les dernières écritures sont jetées) et par `npm run mise-a-jour` (ancien et nouvel onglet ouverts ensemble).
+Vérifié par `tests/revue-13.test.mjs` (même milliseconde, minuit, 300 mélanges avec le vrai suivi en ligne, gardé dans `tests/en-ligne/`), par `npm run integration` (dix façons de décider ou de partir, dont une app dont les dernières écritures sont jetées) et par `npm run mise-a-jour` (ancien et nouvel onglet ouverts ensemble).
 
 ## Ce qui remplace quoi
 
@@ -69,7 +69,7 @@ Vérifié par `tests/revue-13.test.mjs` (même milliseconde, minuit, 300 mélang
 ## Tests
 
 - `npm test` : 273 tests, dont 10 d'intégration (`tests/integration.test.mjs`) et 18 pour les revues (`tests/revue-13.test.mjs`).
-- `npm run integration` : dans un vrai navigateur, trois élèves virtuels (débutant, intermédiaire, avancé) passent le test puis font trois jours de séances. Puis : erreur qui revient, doubles appuis, sans parler, hors ligne, deux comptes sur deux onglets, neuf façons de décider ou de partir après « J'avais le même sens », son coupé.
+- `npm run integration` : dans un vrai navigateur, trois élèves virtuels (débutant, intermédiaire, avancé) passent le test puis font trois jours de séances. Puis : erreur qui revient, doubles appuis, sans parler, hors ligne, deux comptes sur deux onglets, dix façons de décider ou de partir après « J'avais le même sens », son coupé.
 - `parcours`, `methode`, `epreuves`, `silencieux`, `positionnement` et `mise-a-jour` passent aussi.
 - GitHub lance l'intégration avec Chromium et avec WebKit, le moteur de Safari.
 
