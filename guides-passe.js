@@ -12,7 +12,7 @@ const N=typeof module!='undefined'&&typeof require!='undefined',Lg=N?require('./
 const MOSCOSO='Moscoso García 2021, Mostaganem, ',GUERRERO='Guerrero 2015, Oran, ',CORVAM='CORVAM, corpus oral d’Oran';
 
 // ---- Des phrases du moteur vers un essai
-// « Hier » : le cours dit el-bare7 (relevé à Oran). Yames est relevé à Mostaganem : il est accepté partout où l'on dit el-bare7.
+// « Hier » : le cours dit el-bare7 (relevé à Oran). Yames est relevé à Mostaganem ; variante latine des formes générées avec el-bare7.
 const hier=l=>[...new Set(l.flatMap(x=>/el-bare7/.test(x)?[x,x.replace('el-bare7','yames')]:[x]))];
 const dz=o=>Lg.phrase(o).dz,ar=o=>Lg.phrase(o).ar;
 // Une confusion fréquente = une autre personne ou un autre temps du même verbe. Le moteur la nomme déjà.
@@ -49,7 +49,7 @@ const GUIDES={
   ['Raconte deux choses à la suite : « ils ont bu un café et ils sont sortis ».',croise(['cherbou qahwa','cherbou el-qahwa','houma cherbou qahwa'],['kherjou','houma kherjou'],['w','w men ba3d','men ba3d']).join('|'),'شربو قهوة و خرجو',
    'Les deux verbes portent -ou : cherbou, kherjou. Au passé, on ne garde ni le y- ni la consonne double du présent.',[
     ['chreb qahwa w khrej','Chreb et khrej parlent d’une seule personne, lui. Pour eux, il faut -ou.'],['chrebna qahwa w khrejna','Avec -na, tu te comptes dans le groupe : nous. Ici, ce sont eux.'],['yecchorbou qahwa w yekkhorjou|yechorbou qahwa w yekhorjou','C’est le présent : ils boivent et ils sortent.'],['cherbou qahwa w khrej','Le deuxième verbe est resté à « il ». Eux deux fois : cherbou, kherjou.']]]],
- surete:[['rgedti, tu as dormi (à une femme)','M',MOSCOSO+'§ 2.2.1'],['la fin -t à un homme, -ti à une femme','M',MOSCOSO+'§ 2.2.1'],['ftar, fetret, fetrou : la voyelle qui recule','O',GUERRERO+'§ 4.4.1'],['el-bare7, hier','O',GUERRERO+'§ 5.6'],['yames, hier','M',MOSCOSO+'§ 2.3.5'],['kherjet, cherbou','C','même règle que fetret et fetrou'],['rgedt mli7, « tu as bien dormi »','R','tournure du cours']],
+ surete:[['rgedti, tu as dormi (à une femme)','M',MOSCOSO+'§ 2.1.2'],['la fin -t à un homme, -ti à une femme','M',MOSCOSO+'§ 2.2.1'],['ftar, fetret, fetrou : la voyelle qui recule','O',GUERRERO+'§ 4.4.1'],['el-bare7, hier','O',GUERRERO+'§ 5.6'],['yames, hier','M',MOSCOSO+'§ 2.3.5'],['kherjet, cherbou','C','même règle que fetret et fetrou'],['rgedt mli7, « tu as bien dormi »','R','tournure du cours']],
  demander:[['Comment dis-tu « hier » ? Est-ce que tes parents ou tes grands-parents disaient un autre mot ?','el-bare7 ; yames accepté',1],['Le matin, que dis-tu à quelqu’un pour savoir s’il a bien dormi ?','rgedt mli7? / rgedti mli7?']]},
 
 'pa-creux':{
@@ -61,7 +61,7 @@ const GUIDES={
   ['Ra7 lel-b7ar','راح للبحر','Il est allé à la mer']],
  repere:'Écoute le milieu du verbe. Au présent, il est long et ne bouge pas : nrou7, yrou7. Au passé, il est long pour il, elle et eux (ra7, ra7et, ra7ou), et bref pour moi, toi, nous et vous (ro7t, ro7ti, ro7na, ro7tou).',
  etapes:[
-  ['Il, elle, eux : un long « a »','Ces verbes ont tous un long « a » au passé pour il : ra7, chaf, gal, dar, jab. Elle ajoute -et, eux ajoutent -ou.',[
+  ['Il, elle, eux : un long « a »','Les verbes creux de cette leçon ont un long « a » au passé pour il : ra7, chaf, gal, dar, jab. Elle ajoute -et, eux ajoutent -ou.',[
    ['Chaf el-b7ar','شاف البحر','Il a vu la mer'],['Chafet el-b7ar','شافت البحر','Elle a vu la mer'],['Chafou el-b7ar','شافو البحر','Ils ont vu la mer']]],
   ['Devant -t et -na : une voyelle brève','Moi, toi, nous, vous : la voyelle se raccourcit. Son timbre s’apprend avec le verbe. Un « e » bref dans cheft, dert, jebt ; un « o » bref dans ro7t et golt.',[
    ['Cheft bouya','شفت بويا','J’ai vu mon père'],['Golt el-7eqq','ڨلت الحقّ','J’ai dit la vérité'],['Dert latay','درت لاتاي','J’ai fait du thé']]],
@@ -147,7 +147,7 @@ pasencore:{
  repere:'Ma … ch ne dit rien du temps : c’est le verbe au milieu qui le dit. Yaklou au présent, klaw au passé. Pour « pas encore », mets mazal devant toute la phrase négative. Pour « ça y est », mets saye devant une phrase affirmative.',
  etapes:[
   ['Nier un fait passé','Prends d’abord la phrase au passé, entière. Ensuite, entoure le verbe : dja, ma djach ; fhemt, ma fhemtch. La fin du verbe reste là, entre les deux.',[
-   ['Fhemt es-sou2al','فهمت السؤال','J’ai compris la question'],['Ma fhemtch es-sou2al','ما فهمتش السؤال','Je n’ai pas compris la question'],['Yemma ma rgedtch','يمّا ما رڨدتش','Ma mère n’a pas dormi']]],
+   ['Fhemt es-sou2al','فهمت السؤال','J’ai compris la question'],['Ma fhemtch es-sou2al','ما فهمتش السؤال','Je n’ai pas compris la question'],['Yemma ma regdetch','يمّا ما رڨدتش','Ma mère n’a pas dormi']]],
   ['Pas encore, ou ça y est','Mazal seul veut dire « encore ». Avec une phrase négative, il devient « pas encore ». Dans l’étude de Mostaganem, il s’accorde parfois avec eux : mazalou ma djawch. Les deux sont acceptés.',[
    ['Mazal ma djatch','مازال ما جاتش','Elle n’est pas encore venue'],['Saye, kemmelt','صايي، كمّلت','Ça y est, j’ai fini']]],
   ['Rien, ou pas du tout','Avec walou, « rien », le cours garde ma et enlève le -ch. Pour « pas du tout », l’étude de Mostaganem donne ga3 devant la négation, et là le -ch reste : ga3 ma kmitch.',[
@@ -155,17 +155,17 @@ pasencore:{
  essais:[
   seul('Le professeur t’interroge. Réponds : « je n’ai pas compris la question ».',{v:'fhem',t:'past',p:0,c:2,neg:true},
    'Le verbe est au passé, fhemt, puis on l’entoure : ma fhemtch. Ma nefhemch voudrait dire « je ne comprends pas ».'),
-  ['Tout le monde est là, sauf la sœur de ta mère. Dis « ma tante n’est pas encore venue ».','khalti mazal ma djatch|mazal ma djatch khalti|mazal khalti ma djatch|khalti mazal ma djat|mazal ma djat khalti|khalti mazalha ma djatch','خالتي مازال ما جاتش',
-   'Mazal d’abord, puis la négation. Elle est venue : djat ; elle n’est pas venue : ma djatch.',[
-    ['khalti ma djatch','Tu dis « elle n’est pas venue ». Pour « pas encore », ajoute mazal.'],['khalti mazal ma djach','Djach : c’est lui. Elle : djatch.'],['khalti mazal ma tdjich','Tdji est au présent. Elle est venue : djat.'],['3amti mazal ma djatch','3amti est la sœur du père. La sœur de la mère : khalti.'],['khalti saye djat','Tu dis l’inverse : ça y est, elle est venue.']]],
-  ['On t’appelle devant l’immeuble de tes amis. Dis « ils ne sont pas encore sortis ».','mazal ma kherjouch|mazalou ma kherjouch|houma mazal ma kherjouch|houma mazalou ma kherjouch|mazal ma kherjou','مازال ما خرجوش',
+  ['Tout le monde est là, sauf la sœur de ta mère. Dis « ma tante n’est pas encore venue ».','khalti mazal ma djatch|mazal ma djatch khalti|mazal khalti ma djatch|khalti mazalha ma djatch','خالتي مازال ما جاتش',
+   'Mazal d’abord, puis la négation. Elle est venue : djat ; elle n’est pas venue : ma djatch. On travaille ici le modèle ma … ch.',[
+    ['khalti mazal ma djat|mazal ma djat khalti','Dans ce cours, on écrit ma djatch avec -ch. La variante sans -ch reste à faire relire.'],['khalti ma djatch','Tu dis « elle n’est pas venue ». Pour « pas encore », ajoute mazal.'],['khalti mazal ma djach','Djach : c’est lui. Elle : djatch.'],['khalti mazal ma tdjich','Tdji est au présent. Elle est venue : djat.'],['3amti mazal ma djatch','3amti est la sœur du père. La sœur de la mère : khalti.'],['khalti saye djat','Tu dis l’inverse : ça y est, elle est venue.']]],
+  ['On t’appelle devant l’immeuble de tes amis. Dis « ils ne sont pas encore sortis ».','mazal ma kherjouch|mazalou ma kherjouch|houma mazal ma kherjouch|houma mazalou ma kherjouch','مازال ما خرجوش',
    'Ils sont sortis : kherjou. On l’entoure de ma … ch, et mazal passe devant.',[
-    ['ma kherjouch','Tu dis « ils ne sont pas sortis ». Il manque mazal, « encore ».'],['mazal ma khrejch','Khrej : lui tout seul. Eux : kherjou.'],['mazal ma yekkhorjouch|mazal ma yekhorjouch','C’est le présent : ils ne sortent pas encore.'],['mazal ma khrejnach','Khrejna, c’est nous. Eux : kherjou.']]],
+    ['mazal ma kherjou','Dans ce cours, on écrit ma kherjouch avec -ch. La variante sans -ch reste à faire relire.'],['ma kherjouch','Tu dis « ils ne sont pas sortis ». Il manque mazal, « encore ».'],['mazal ma khrejch','Khrej : lui tout seul. Eux : kherjou.'],['mazal ma yekkhorjouch|mazal ma yekhorjouch','C’est le présent : ils ne sortent pas encore.'],['mazal ma khrejnach','Khrejna, c’est nous. Eux : kherjou.']]],
   ['On te ressert. Refuse gentiment : « ça y est, j’ai mangé, mais je n’ai rien bu ».','saye klit bessa7 ma chrebt walou|saye ana klit bessa7 ma chrebt walou|saye klit w ma chrebt walou','صايي كليت بصّح ما شربت والو',
    'Saye annonce ce qui est fait : klit. Avec walou, « rien », le verbe garde ma mais perd le -ch.',[
     ['mazal ma klitch bessa7 ma chrebt walou','Mazal ma klitch : tu n’as pas encore mangé. C’est l’inverse.'],['saye klit bessa7 ma nechrob walou','Nechrob est au présent. J’ai bu : chrebt.'],['saye klit bessa7 ma chrebtch walou','Dans le cours, walou remplace le -ch : ma chrebt walou.'],['saye nakoul bessa7 ma chrebt walou','Nakoul est au présent. J’ai mangé : klit.']]]],
- surete:[['ma djatch, avec mazal : elle n’est pas encore venue','M',MOSCOSO+'§ 2.3.4'],['mazalou ma djawch : mazal qui s’accorde','M',MOSCOSO+'§ 2.3.5'],['saye, ça y est','M',MOSCOSO+'§ 2.3.5'],['ga3 ma kmitch, pas du tout','M',MOSCOSO+'§ 2.3.6'],['bessa7, mais','M',MOSCOSO+'§ 2.3.4'],['ma lqach, il n’a pas trouvé','O',CORVAM],['ma cheft walou, sans -ch','R','walou est absent des études consultées']],
- demander:[['Tes amis doivent arriver et ils sont en retard. Que dis-tu ?','mazal ma djawch, ou mazalou ma djawch',1],['Tu as cherché partout. Dis « je n’ai rien trouvé ».','ma lqit walou, sans -ch'],['Dis « je ne suis jamais allé à Oran ». (Le cours n’enseigne pas encore « jamais » : noter la phrase entière.)','aucune forme proposée',1]]},
+ surete:[['ma djatch, avec mazal : elle n’est pas encore venue','M',MOSCOSO+'§ 2.3.4'],['mazalou ma djawch : mazal qui s’accorde','M',MOSCOSO+'§ 2.3.5'],['saye, ça y est','M',MOSCOSO+'§ 2.3.5'],['ga3 ma kmitch, pas du tout','M',MOSCOSO+'§ 2.3.6'],['bessa7, mais','M',MOSCOSO+'§ 2.3.4'],['ma lqach, il n’a pas trouvé','O',CORVAM],['walou dans une phrase niée sans -ch','M',MOSCOSO+'annexe, p. 21, Divers'],['ma cheft walou','C','construit sur la négation avec walou relevée dans l’annexe'],['mazalha ma djatch','R','accord au féminin par analogie, à confirmer'],['mazal ma djat / mazal ma kherjou sans -ch','R','variantes à confirmer, non validées dans ces essais']],
+ demander:[['Tes amis doivent arriver et ils sont en retard. Que dis-tu ?','mazal ma djawch, ou mazalou ma djawch',1],['Ta tante et tes amis sont en retard. Dis « ma tante n’est pas encore venue » puis « ils ne sont pas encore sortis ». (Noter si -ch est prononcé.)','khalti mazal ma djatch ; mazal ma kherjouch ; variantes à vérifier'],['Tu as cherché partout. Dis « je n’ai rien trouvé ».','ma lqit walou, sans -ch'],['Dis « je ne suis jamais allé à Oran ». (Le cours n’enseigne pas encore « jamais » : noter la phrase entière.)','aucune forme proposée',1]]},
 
 impf:{
  situation:'Vous regardez de vieilles photos. Tu racontes les étés d’avant : ce que vous faisiez, où étaient les gens, et ce qui est arrivé un jour.',
@@ -184,7 +184,7 @@ impf:{
    ['Kount neqra ki djat yemma','كنت نقرا كي جات يمّا','J’étudiais quand ma mère est venue'],['Kounna naklou ki 3ayyet khouya','كنّا ناكلو كي عيّط خويا','Nous mangions quand mon frère a appelé']]]],
  essais:[
   seul('Au présent : « nel3eb el-baloun ». Sur la photo, tu as dix ans. Dis « avant, je jouais au ballon ».',{v:'l3eb',t:'impf',p:0,c:0,q:0},
-   'Une habitude : kount, puis nel3eb au présent. Bekri situe l’histoire « avant ».',{err:[['bekri kount l3ebt el-baloun|kount l3ebt el-baloun','Kount l3ebt veut dire « j’avais joué ». Pour l’habitude, le second verbe reste au présent : nel3eb.']]}),
+   'Une habitude : kount, puis nel3eb au présent. Bekri situe l’histoire « avant ».',{err:[['bekri kount l3ebt el-baloun|kount l3ebt el-baloun','Kount l3ebt veut dire « j’avais joué ». Dans cette construction de l’habitude, le second verbe reste au présent : nel3eb.']]}),
   seul('Raconte les vacances de ton enfance : « avant, nous allions à la mer ».',{v:'ra7',t:'impf',p:5,c:0,q:0},
    'Nous deux fois : kounna, puis nrou7ou avec n- et -ou.',{err:[['bekri kounna nrou7 lel-b7ar|kounna nrou7 lel-b7ar','Nrou7, c’est « je vais ». Après kounna, il faut nrou7ou.'],['bekri kount nrou7ou lel-b7ar|kount nrou7ou lel-b7ar','Kount, c’est « j’étais ». Pour nous : kounna.']]}),
   ['On cherche ta grand-mère sur la photo. Dis « ma grand-mère était à la maison ».','7anna kanet f ed-dar|kanet 7anna f ed-dar|kanet f ed-dar 7anna','حنّا كانت في الدار',
@@ -193,7 +193,7 @@ impf:{
   ['Raconte cette nuit : « je dormais quand mon père est venu ».',croise(['kount nergoud','kount ragued','kount ragda','ana kount nergoud','ana kount ragued'],['ki dja bouya','ki bouya dja','min dja bouya','mnin dja bouya'],['']).join('|')+'|ki dja bouya kount nergoud|ki dja bouya kount ragued|ki dja bouya kount ragda','كنت نرڨد كي جا بويا',
    'Le décor qui dure : kount nergoud, ou kount ragued (une femme dit ragda). L’événement : dja, au passé, après ki.',[
     ['rgedt ki dja bouya','Rgedt : « j’ai dormi », une action finie. Pour « je dormais », il faut kount.'],['kount nergoud ki ydji bouya','Ydji est au présent. Il est venu : dja.'],['kount nergoud winta dja bouya','Winta sert à poser une question. Dans un récit : ki.'],['rani nergoud ki dja bouya','Rani, c’est maintenant. Au passé : kount.']]]],
- surete:[['kount neqra, j’étudiais','M',MOSCOSO+'§ 2.1.2'],['kanet, elle était ; kountou, vous étiez','M',MOSCOSO+'§ 2.3.7'],['ki et min, « quand »','M',MOSCOSO+'§ 2.3.4'],['kounna, kanou','C','même modèle que kountou et kanet'],['kounna nrou7ou, kanou yecchorbou','C','kan et le présent de l’Ouest'],['bekri au sens de « avant, autrefois »','R','absent des études consultées']],
+ surete:[['kount neqra, je lisais (j’étudiais dans le cours)','M',MOSCOSO+'§ 2.1.2'],['kanet, elle était ; kountou, vous étiez','M',MOSCOSO+'§ 2.3.7'],['ki et min, « quand »','M',MOSCOSO+'§ 2.3.4'],['kounna','M',MOSCOSO+'annexe, p. 21, Questions et Réponses'],['kanou','C','même modèle que kountou et kanet'],['kounna nrou7ou, kanou yecchorbou','C','kan et le présent de l’Ouest'],['bekri au sens de « avant, autrefois »','R','absent des études consultées']],
  demander:[['Raconte ce que tu faisais l’été quand tu étais petit. (Noter le mot employé pour « avant, autrefois ».)','bekri kount… ; bekri kounna…',1],['« Je dormais quand il est venu » : comment le dis-tu ?','kount ragued ki dja, ou kount nergoud ki dja']]},
 
 raconter:{
@@ -205,7 +205,7 @@ raconter:{
   ['El-bare7 chrebt qahwa qbel ma nekhrej','البارح شربت قهوة قبل ما نخرج','Hier, j’ai bu un café avant de sortir']],
  repere:'Dans le deuxième couple, seul le premier verbe a changé. Après qbel ma, le verbe reste au présent, même quand on raconte hier. Après ki et melli, au contraire, on met le passé quand le fait est passé.',
  etapes:[
-  ['Poser les moments','Une histoire se suit grâce à quelques repères, toujours au début de la phrase : es-sba7 (le matin), men ba3d (ensuite), le7chiya (en fin de journée), f el-lekher (à la fin).',[
+  ['Poser les moments','Une histoire se suit grâce à quelques repères, souvent au début de la phrase : es-sba7 (le matin), men ba3d (ensuite), le7chiya (en fin de journée), f el-lekher (à la fin).',[
    ['Es-sba7 ro7na lel-b7ar','الصباح رحنا للبحر','Le matin, nous sommes allés à la mer'],['Men ba3d klina','من بعد كلينا','Ensuite, nous avons mangé'],['Le7chiya rje3na','لحشيّة رجعنا','En fin de journée, nous sommes rentrés']]],
   ['Quand et depuis que','Ki relie deux faits : quand ceci est arrivé, cela aussi. À Mostaganem, l’étude relève « ki wsel 3end el-bab », et aussi min pour « quand ». Melli veut dire « depuis que ».',[
    ['Ki wsel 3end el-bab, 3ayyet','كي وصل عند الباب، عيّط','Quand il est arrivé à la porte, il a appelé'],['Melli dja, rah yergoud','ملّي جا، راه يرڨد','Depuis qu’il est venu, il dort']]],
@@ -278,14 +278,14 @@ raconter:{
     ['el-youm nekhdem tmen sa3at','C’est le présent : je travaille huit heures.'],['el-youm khdem tmen sa3at','Khdem : c’est lui. Pour toi, ajoute -t.'],['el-youm khdemna tmen sa3at','Khdemna : nous. Toi seul : khdemt.'],['el-bare7 khdemt tmen sa3at|yames khdemt tmen sa3at','El-bare7, c’est hier. Aujourd’hui : el-youm.']]],
   ['Ta sœur travaille maintenant. Parle d’avant : « ma sœur étudiait au lycée ».','khti kanet teqra f el-lycée|kanet khti teqra f el-lycée|khti kanet teqra f el-lysi|bekri khti kanet teqra f el-lycée|khti bekri kanet teqra f el-lycée','ختي كانت تقرا في الليسي',
    'Une période de sa vie : kanet, puis teqra au présent, les deux à « elle ».',[
-    ['khti teqra f el-lycée','C’est le présent : elle y est encore.'],['khti kan yeqra f el-lycée','Kan yeqra, c’est pour lui. Elle : kanet teqra.'],['khti kanet qrat f el-lycée','Après kanet, le verbe reste au présent : teqra.'],['khti kanet tekhdem f el-lycée','Tekhdem : elle travaille. Étudier : teqra.']]],
+    ['khti teqra f el-lycée','C’est le présent : elle y est encore.'],['khti kan yeqra f el-lycée','Kan yeqra, c’est pour lui. Elle : kanet teqra.'],['khti kanet qrat f el-lycée','Pour l’habitude passée, après kanet, le verbe reste au présent : teqra.'],['khti kanet tekhdem f el-lycée','Tekhdem : elle travaille. Étudier : teqra.']]],
   ['Tu es un homme et tu rentres tard. Dis « je suis rentré fatigué du travail ».','rje3t 3ayyan men el-khedma|rje3t men el-khedma 3ayyan|ana rje3t men el-khedma 3ayyan|ana rje3t 3ayyan men el-khedma|djit men el-khedma 3ayyan','رجعت عيّان من الخدمة',
    'Rje3t, puis l’adjectif accordé avec toi : 3ayyan. Une femme dirait 3ayyana.',[
     ['rje3t 3ayyana men el-khedma|rje3t men el-khedma 3ayyana','3ayyana : c’est une femme qui parle.'],['nerje3 3ayyan men el-khedma|nerje3 men el-khedma 3ayyan','C’est le présent : je rentre fatigué.'],['rje3 3ayyan men el-khedma|rje3 men el-khedma 3ayyan','Rje3 : c’est lui. Pour toi : rje3t.'],['rani 3ayyan men el-khedma','Tu dis que tu es fatigué maintenant. Il manque « je suis rentré » : rje3t.']]],
   ['Rapporte la bonne nouvelle : « le patron m’a dit que nous avons fini le travail ».','el-patron gal li belli kemmelna el-khedma|gal li el-patron belli kemmelna el-khedma|el-patron galli belli kemmelna el-khedma|el-patron gal li kemmelna el-khedma','الباطرون ڨال لي بلّي كمّلنا الخدمة',
    'Gal li belli : il m’a dit que. Ensuite, nous au passé : kemmelna.',[
     ['el-patron ygoul li belli kemmelna el-khedma','Ygoul est au présent : il me dit. Il m’a dit : gal li.'],['el-patron gal li belli nkemmlou el-khedma','Nkemmlou est au présent : nous finissons. Passé : kemmelna.'],['el-patron gal li belli kemmlou el-khedma','Kemmlou : ils ont fini. Nous : kemmelna.'],['el-patron galet li belli kemmelna el-khedma','Galet, c’est pour une femme. El-patron : gal.']]]],
- surete:[['belli, que','M',MOSCOSO+'§ 2.3.4'],['tekkhedmi, yekkhedmou : travailler, au présent','M',MOSCOSO+'§ 2.2.1 et 2.3.6'],['gal, il a dit','O',CORVAM],['khdemt, kemmelna, rje3t','C','règles des leçons précédentes'],['tmen sa3at, huit heures','R','tmenya sa3at accepté'],['el-patron, el-lycée','R','emprunts du cours']],
+ surete:[['belli, que','M',MOSCOSO+'annexe, p. 21, Propositions complétives'],['tekkhedmi, yekkhedmou : travailler, au présent','M',MOSCOSO+'§ 2.2.1 et 2.3.6'],['gal, il a dit','O',CORVAM],['khdemt, kemmelna, rje3t','C','règles des leçons précédentes'],['tmen sa3at, huit heures','R','tmenya sa3at accepté'],['el-patron, el-lycée','R','emprunts du cours']],
  demander:[['Combien d’heures as-tu travaillé hier ? (Noter la forme du nombre devant sa3at.)','tmen sa3at ; tmenya sa3at accepté'],['Comment appelles-tu ton chef ?','el-patron'],['Raconte ton premier travail : que faisais-tu, et où ?','kount nekhdem…'],['« Il m’a dit que… » : comment le dis-tu ?','gal li belli…']]}
 };
 
