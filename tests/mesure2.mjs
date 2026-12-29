@@ -26,16 +26,13 @@ el.apprend(q,{juste:F.at(-1).juste});if(!F.at(-1).voix)await p.click('[data-suit
 const diagnostic=async(p,el)=>{await p.locator('#positionnement [data-pos=ouvrir]').click();await p.locator('[data-pos=sans]').click();for(let i=0;i<30;i++){const q=await p.evaluate(()=>{const a=__Q()?.diagnostic?.actuelle;return a&&JSON.parse(JSON.stringify(a.q))});if(!q)break;const r=el.repond(q);if(r.texte){await p.fill('#pos-rep',r.texte);await p.click('#pos-valide')}else{await p.locator('[data-pos=passe]:enabled').click()}}await p.waitForSelector('[data-pos=fin]');await net(p,'résultat du test');await p.click('[data-pos=fin]');await p.locator('#ses').waitFor({state:'hidden'})};
 const cpt=(F,f)=>F.filter(f).length;
 try{
- comptes=false;
  const repondBien=async p=>{const q=await lis(p);if(await p.locator('[data-compare]').count()){await p.click('[data-compare]');await p.click('[data-jug="2"]');return}if(await p.locator('[data-qc]').count())await p.click(`[data-qc="${q.choix.findIndex(x=>x.juste)}"]`);else{if(await p.locator('.bancT').count()){for(const m of q.ok[0].replace(/[?!.,؟]/g,'').split(' ').filter(Boolean))await p.locator('.bancT button:enabled').filter({hasText:new RegExp('^'+m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')}).first().click();await p.click('#ok')}else{await p.fill('#mot',q.sens=='fr'?q.fr[0]:q.ok[0]);await p.press('#mot','Enter')}}await p.click('[data-suite]')};
  const cherche=async(p,voulu)=>{for(let s=0;s<12;s++){await p.click('#seance');while(await p.locator('#rep').count()){if(voulu(await lis(p)))return true;await repondBien(p)}await p.click('[data-ferme]')}return false};
- for(const voisin of['avant','rien'])for(const vise of['fermer','window.close']){const p=await page(),c2=p.context();
-  await p.evaluate(()=>{const j=d=>WahSuivi.jour(new Date().toLocaleDateString('sv'),d);for(const id of['pers','nie','nta3','question'])for(let i=0;i<4;i++)WahSuivi.noter(__S().w,'#'+id,{juste:true,genre:'trad'},j(-9+i*2),Date.now()-9e8+i*1e7)});
-  if(!await cherche(p,q=>q.sens=='fr'&&q.libre&&!q.encore)){console.log('rien');continue}
-  await p.fill('#mot','je le dirais autrement');await p.press('#mot','Enter');await p.waitForSelector('[data-memesens]');
-  const vu=async(x,n)=>{const r=await x.evaluate(async()=>{const l=await navigator.locks?.query();return{cles:Object.keys(localStorage).filter(k=>/^wah/.test(k)).map(k=>k+':'+localStorage.getItem(k).length),tenus:l?.held.map(x=>x.name),attente:l?.pending.map(x=>x.name)}}).catch(e=>String(e).slice(0,80));console.log('MESURE',M,voisin,vise,'|',n,'|',JSON.stringify(r))};
-  await vu(p,'onglet 1, en attente');let t2;if(voisin=='avant'){t2=await page({},c2);await vu(t2,'onglet 2 à l’ouverture');await t2.waitForTimeout(500);await vu(t2,'onglet 2, +500 ms');await vu(p,'onglet 1, +500 ms')}
-  await(vise=='fermer'?p.close({runBeforeUnload:true}):p.close());for(let i=0;i<40&&!p.isClosed();i++)await new Promise(r=>setTimeout(r,50));
-  if(t2)for(const d of[0,100,1000,3000]){await t2.waitForTimeout(d);await vu(t2,'onglet 2, fermé +'+d)}
-  const p2=await page({},c2);await vu(p2,'onglet 3');await p2.waitForTimeout(500);await vu(p2,'onglet 3, +500 ms');await c2.close()}
+ const J0=Date.now(),log=(...x)=>console.log('MESURE',Date.now()-J0,...x);
+ for(const attend of[true,false])for(const vise of['prévenir','simple']){const p=await page(),c2=p.context();p.on('close',()=>log('   évènement close'));p.on('console',m=>/^EV/.test(m.text())&&log('   ',m.text()));
+  await p.evaluate(()=>{for(const e of['beforeunload','pagehide','unload'])addEventListener(e,()=>console.log('EV '+e));document.addEventListener('visibilitychange',()=>console.log('EV vis '+document.visibilityState));const j=d=>WahSuivi.jour(new Date().toLocaleDateString('sv'),d);for(const id of['pers','nie','nta3','question'])for(let i=0;i<4;i++)WahSuivi.noter(__S().w,'#'+id,{juste:true,genre:'trad'},j(-9+i*2),Date.now()-9e8+i*1e7)});
+  if(attend){if(!await cherche(p,q=>q.sens=='fr'&&q.libre&&!q.encore)){log('rien');continue}await p.fill('#mot','je le dirais autrement');await p.press('#mot','Enter');await p.waitForSelector('[data-memesens]')}
+  const t2=await page({},c2);log('=== question en attente',attend,'fermeture',vise);await(vise=='simple'?p.close():p.close({runBeforeUnload:true}));
+  for(const d of[0,100,500,1000,3000,6000]){await new Promise(r=>setTimeout(r,d));const rep=await Promise.race([p.evaluate(()=>'répond, hidden='+document.hidden).catch(e=>'refuse: '+String(e.message).slice(0,60)),new Promise(r=>setTimeout(()=>r('muet'),400))]);const n=await t2.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('wah-att')).length);log('+'+d,'isClosed',p.isClosed(),'| pages',c2.pages().length,'|',rep,'| notes',n)}
+  await c2.close()}
 }finally{await nav.close();srv.close()}
