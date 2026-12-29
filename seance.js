@@ -92,10 +92,16 @@ const creer=o=>{
  // que réunir des réponses. Elle porte le jour et l'heure où elle a été donnée, même si elle s'écrit après minuit.
  // Presque toujours, c'est tout de suite. Seule exception : quand la personne peut encore dire « J'avais le même sens », on attend sa décision.
  // Sans décision, solde() écrit l'échec : question suivante, séance quittée, changement de compte, app cachée ou fermée
+ // En attendant, la réponse est notée sur l'appareil (WahMemoire.attente) avec ses lignes déjà prêtes : si l'app est tuée, l'ouverture suivante
+ // les réunit au suivi, comme celles d'un autre appareil. Réunir deux fois les mêmes lignes ne change rien
  const jugeable=(q,z)=>!!q.libre&&!!z&&!z.juste&&z.code!='vide'&&!z.choix;
  const ecrire=T=>{const w=W();for(const k of T.cles)K.noter(w,k,k[0]=='#'?T.reponse:{...T.reponse,bilan:false},T.jour,T.t);if(T.erreur)K.erreur(w,T.erreur[0],T.erreur[1],T.t);else for(const c of T.apaise)K.apaise(w,c,T.t);o.garde()};
- const depose=(Q,q,z,T)=>{T={q,jour:auj(),t:Date.now(),...T};if(jugeable(q,z))Q.attente=T;else ecrire(T);return T};
- const solde=Q=>{const T=Q?.attente;if(!T)return 0;Q.attente=null;ecrire(T);return 1};
+ const lignesDe=T=>{const f={};for(const k of T.cles)K.noter(f,k,k[0]=='#'?T.reponse:{...T.reponse,bilan:false},T.jour,T.t);if(T.erreur)K.erreur(f,T.erreur[0],T.erreur[1],T.t);return f};
+ const reunit=f=>{const w=W();for(const k in f)w[k]=K.fusion(k,w[k],f[k]);o.garde()};
+ const poseNote=T=>{T.f=lignesDe(T);T.note=!!o.attente?.poser(T.f)};
+ const depose=(Q,q,z,T)=>{T={q,jour:auj(),t:Date.now(),...T};if(jugeable(q,z)){Q.attente=T;poseNote(T)}else ecrire(T);return T};
+ // Note disparue : un autre onglet l'a déjà rangée. Sinon on écrit d'abord, on l'enlève ensuite
+ const solde=(Q,garder)=>{const T=Q?.attente;if(!T)return 0;Q.attente=null;if(T.note&&!o.attente.la())return 1;reunit(T.f);if(!garder)o.attente?.oter();return 1};
  const noter=(Q,q,r,z)=>{if(Q.moteur)return noterMoteur(Q,q,r,z);const w=W(),premiere=!q.encore;
   // Bilan réussi sur une leçon jamais ouverte : inutile de la refaire depuis le début
   // Une réussite n'apaise que les points que la question testait, et seulement si l'app a vérifié la réponse
@@ -110,13 +116,14 @@ const creer=o=>{
   Q.x=x.explication;if(x.arret)Q.arret=x.arret;const n=Q.moteur.prochaine();if(n)Q.ex.push(n)};
  // « J'avais le même sens » : la réponse en attente devient un jugement de la personne, plafonné comme l'oral, puis s'écrit.
  // La même décision partout : suivi, bilan de la séance, moteur
- const memeSens=(Q,q)=>{const T=Q.attente;if(!T||T.q!==q)return 0;
-  Object.assign(T,{reponse:{juste:true,genre:q.genre,oral:1},erreur:null,apaise:[]});solde(Q);
+ const memeSens=(Q,q)=>{const T=Q.attente;if(!T||T.q!==q)return 0;if(T.note&&!o.attente.la()){range(Q);return 0}
+  Object.assign(T,{reponse:{juste:true,genre:q.genre,oral:1},erreur:null});poseNote(T);solde(Q);
   const x=Q.fait.at(-1);if(x?.q===q){x.juste=true;x.presque=false;x.soi=true}
   if(Q.moteur){const y=Q.moteur.rejuger(q);if(!y.perime){Q.arret=y.arret;Q.ex.length=Q.i+1;const n=Q.moteur.prochaine();if(n)Q.ex.push(n)}}else if(T.reprise){const i=Q.ex.indexOf(T.reprise);if(i>Q.i)Q.ex.splice(i,1);Q.rev--}
   Q.essai=0;return 1};
- // L'app est cachée ou se ferme : la réponse s'écrit telle quelle, et le bouton disparaît puisque c'est décidé
- const range=Q=>{if(solde(Q))document.querySelector('[data-memesens]')?.remove()};
+ // L'app est cachée ou se ferme : la réponse s'écrit telle quelle, et le bouton disparaît puisque c'est décidé.
+ // La note reste jusqu'au retour, au cas où cette écriture-là serait jetée
+ const range=Q=>{if(solde(Q,1))document.querySelector('[data-memesens]')?.remove()};
  // Son coupé pendant une séance : ce qui s'écoute sort, question affichée comprise, sans être noté. Rend 0 s'il ne reste rien à faire
  const sourd=q=>!!q.lu?.audio||['dictee','ecoute'].includes(q.genre);
  const sansSon=Q=>{if(!Q.ex)return 1;if(Q.moteur){Q.moteur.regler({son:false});if(Q.r)Q.ex.length=Q.i+1;else if(sourd(Q.ex[Q.i]))Q.ex.length=Q.i;else return 1;const n=Q.moteur.prochaine();if(n)Q.ex.push(n)}else Q.ex=Q.ex.filter((q,i)=>i<Q.i||i==Q.i&&Q.r||!sourd(q));
