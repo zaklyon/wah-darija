@@ -36,9 +36,9 @@ const attente=({stockage,id=neuf})=>{const A='wah-attente',nom=id();let k='';
  const cles=p=>{const l=[];for(let i=0;i<stockage.length;i++){const x=stockage.key(i);if(x?.startsWith(A+p+'#'))l.push(x)}return l};
  return{
   poser(p,f){k=A+p+'#'+nom;try{stockage.setItem(k,JSON.stringify(f));return true}catch(e){return false}},
+  la(){try{return stockage.getItem(k)!=null}catch(e){return false}},
   oter(){try{if(k)stockage.removeItem(k)}catch(e){}},
   effacer(p){for(const x of cles(p))stockage.removeItem(x)},
-  part(v){parti=v}, // la page se ferme : elle ne répond plus
   // ranger(note) rend true quand elle est écrite dans la progression
   reprendre(p,ranger){for(const x of cles(p))if(x!=k){let v=null;try{v=JSON.parse(stockage.getItem(x))}catch(e){}if(v&&ranger(v))stockage.removeItem(x)}},
   concerne:x=>!!k&&x==k}};
