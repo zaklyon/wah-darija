@@ -20,7 +20,8 @@ let S=fresh(),qui='';
 let vlocks=null;try{vlocks=navigator.locks||null}catch(e){}
 let disque;try{disque=localStorage;disque.length}catch(e){const m=new Map();disque={get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>{m.set(k,v)},removeItem:k=>{m.delete(k)}}}
 const M=WahMemoire.creer({stockage:disque,verrous:vlocks,merge}),reprend=()=>{S=merge(S,M.tout())},ecrit=()=>M.ecrire(S);
-const enAttente=WahMemoire.attente({stockage:disque,verrous:vlocks});
+let canal=null;try{canal=new BroadcastChannel('wah-attente')}catch(e){}
+const enAttente=WahMemoire.attente({stockage:disque,canal});
 const readS=()=>{M.ouvrir('wah2'+qui);S=merge(M.tout(),lire(jget('wah1'+qui)))};readS();
 // ---- Synchro (synchro.js) : seulement si on est connecté
 let sb=null,me=null,sync=null,cloud='attente';
@@ -682,9 +683,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id=='killOk'){b.disabled=true;const id=me.id,v=V,{error}=await sb.rpc('delete_account');if(error){b.disabled=false;return $('kM').textContent=errT(error)}$('dlg').close();await v.efface().catch(()=>{});await sortir();jdel('wah1:'+id);enAttente.effacer(':'+id);return M.effacer('wah2:'+id)}
 });
 const hash=()=>{const m=/^#rejoindre-([0-9A-Fa-f]{8})$/.exec(location.hash);if(!m)return;setInv(m[1].toUpperCase());history.replaceState(null,'',location.pathname+location.search);tab='fam';if($('ses').hidden)draw()};
-addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire());document.addEventListener('visibilitychange',()=>{if(document.hidden){seance.range(Q);sync?.envoyer()}else{if(!Q?.attente)enAttente.oter();sync?.relire()}});addEventListener('pagehide',()=>seance.range(Q));
+addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire());document.addEventListener('visibilitychange',()=>{if(document.hidden){seance.range(Q);sync?.envoyer()}else{if(!Q?.attente)enAttente.oter();reprendAttente();sync?.relire()}});addEventListener('pagehide',()=>{enAttente.part(true);seance.range(Q)});
 // Page ressortie du cache du navigateur : son verrou a pu être repris par une autre, elle change de compteur
-addEventListener('pageshow',e=>{if(e.persisted){M.ouvrir('wah2'+qui);reprend();reprendAttente();rafraichir();sync?.relire()}});
+addEventListener('pageshow',e=>{enAttente.part(false);if(e.persisted){M.ouvrir('wah2'+qui);reprend();reprendAttente();rafraichir();sync?.relire()}});
 addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend();rafraichir();sync?.modifie()});
 {const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){cleSes='sb-'+c.url.replace(/^https?:\/\//,'').split('.')[0]+'-auth-token';sb=supabase.createClient(c.url,c.key,{auth:{storageKey:cleSes}});session(memorise());
  if(/error_code=otp_expired/.test(location.hash)){history.replaceState(null,'',location.pathname);modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}

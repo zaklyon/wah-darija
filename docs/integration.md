@@ -54,7 +54,8 @@ Le suivi réunit les réponses de plusieurs appareils. Une réponse écrite ne c
 **App fermée ou tuée pendant l'attente.** WebKit, le moteur de Safari, prévient l'app qu'elle se ferme mais peut jeter ce qu'elle écrit à ce moment-là, sans erreur (mesuré sur GitHub ; Chromium garde tout). L'app ne dépend donc plus de la fermeture :
 
 - La réponse est notée sur l'appareil dès qu'elle est donnée (`wah-attente…`, dans `memoire.js`), avec ses lignes déjà prêtes. Cette note n'est jamais synchronisée et ne change pas le format des sauvegardes.
-- À l'ouverture suivante, ou dans un autre onglet une fois celui-ci fermé, ces lignes rejoignent le suivi de la même personne. Réunir deux fois les mêmes lignes ne change rien.
+- À l'ouverture suivante, ou quand un autre onglet revient devant, ces lignes rejoignent le suivi de la même personne. Réunir deux fois les mêmes lignes ne change rien.
+- Un onglet encore ouvert garde sa note : on lui demande d'abord s'il est là. Pas de verrou pour cela, WebKit peut garder celui d'un onglet fermé (mesuré aussi).
 - Jusqu'à cette réouverture, un autre téléphone ne voit pas encore cette réponse.
 
 Vérifié par `tests/revue-13.test.mjs` (même milliseconde, minuit, 300 mélanges avec le vrai suivi en ligne, gardé dans `tests/en-ligne/`), par `npm run integration` (neuf façons de décider ou de partir, dont une app dont les dernières écritures sont jetées) et par `npm run mise-a-jour` (ancien et nouvel onglet ouverts ensemble).
