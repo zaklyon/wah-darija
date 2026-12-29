@@ -53,40 +53,43 @@ Elles changent plusieurs leçons. Si tu n’as que dix minutes, fais seulement c
 13. « Ils ont ouvert la boutique » : comment le dis-tu ?
    Réponse : ______________________________
 
-14. Tu as cherché partout. Dis « je n’ai rien trouvé ».
+14. Ta tante et tes amis sont en retard. Dis « ma tante n’est pas encore venue » puis « ils ne sont pas encore sortis ». (Noter si -ch est prononcé.)
    Réponse : ______________________________
 
-15. « Je dormais quand il est venu » : comment le dis-tu ?
+15. Tu as cherché partout. Dis « je n’ai rien trouvé ».
    Réponse : ______________________________
 
-16. « J’ai mangé avant de sortir » : comment le dis-tu ?
+16. « Je dormais quand il est venu » : comment le dis-tu ?
    Réponse : ______________________________
 
-17. « Quand il est venu, j’ai fait du thé » : comment commences-tu la phrase ?
+17. « J’ai mangé avant de sortir » : comment le dis-tu ?
    Réponse : ______________________________
 
-18. Tu rates ton train. Que dis-tu au téléphone ?
+18. « Quand il est venu, j’ai fait du thé » : comment commences-tu la phrase ?
    Réponse : ______________________________
 
-19. « Je suis descendu du bus » : comment le dis-tu ? (Le cours n’enseigne pas encore ce verbe.)
+19. Tu rates ton train. Que dis-tu au téléphone ?
    Réponse : ______________________________
 
-20. « J’ai pris un taxi » : quel verbe emploies-tu ?
+20. « Je suis descendu du bus » : comment le dis-tu ? (Le cours n’enseigne pas encore ce verbe.)
    Réponse : ______________________________
 
-21. Le bus arrive très tard. Comment le dis-tu ?
+21. « J’ai pris un taxi » : quel verbe emploies-tu ?
    Réponse : ______________________________
 
-22. Combien d’heures as-tu travaillé hier ? (Noter la forme du nombre devant sa3at.)
+22. Le bus arrive très tard. Comment le dis-tu ?
    Réponse : ______________________________
 
-23. Comment appelles-tu ton chef ?
+23. Combien d’heures as-tu travaillé hier ? (Noter la forme du nombre devant sa3at.)
    Réponse : ______________________________
 
-24. Raconte ton premier travail : que faisais-tu, et où ?
+24. Comment appelles-tu ton chef ?
    Réponse : ______________________________
 
-25. « Il m’a dit que… » : comment le dis-tu ?
+25. Raconte ton premier travail : que faisais-tu, et où ?
+   Réponse : ______________________________
+
+26. « Il m’a dit que… » : comment le dis-tu ?
    Réponse : ______________________________
 
 ### Les phrases du cours
@@ -213,18 +216,19 @@ Ne montre cette partie qu’une fois la partie A terminée. Dans « Verdict », 
 | 11 | chefti khouya? ; chetti accepté |  |
 | 12 | teyybet, 7ell / 7ellet |  |
 | 13 | 7ellou el-7anout |  |
-| 14 | ma lqit walou, sans -ch |  |
-| 15 | kount ragued ki dja, ou kount nergoud ki dja |  |
-| 16 | klit qbel ma nekhrej |  |
-| 17 | ki dja… |  |
-| 18 | et-tran khrej ; et-tran ra7 accepté |  |
-| 19 | aucune forme proposée |  |
-| 20 | rkebt f et-taxi (« je suis monté dans un taxi ») |  |
-| 21 | el-kar kan m3ettel |  |
-| 22 | tmen sa3at ; tmenya sa3at accepté |  |
-| 23 | el-patron |  |
-| 24 | kount nekhdem… |  |
-| 25 | gal li belli… |  |
+| 14 | khalti mazal ma djatch ; mazal ma kherjouch ; variantes à vérifier |  |
+| 15 | ma lqit walou, sans -ch |  |
+| 16 | kount ragued ki dja, ou kount nergoud ki dja |  |
+| 17 | klit qbel ma nekhrej |  |
+| 18 | ki dja… |  |
+| 19 | et-tran khrej ; et-tran ra7 accepté |  |
+| 20 | aucune forme proposée |  |
+| 21 | rkebt f et-taxi (« je suis monté dans un taxi ») |  |
+| 22 | el-kar kan m3ettel |  |
+| 23 | tmen sa3at ; tmenya sa3at accepté |  |
+| 24 | el-patron |  |
+| 25 | kount nekhdem… |  |
+| 26 | gal li belli… |  |
 
 ### J’ai travaillé, elle a compris
 
@@ -250,7 +254,7 @@ Ne montre cette partie qu’une fois la partie A terminée. Dans « Verdict », 
 
 | Forme | D’où elle vient | Source ou raison |
 | --- | --- | --- |
-| rgedti, tu as dormi (à une femme) | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.2.1 |
+| rgedti, tu as dormi (à une femme) | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.1.2 |
 | la fin -t à un homme, -ti à une femme | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.2.1 |
 | ftar, fetret, fetrou : la voyelle qui recule | Relevé à Oran | Guerrero 2015, Oran, § 4.4.1 |
 | el-bare7, hier | Relevé à Oran | Guerrero 2015, Oran, § 5.6 |
@@ -365,7 +369,7 @@ Ne montre cette partie qu’une fois la partie A terminée. Dans « Verdict », 
 | Ils ne sont pas encore venus | Mazal ma djawch | مازال ما جاوش |  |
 | J’ai compris la question | Fhemt es-sou2al | فهمت السؤال |  |
 | Je n’ai pas compris la question | Ma fhemtch es-sou2al | ما فهمتش السؤال |  |
-| Ma mère n’a pas dormi | Yemma ma rgedtch | يمّا ما رڨدتش |  |
+| Ma mère n’a pas dormi | Yemma ma regdetch | يمّا ما رڨدتش |  |
 | Elle n’est pas encore venue | Mazal ma djatch | مازال ما جاتش |  |
 | Ça y est, j’ai fini | Saye, kemmelt | صايي، كمّلت |  |
 | Je n’ai rien vu | Ma cheft walou | ما شفت والو |  |
@@ -379,7 +383,10 @@ Ne montre cette partie qu’une fois la partie A terminée. Dans « Verdict », 
 | ga3 ma kmitch, pas du tout | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.6 |
 | bessa7, mais | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.4 |
 | ma lqach, il n’a pas trouvé | Relevé à Oran | CORVAM, corpus oral d’Oran |
-| ma cheft walou, sans -ch | Écrit pour le cours | walou est absent des études consultées |
+| walou dans une phrase niée sans -ch | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, annexe, p. 21, Divers |
+| ma cheft walou | Construit avec la règle | construit sur la négation avec walou relevée dans l’annexe |
+| mazalha ma djatch | Écrit pour le cours | accord au féminin par analogie, à confirmer |
+| mazal ma djat / mazal ma kherjou sans -ch | Écrit pour le cours | variantes à confirmer, non validées dans ces essais |
 
 ### Quand j’étais petit, je jouais
 
@@ -404,10 +411,11 @@ Ne montre cette partie qu’une fois la partie A terminée. Dans « Verdict », 
 
 | Forme | D’où elle vient | Source ou raison |
 | --- | --- | --- |
-| kount neqra, j’étudiais | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.1.2 |
+| kount neqra, je lisais (j’étudiais dans le cours) | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.1.2 |
 | kanet, elle était ; kountou, vous étiez | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.7 |
 | ki et min, « quand » | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.4 |
-| kounna, kanou | Construit avec la règle | même modèle que kountou et kanet |
+| kounna | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, annexe, p. 21, Questions et Réponses |
+| kanou | Construit avec la règle | même modèle que kountou et kanet |
 | kounna nrou7ou, kanou yecchorbou | Construit avec la règle | kan et le présent de l’Ouest |
 | bekri au sens de « avant, autrefois » | Écrit pour le cours | absent des études consultées |
 
@@ -494,7 +502,7 @@ Ne montre cette partie qu’une fois la partie A terminée. Dans « Verdict », 
 
 | Forme | D’où elle vient | Source ou raison |
 | --- | --- | --- |
-| belli, que | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.4 |
+| belli, que | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, annexe, p. 21, Propositions complétives |
 | tekkhedmi, yekkhedmou : travailler, au présent | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.2.1 et 2.3.6 |
 | gal, il a dit | Relevé à Oran | CORVAM, corpus oral d’Oran |
 | khdemt, kemmelna, rje3t | Construit avec la règle | règles des leçons précédentes |
