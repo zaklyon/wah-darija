@@ -299,3 +299,8 @@ select{font:inherit;color:inherit}
 .guide-essai{padding:0 0 10px;border-bottom:1px solid var(--line)}.guide-essai summary{line-height:1.45}
 .guide-essai form{padding:4px 0 10px}.guide-essai .row{margin:10px 0}.guide-essai button{min-height:44px}
 .guide-essai .ret h4{font-size:18px;margin:0 0 6px}.guide-essai .ret.bon h4{color:var(--ok)}.guide-essai .ret.non h4{color:var(--no)}
+
+/* Comparaisons des guides : réserver la même place aux lignes sans voix. */
+.guide-comprendre .muet,.guide-etapes .muet{display:none}
+.snd .guide-comprendre .muet,.snd .guide-etapes .muet{display:block;width:44px;flex:none}
+.guide-etapes{overflow-wrap:anywhere;margin:16px 0 24px}
