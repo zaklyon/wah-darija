@@ -1,6 +1,5 @@
-// Les neuf cours du passé dans la vraie page, avec l'intégration décrite dans docs/cours-passe.md faite à la volée.
+// Les neuf cours du passé dans la vraie page, avec les scripts réellement servis.
 //   node tests/guides-passe-navigateur.mjs        NAVIGATEUR=webkit pour Safari, CAPTURES=dossier pour garder des images
-// Une fois l'intégration faite dans le dépôt, les remplacements ne changent plus rien et le test reste valable.
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -9,10 +8,7 @@ import P from '../guides-passe.js';
 import M from '../methode.js';
 import E from '../exercices.js';
 const R=new URL('../',import.meta.url),T={js:'text/javascript',css:'text/css',html:'text/html',json:'application/json',woff2:'font/woff2',png:'image/png',webmanifest:'application/json'};
-export const INTEGRE={
- '/index.html':s=>s.includes('guides-passe.js')?s:s.replace(/(<script src="exercices\.js(\?v=\d+)"><\/script>)/,'$1<script src="guides-passe.js$2"></script>'),
- '/seance.js':s=>s.includes('WahGuidesPasse')?s:s.replace('${guideComprendre(g)}\n','${guideComprendre(g)}\n   ${WahGuidesPasse.deroule(g,{esc,exemples})}\n').replace('Essayer les trois phrases','Essayer les ${g.essais.length} phrases')};
-const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p=='/')p='/index.html';fs.readFile(new URL('.'+p,R),(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[p.split('.').pop()]||'text/html'});r.end(p=='/config.js'?'window.WAH_CONFIG={}':INTEGRE[p]?INTEGRE[p](String(b)):b)})});
+const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p=='/')p='/index.html';fs.readFile(new URL('.'+p,R),(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[p.split('.').pop()]||'text/html'});r.end(p=='/config.js'?'window.WAH_CONFIG={}':b)})});
 await new Promise(r=>srv.listen(0,r));const url='http://localhost:'+srv.address().port+'/',W=process.env.NAVIGATEUR=='webkit',ids=Object.keys(P.GUIDES);
 Object.assign(M.GUIDES,P.GUIDES);let nav;
 try{nav=await(W?webkit:chromium).launch(process.env.CHROMIUM&&!W?{executablePath:process.env.CHROMIUM,args:['--no-sandbox']}:{});
