@@ -1,0 +1,1018 @@
+{
+ "source": "planSemaine, PR #10, commit 02694d4",
+ "auj": "2027-03-01",
+ "cas": [
+  {
+   "nom": "personne nouvelle",
+   "k": 0,
+   "genre": "",
+   "budget": 5,
+   "plan": {
+    "jours": [
+     {
+      "date": "2027-03-01",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pers",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-02",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "ra",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-03",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "accord",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-04",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "montrer",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-05",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "article",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-06",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "poss",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-07",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "v-famille",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     }
+    ],
+    "reste": 0
+   }
+  },
+  {
+   "nom": "personne nouvelle",
+   "k": 0,
+   "genre": "",
+   "budget": 10,
+   "plan": {
+    "jours": [
+     {
+      "date": "2027-03-01",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pers",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-02",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "ra",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-03",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "accord",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-04",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "montrer",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-05",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "article",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-06",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "poss",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-07",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "v-famille",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     }
+    ],
+    "reste": 0
+   }
+  },
+  {
+   "nom": "personne nouvelle",
+   "k": 0,
+   "genre": "",
+   "budget": 15,
+   "plan": {
+    "jours": [
+     {
+      "date": "2027-03-01",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pers",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-02",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "ra",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-03",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "accord",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-04",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "montrer",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-05",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "article",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-06",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "poss",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-07",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "v-famille",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     }
+    ],
+    "reste": 0
+   }
+  },
+  {
+   "nom": "leçons fragiles",
+   "k": 8,
+   "genre": "choix",
+   "budget": 5,
+   "plan": {
+    "jours": [
+     {
+      "date": "2027-03-01",
+      "minutes": 4,
+      "activites": [
+       {
+        "id": "pers",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "poss",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-02",
+      "minutes": 4,
+      "activites": [
+       {
+        "id": "ra",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "v-famille",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-03",
+      "minutes": 4,
+      "activites": [
+       {
+        "id": "accord",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-reg",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-04",
+      "minutes": 4,
+      "activites": [
+       {
+        "id": "montrer",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "article",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-05",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pr-creux",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-06",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pr-fin",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-07",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pr-part",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     }
+    ],
+    "reste": 0
+   }
+  },
+  {
+   "nom": "leçons fragiles",
+   "k": 8,
+   "genre": "choix",
+   "budget": 10,
+   "plan": {
+    "jours": [
+     {
+      "date": "2027-03-01",
+      "minutes": 10,
+      "activites": [
+       {
+        "id": "pers",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "poss",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "ra",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "v-famille",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "accord",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-02",
+      "minutes": 6,
+      "activites": [
+       {
+        "id": "pr-reg",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "montrer",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "article",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-03",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pr-creux",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-04",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pr-fin",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-05",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pr-part",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-06",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "nie",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-07",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "encours",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     }
+    ],
+    "reste": 0
+   }
+  },
+  {
+   "nom": "leçons fragiles",
+   "k": 8,
+   "genre": "choix",
+   "budget": 15,
+   "plan": {
+    "jours": [
+     {
+      "date": "2027-03-01",
+      "minutes": 14,
+      "activites": [
+       {
+        "id": "pers",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "poss",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "ra",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "v-famille",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "accord",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-reg",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "montrer",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-02",
+      "minutes": 7,
+      "activites": [
+       {
+        "id": "article",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-creux",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-03",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pr-fin",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-04",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pr-part",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-05",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "nie",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-06",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "encours",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-07",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "question",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     }
+    ],
+    "reste": 0
+   }
+  },
+  {
+   "nom": "leçons solides",
+   "k": 12,
+   "genre": "trad",
+   "budget": 5,
+   "plan": {
+    "jours": [
+     {
+      "date": "2027-03-01",
+      "minutes": 4,
+      "activites": [
+       {
+        "id": "pers",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "poss",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-02",
+      "minutes": 4,
+      "activites": [
+       {
+        "id": "pr-part",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "ra",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-03",
+      "minutes": 4,
+      "activites": [
+       {
+        "id": "v-famille",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "nie",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-04",
+      "minutes": 4,
+      "activites": [
+       {
+        "id": "accord",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-reg",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-05",
+      "minutes": 4,
+      "activites": [
+       {
+        "id": "montrer",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-creux",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-06",
+      "minutes": 4,
+      "activites": [
+       {
+        "id": "article",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-fin",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-07",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "encours",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     }
+    ],
+    "reste": 0
+   }
+  },
+  {
+   "nom": "leçons solides",
+   "k": 12,
+   "genre": "trad",
+   "budget": 10,
+   "plan": {
+    "jours": [
+     {
+      "date": "2027-03-01",
+      "minutes": 10,
+      "activites": [
+       {
+        "id": "pers",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "poss",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-part",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "ra",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "v-famille",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-02",
+      "minutes": 10,
+      "activites": [
+       {
+        "id": "nie",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "accord",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-reg",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "montrer",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-creux",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-03",
+      "minutes": 9,
+      "activites": [
+       {
+        "id": "article",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-fin",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "encours",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-04",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "question",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-05",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "v-maison",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-06",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "v-manger",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-07",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "v-courses",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     }
+    ],
+    "reste": 0
+   }
+  },
+  {
+   "nom": "leçons solides",
+   "k": 12,
+   "genre": "trad",
+   "budget": 15,
+   "plan": {
+    "jours": [
+     {
+      "date": "2027-03-01",
+      "minutes": 14,
+      "activites": [
+       {
+        "id": "pers",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "poss",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-part",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "ra",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "v-famille",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "nie",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "accord",
+        "type": "revision",
+        "minutes": 2
+       }
+      ]
+     },
+     {
+      "date": "2027-03-02",
+      "minutes": 15,
+      "activites": [
+       {
+        "id": "pr-reg",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "montrer",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-creux",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "article",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "pr-fin",
+        "type": "revision",
+        "minutes": 2
+       },
+       {
+        "id": "encours",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-03",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "question",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-04",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "v-maison",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-05",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "v-manger",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-06",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "v-courses",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "date": "2027-03-07",
+      "minutes": 5,
+      "activites": [
+       {
+        "id": "pa-reg",
+        "type": "nouvelle",
+        "minutes": 5
+       }
+      ]
+     }
+    ],
+    "reste": 0
+   }
+  }
+ ]
+}

@@ -28,11 +28,11 @@ const sons=s=>{const l=mots(s),o=[];for(let i=0;i<l.length;i++){let x=sonsDe(l[i
   o.push({t:x,m:l[i]})}return o};
 const DOUX={'Hh':.2,'qk':.2,'qg':.4,'3a':.3,'Gg':.4,'Gr':.45,'xk':.45,'xh':.45,'xH':.5,'3e':.35,'ea':.25,'ei':.3,'eu':.35,'He':.6,'td':.7,'sz':.7,'jg':.6,'bf':.9,'Lu':.8,'La':.4,'Le':.2,'Ll':.1,'ou':.05,'oe':.15,'oa':.4,'oi':.8};
 const PX=new Float64Array(16384).fill(1);for(let i=0;i<128;i++)PX[i*129]=0;for(const k in DOUX){const a=k.charCodeAt(0),b=k.charCodeAt(1);PX[a*128+b]=PX[b*128+a]=DOUX[k]}
-const prix=(a,b)=>PX[a.charCodeAt(0)*128+b.charCodeAt(0)];
 // Son oublié ou en trop. Une finale -a, -i ou -ou change la personne ou le genre : elle compte. Au milieu, un « a » en trop est bref.
 const saute=(s,i,trop)=>{const c=s[i],fin=i==s.length-1;return c==s[i-1]||c==s[i+1]?(c=='e'?.05:.15):c=='e'?.12:c=='o'?(fin?.8:.3):c=='3'?.42:c=='L'?(s[i-1]=='l'?.3:.7):c=='h'?(fin?.25:.5):c=='a'?(fin?.9:trop?.3:.5):c=='u'||c=='i'?.8:1};
-const distance=(a,b)=>{const n=a.length,m=b.length;let p=new Float64Array(m+1);for(let j=1;j<=m;j++)p[j]=p[j-1]+saute(b,j-1,1);
- for(let i=1;i<=n;i++){const c=new Float64Array(m+1);c[0]=p[0]+saute(a,i-1);for(let j=1;j<=m;j++)c[j]=Math.min(p[j-1]+prix(a[i-1],b[j-1]),p[j]+saute(a,i-1),c[j-1]+saute(b,j-1,1));p=c}return p[m]};
+// Le coût de chaque lettre sautée se calcule une fois, pas à chaque case : même résultat, bien plus vite
+const distance=(a,b)=>{const n=a.length,m=b.length,B=new Float64Array(m),D=new Uint16Array(m);let p=new Float64Array(m+1),c=new Float64Array(m+1);for(let j=0;j<m;j++){B[j]=saute(b,j,1);D[j]=b.charCodeAt(j);p[j+1]=p[j]+B[j]}
+ for(let i=0;i<n;i++){const A=saute(a,i),l=a.charCodeAt(i)*128;c[0]=p[0]+A;for(let j=0;j<m;j++){let x=p[j]+PX[l+D[j]],y=p[j+1]+A;if(y<x)x=y;y=c[j]+B[j];c[j+1]=y<x?y:x}const t=p;p=c;c=t}return p[m]};
 const cache=new Map(),cle=s=>{let k=cache.get(s);if(k===undefined){if(cache.size>6000)cache.clear();cache.set(s,k=sons(s).map(x=>x.t).join(''))}return k};
 const ecart=(rep,modele)=>distance(cle(modele),cle(rep));
 // Plafonné sous le prix d'une consonne changée : même dans une longue phrase, nekteb n'est pas tekteb

@@ -22,6 +22,10 @@ jobs:
         env: {NAVIGATEUR: webkit}
       - run: npm run silencieux
         env: {NAVIGATEUR: webkit}
+      - run: npm run positionnement
+        env: {NAVIGATEUR: webkit}
+      - run: npm run integration
+        env: {NAVIGATEUR: webkit}
   iphone:
     runs-on: macos-15
     timeout-minutes: 45
