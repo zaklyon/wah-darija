@@ -40,10 +40,12 @@ test('sans verrous, les emplacements ne s’accumulent pas et rien ne se perd',a
 });
 
 // ---- Une réponse en attente de décision survit à un onglet tué, et n'est rangée qu'une fois
-const file=()=>{const pris=new Map();return()=>{const miens=[];return{fermer:()=>miens.forEach(f=>f()),request(n,f){const avant=pris.get(n)||Promise.resolve();let fin;const tenu=new Promise(r=>{fin=r;miens.push(r)});pris.set(n,avant.then(()=>tenu));return avant.then(f).then(x=>{fin();return x})}}}};
-const souffle=()=>new Promise(r=>setTimeout(r,5));
-test('en attente : un autre onglet laisse la note tant que son onglet vit, puis la range une fois',async()=>{const d=disque(),v=file(),l=v(),a=M.attente({stockage:d,verrous:l}),b=M.attente({stockage:d,verrous:v()}),c=M.attente({stockage:d,verrous:v()}),vus=[];await souffle();
- assert.ok(a.poser(':u1',{x:1}));for(const o of[b,c])o.reprendre(':u1',f=>{vus.push(f);return true});await souffle();assert.deepEqual(vus,[]);assert.ok(a.la());l.fermer();await souffle();assert.deepEqual(vus,[{x:1}]);assert.equal(a.la(),false);assert.equal(d.length,0)});
-test('en attente : la note reste si elle n’a pas pu être rangée, et ne va jamais à une autre personne',async()=>{for(const avec of[true,false]){const d=disque(),v=file(),l=v(),a=M.attente({stockage:d,verrous:avec?l:null}),b=M.attente({stockage:d,verrous:avec?v():null});await souffle();a.poser(':u1',{x:1});l.fermer();await souffle();let n=0;
+const canaux=()=>{const l=[];return()=>{const c={onmessage:null,postMessage(d){for(const x of l)if(x!=c)setTimeout(()=>x.onmessage?.({data:d}))}};l.push(c);return c}};
+const souffle=()=>new Promise(r=>setTimeout(r,60));
+test('en attente : un autre onglet laisse la note tant que son onglet vit, puis la range une fois',async()=>{const d=disque(),v=canaux(),o=()=>M.attente({stockage:d,canal:v(),delai:30}),a=o(),b=o(),c=o(),vus=[],prend=x=>x.reprendre(':u1',f=>{vus.push(f);return true});
+ assert.ok(a.poser(':u1',{x:1}));await Promise.all([prend(b),prend(c),prend(a)]);assert.deepEqual(vus,[]);assert.ok(a.la());a.part(true);await prend(b);await prend(c);assert.deepEqual(vus,[{x:1}]);assert.equal(a.la(),false);assert.equal(d.length,0);
+ // Revenu du cache du navigateur : il répond de nouveau. Note déjà enlevée : il ne prétend plus la garder
+ a.part(false);a.poser(':u1',{x:2});await prend(b);assert.ok(a.la());a.oter();await prend(b);assert.equal(vus.length,1)});
+test('en attente : la note reste si elle n’a pas pu être rangée, et ne va jamais à une autre personne',async()=>{for(const avec of[true,false]){const d=disque(),v=canaux(),o=()=>M.attente({stockage:d,canal:avec?v():null,delai:30}),a=o(),b=o();a.poser(':u1',{x:1});a.part(true);let n=0;
  await b.reprendre('',()=>{n++;return true});await b.reprendre(':u',()=>{n++;return true});assert.equal(n,0);await b.reprendre(':u1',()=>{n++;return false});assert.equal(d.length,1);await b.reprendre(':u1',()=>{n++;return true});assert.equal(d.length,0);assert.equal(n,2);a.poser(':u1',{x:2});b.poser(':u2',{x:3});b.effacer(':u1');assert.equal(d.length,1);assert.ok(b.la());b.oter();assert.equal(d.length,0)}});
 test('en attente : une note abîmée ou un stockage plein ne bloquent rien',async()=>{const d=disque(),b=M.attente({stockage:d});d.setItem('wah-attente#z','{');let n=0;await b.reprendre('',()=>{n++;return true});assert.equal(n,0);const plein={...d,length:0,key:()=>null,getItem:()=>null,setItem(){throw Error('plein')}},p=M.attente({stockage:plein});assert.equal(p.poser('',{}),false);p.oter()});
