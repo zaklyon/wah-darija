@@ -13,5 +13,12 @@ jobs:
         with: {node-version: 22}
       - run: npm ci
       - run: npx playwright install --with-deps webkit chromium
-      - run: node tests/mesure2.mjs
-        env: {NAVIGATEUR: webkit}
+      - run: npm run integration
+        if: always()
+        env: {NAVIGATEUR: webkit, GRAINE: '4242'}
+      - run: npm run integration
+        if: always()
+        env: {NAVIGATEUR: webkit, GRAINE: '77'}
+      - run: npm run integration
+        if: always()
+        env: {NAVIGATEUR: webkit, GRAINE: '5'}
