@@ -25,18 +25,19 @@ Chaque cours a une situation, quatre phrases comparées, trois étapes expliqué
 
 ## D'où viennent les formes
 
-Chaque leçon a une liste `surete`. Quatre niveaux :
+Chaque leçon a une liste `surete`. Cinq niveaux :
 
 | Niveau | Sens |
 | --- | --- |
 | `M` | Relevé dans l'étude de Moscoso García (2021), sur une méthode écrite à Mostaganem entre 1970 et 1978 |
 | `O` | Relevé à Oran : Guerrero (2015) ou le corpus CORVAM. Proche, mais pas une preuve pour Mosta |
+| `F` | Entendu dans une famille de Mosta. Un témoignage, pas une enquête |
 | `C` | Conjugué avec la règle, sans relevé de ce verbe-là |
 | `R` | Écrit pour le cours, à confirmer en priorité |
 
 Ce que cette recherche apporte :
 
-- **« Hier »** : l'étude de Mostaganem donne `yames`, celle d'Oran `el-bare7`. Le cours garde `el-bare7`, déjà enseigné, et accepte `yames` parmi les variantes en lettres latines des phrases générées avec `el-bare7`. Le correcteur utilise encore un seul modèle arabe par phrase. C'est la première question de la fiche.
+- **« Hier »** : l'étude de Mostaganem donne `yames`, celle d'Oran `el-bare7`. Le cours garde `el-bare7`, déjà enseigné, et accepte `yames` parmi les variantes en lettres latines des phrases générées avec `el-bare7`. Le correcteur utilise encore un seul modèle arabe par phrase. `el-bare7` est entendu dans une famille de Mosta (30 décembre 2026) : la question n'est plus prioritaire.
 - **Relevés à Mostaganem** : -t à un homme et -ti à une femme, `klaw`, `ma djatch`, `ma djawch`, `mazalou ma djawch`, `kount neqra`, `ki wsel 3end el-bab`, `melli`, `saye`, `ga3 ma kmitch`, `gatt li` pour `galet li`, `chetti` pour `chefti`.
 - **Absents des études consultées** : `qbel ma`, `men ba3d`, `f el-lekher`, `bekri` (« autrefois »), `mchit` pour « je suis allé ». Ils restent dans le cours, classés `R`.
 - **Walou** : l’annexe de l’étude de Mostaganem (p. 21, Divers) atteste ce mot dans une négation sans -ch. La phrase du cours est construite sur cet exemple, pas citée comme attestation exacte.
@@ -46,7 +47,7 @@ Les paragraphes cités ont été lus par un outil d'extraction, puis recoupés u
 
 ## Relecture
 
-`docs/relecture-passe.md`, créée par `node outils/relecture-passe.mjs`. La partie A ne montre aucun modèle : huit questions prioritaires, puis le reste. La partie B sert à comparer ensuite. Un test échoue si la fiche n'est plus à jour.
+`docs/relecture-passe.md`, créée par `node outils/relecture-passe.mjs`. La partie A ne montre aucun modèle : sept questions prioritaires, puis le reste. La partie B sert à comparer ensuite. Un test échoue si la fiche n'est plus à jour.
 
 ## Intégration (branche de la PR #16)
 

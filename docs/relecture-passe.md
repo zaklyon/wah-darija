@@ -10,33 +10,33 @@ Prénom : ____________  A grandi à : ____________  Quartier : ____________  Dat
 
 ### Les questions qui comptent le plus
 
-Elles changent plusieurs leçons. Si tu n’as que dix minutes, fais seulement ces huit-là.
+Elles changent plusieurs leçons. Si tu n’as que dix minutes, fais seulement ces sept-là.
 
-1. Comment dis-tu « hier » ? Est-ce que tes parents ou tes grands-parents disaient un autre mot ?
+1. Raconte où tu es allé hier. (Noter le verbe choisi pour « je suis allé ».)
    Réponse : ______________________________
 
-2. Raconte où tu es allé hier. (Noter le verbe choisi pour « je suis allé ».)
+2. « Ils ont mangé », « ils ont acheté du pain », « ils ont oublié » : comment le dis-tu ?
    Réponse : ______________________________
 
-3. « Ils ont mangé », « ils ont acheté du pain », « ils ont oublié » : comment le dis-tu ?
+3. Tes amis doivent arriver et ils sont en retard. Que dis-tu ?
    Réponse : ______________________________
 
-4. Tes amis doivent arriver et ils sont en retard. Que dis-tu ?
+4. Dis « je ne suis jamais allé à Oran ». (Le cours n’enseigne pas encore « jamais » : noter la phrase entière.)
    Réponse : ______________________________
 
-5. Dis « je ne suis jamais allé à Oran ». (Le cours n’enseigne pas encore « jamais » : noter la phrase entière.)
+5. Raconte ce que tu faisais l’été quand tu étais petit. (Noter le mot employé pour « avant, autrefois ».)
    Réponse : ______________________________
 
-6. Raconte ce que tu faisais l’été quand tu étais petit. (Noter le mot employé pour « avant, autrefois ».)
+6. Raconte une sortie à la mer, du matin au soir. (Noter tous les petits mots entre les phrases.)
    Réponse : ______________________________
 
-7. Raconte une sortie à la mer, du matin au soir. (Noter tous les petits mots entre les phrases.)
-   Réponse : ______________________________
-
-8. « Je suis arrivé » : comment le dis-tu ?
+7. « Je suis arrivé » : comment le dis-tu ?
    Réponse : ______________________________
 
 ### S’il te reste du temps
+
+8. Comment dis-tu « hier » ? Est-ce que tes parents ou tes grands-parents disaient un autre mot ?
+   Réponse : ______________________________
 
 9. Le matin, que dis-tu à quelqu’un pour savoir s’il a bien dormi ?
    Réponse : ______________________________
@@ -203,14 +203,14 @@ Ne montre cette partie qu’une fois la partie A terminée. Dans « Verdict », 
 
 | N° | Ce que dit le cours | Verdict |
 | --- | --- | --- |
-| 1 | el-bare7 ; yames accepté |  |
-| 2 | ro7t ; mchit accepté |  |
-| 3 | klaw, chraw, nsaw (et pas klou, chrou, nsou) |  |
-| 4 | mazal ma djawch, ou mazalou ma djawch |  |
-| 5 | aucune forme proposée |  |
-| 6 | bekri kount… ; bekri kounna… |  |
-| 7 | es-sba7, men ba3d, le7chiya, f el-lekher |  |
-| 8 | wsolt, wselt accepté |  |
+| 1 | ro7t ; mchit accepté |  |
+| 2 | klaw, chraw, nsaw (et pas klou, chrou, nsou) |  |
+| 3 | mazal ma djawch, ou mazalou ma djawch |  |
+| 4 | aucune forme proposée |  |
+| 5 | bekri kount… ; bekri kounna… |  |
+| 6 | es-sba7, men ba3d, le7chiya, f el-lekher |  |
+| 7 | wsolt, wselt accepté |  |
+| 8 | el-bare7 ; yames accepté |  |
 | 9 | rgedt mli7? / rgedti mli7? |  |
 | 10 | golt la ; galet li la, ou gatt li la |  |
 | 11 | chefti khouya? ; chetti accepté |  |
@@ -257,7 +257,7 @@ Ne montre cette partie qu’une fois la partie A terminée. Dans « Verdict », 
 | rgedti, tu as dormi (à une femme) | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.1.2 |
 | la fin -t à un homme, -ti à une femme | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.2.1 |
 | ftar, fetret, fetrou : la voyelle qui recule | Relevé à Oran | Guerrero 2015, Oran, § 4.4.1 |
-| el-bare7, hier | Relevé à Oran | Guerrero 2015, Oran, § 5.6 |
+| el-bare7, hier | Entendu en famille | entendu dans une famille de Mosta, décembre 2026 ; relevé aussi à Oran, Guerrero 2015, § 5.6 |
 | yames, hier | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.5 |
 | kherjet, cherbou | Construit avec la règle | même règle que fetret et fetrou |
 | rgedt mli7, « tu as bien dormi » | Écrit pour le cours | tournure du cours |

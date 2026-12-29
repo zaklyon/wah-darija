@@ -3,7 +3,7 @@
 // Même format que METHODE.GUIDES : situation, comparaison, repere, essais. L'écran et E.guide() les lisent sans changement.
 // En plus, sans effet si l'écran ne les affiche pas :
 //   etapes    = [[titre, explication, exemples [darija, arabe, français]]] : le cours, pas à pas. Affiché par deroule()
-//   surete    = [[forme, niveau, source ou raison]] : M relevé à Mostaganem, O relevé à Oran, C conjugué avec la règle, R rédigé pour le cours
+//   surete    = [[forme, niveau, source ou raison]] : M relevé à Mostaganem, O relevé à Oran, F entendu en famille, C conjugué avec la règle, R rédigé pour le cours
 //   demander  = [[question à poser à un locuteur, sans donner la réponse, ce que dit le cours, 1 si elle est prioritaire]]
 // Les formes conjuguées viennent toutes de langue.js : ici, on ne conjugue rien à la main.
 // Rien n'est noté ni enregistré : ces essais passent par le même formulaire que ceux des étapes 1 et 2.
@@ -49,8 +49,8 @@ const GUIDES={
   ['Raconte deux choses à la suite : « ils ont bu un café et ils sont sortis ».',croise(['cherbou qahwa','cherbou el-qahwa','houma cherbou qahwa'],['kherjou','houma kherjou'],['w','w men ba3d','men ba3d']).join('|'),'شربو قهوة و خرجو',
    'Les deux verbes portent -ou : cherbou, kherjou. Au passé, on ne garde ni le y- ni la consonne double du présent.',[
     ['chreb qahwa w khrej','Chreb et khrej parlent d’une seule personne, lui. Pour eux, il faut -ou.'],['chrebna qahwa w khrejna','Avec -na, tu te comptes dans le groupe : nous. Ici, ce sont eux.'],['yecchorbou qahwa w yekkhorjou|yechorbou qahwa w yekhorjou','C’est le présent : ils boivent et ils sortent.'],['cherbou qahwa w khrej','Le deuxième verbe est resté à « il ». Eux deux fois : cherbou, kherjou.']]]],
- surete:[['rgedti, tu as dormi (à une femme)','M',MOSCOSO+'§ 2.1.2'],['la fin -t à un homme, -ti à une femme','M',MOSCOSO+'§ 2.2.1'],['ftar, fetret, fetrou : la voyelle qui recule','O',GUERRERO+'§ 4.4.1'],['el-bare7, hier','O',GUERRERO+'§ 5.6'],['yames, hier','M',MOSCOSO+'§ 2.3.5'],['kherjet, cherbou','C','même règle que fetret et fetrou'],['rgedt mli7, « tu as bien dormi »','R','tournure du cours']],
- demander:[['Comment dis-tu « hier » ? Est-ce que tes parents ou tes grands-parents disaient un autre mot ?','el-bare7 ; yames accepté',1],['Le matin, que dis-tu à quelqu’un pour savoir s’il a bien dormi ?','rgedt mli7? / rgedti mli7?']]},
+ surete:[['rgedti, tu as dormi (à une femme)','M',MOSCOSO+'§ 2.1.2'],['la fin -t à un homme, -ti à une femme','M',MOSCOSO+'§ 2.2.1'],['ftar, fetret, fetrou : la voyelle qui recule','O',GUERRERO+'§ 4.4.1'],['el-bare7, hier','F','entendu dans une famille de Mosta, décembre 2026 ; relevé aussi à Oran, Guerrero 2015, § 5.6'],['yames, hier','M',MOSCOSO+'§ 2.3.5'],['kherjet, cherbou','C','même règle que fetret et fetrou'],['rgedt mli7, « tu as bien dormi »','R','tournure du cours']],
+ demander:[['Comment dis-tu « hier » ? Est-ce que tes parents ou tes grands-parents disaient un autre mot ?','el-bare7 ; yames accepté'],['Le matin, que dis-tu à quelqu’un pour savoir s’il a bien dormi ?','rgedt mli7? / rgedti mli7?']]},
 
 'pa-creux':{
  situation:'Tu reviens d’une journée en ville. On te demande où tu es allé, qui tu as vu et ce qu’on t’a dit.',
