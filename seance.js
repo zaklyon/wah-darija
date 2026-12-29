@@ -92,16 +92,17 @@ const creer=o=>{
  // que réunir des réponses. Elle porte le jour et l'heure où elle a été donnée, même si elle s'écrit après minuit.
  // Presque toujours, c'est tout de suite. Seule exception : quand la personne peut encore dire « J'avais le même sens », on attend sa décision.
  // Sans décision, solde() écrit l'échec : question suivante, séance quittée, changement de compte, app cachée ou fermée
- // En attendant, la réponse est notée sur l'appareil (WahMemoire.attente) avec ses lignes déjà prêtes : si l'app est tuée, l'ouverture suivante
- // les réunit au suivi, comme celles d'un autre appareil. Réunir deux fois les mêmes lignes ne change rien
- const jugeable=(q,z)=>!!q.libre&&!!z&&!z.juste&&z.code!='vide'&&!z.choix;
- const ecrire=T=>{const w=W();for(const k of T.cles)K.noter(w,k,k[0]=='#'?T.reponse:{...T.reponse,bilan:false},T.jour,T.t);if(T.erreur)K.erreur(w,T.erreur[0],T.erreur[1],T.t);else for(const c of T.apaise)K.apaise(w,c,T.t);o.garde()};
- const lignesDe=T=>{const f={};for(const k of T.cles)K.noter(f,k,k[0]=='#'?T.reponse:{...T.reponse,bilan:false},T.jour,T.t);if(T.erreur)K.erreur(f,T.erreur[0],T.erreur[1],T.t);return f};
- const reunit=f=>{const w=W();for(const k in f)w[k]=K.fusion(k,w[k],f[k]);o.garde()};
- const poseNote=T=>{T.f=lignesDe(T);T.note=!!o.attente?.poser(T.f)};
- const depose=(Q,q,z,T)=>{T={q,jour:auj(),t:Date.now(),...T};if(jugeable(q,z)){Q.attente=T;poseNote(T)}else ecrire(T);return T};
- // Note disparue : un autre onglet l'a déjà rangée. Sinon on écrit d'abord, on l'enlève ensuite
- const solde=(Q,garder)=>{const T=Q?.attente;if(!T)return 0;Q.attente=null;if(T.note&&!o.attente.la())return 1;reunit(T.f);if(!garder)o.attente?.oter();return 1};
+ // En attendant, la réponse est notée sur l'appareil (WahMemoire.attente) avec ses lignes déjà prêtes : si l'app est tuée, une ouverture suivante
+ // les réunit au suivi, comme celles d'un autre appareil. Réunir deux fois les mêmes lignes ne change rien.
+ // T.r : la remise à zéro en vigueur au début de la séance. Une réponse d'avant ne s'écrit jamais dans la progression d'après
+ const jugeable=(q,z)=>!!z&&!z.juste&&q.sens=='fr'&&q.libre,gen=()=>o.etat().r||0;
+ const ecrire=T=>{if(T.r!==gen())return;const w=W();for(const k of T.cles)K.noter(w,k,k[0]=='#'?T.reponse:{...T.reponse,bilan:false},T.jour,T.t);if(T.erreur)K.erreur(w,T.erreur[0],T.erreur[1],T.t);else for(const c of T.apaise)K.apaise(w,c,T.t);o.garde()};
+ const lignesDe=T=>{const f={};for(const k of T.cles)K.noter(f,k,k[0]=='#'?T.reponse:{...T.reponse,bilan:false},T.jour,T.t);if(T.erreur)K.erreur(f,T.erreur[0],T.erreur[1],T.t);return f},note=T=>({f:T.f,r:T.r,t:T.t});
+ // Vrai quand la note ne sert plus : lignes enregistrées, ou progression remise à zéro depuis
+ const reunit=T=>{if(T.r!==gen())return true;const w=W();for(const k in T.f)w[k]=K.fusion(k,w[k],T.f[k]);return o.garde()!==false};
+ const depose=(Q,q,z,T)=>{T={q,jour:auj(),t:Date.now(),r:Q.gen??gen(),...T};if(jugeable(q,z)){Q.attente=T;T.f=lignesDe(T);T.note=!!o.attente?.poser(note(T))}else ecrire(T);return T};
+ // On écrit d'abord, on enlève la note ensuite, et seulement si l'écriture a réussi
+ const solde=(Q,garder)=>{const T=Q?.attente;if(!T)return 0;Q.attente=null;if(reunit(T)&&(!garder||T.r!==gen()))o.attente?.oter();return 1};
  const noter=(Q,q,r,z)=>{if(Q.moteur)return noterMoteur(Q,q,r,z);const w=W(),premiere=!q.encore;
   // Bilan réussi sur une leçon jamais ouverte : inutile de la refaire depuis le début
   // Une réussite n'apaise que les points que la question testait, et seulement si l'app a vérifié la réponse
@@ -116,8 +117,10 @@ const creer=o=>{
   Q.x=x.explication;if(x.arret)Q.arret=x.arret;const n=Q.moteur.prochaine();if(n)Q.ex.push(n)};
  // « J'avais le même sens » : la réponse en attente devient un jugement de la personne, plafonné comme l'oral, puis s'écrit.
  // La même décision partout : suivi, bilan de la séance, moteur
- const memeSens=(Q,q)=>{const T=Q.attente;if(!T||T.q!==q)return 0;if(T.note&&!o.attente.la()){range(Q);return 0}
-  Object.assign(T,{reponse:{juste:true,genre:q.genre,oral:1},erreur:null});poseNote(T);solde(Q);
+ const memeSens=(Q,q)=>{const T=Q.attente;if(!T||T.q!==q)return 0;const J={...T,reponse:{juste:true,genre:q.genre,oral:1},erreur:null};J.f=lignesDe(J);
+  // Trop tard, remise à zéro, ou décision impossible à noter : la réponse reste un échec, compté une fois
+  if(T.r!==gen()||T.note&&!(o.attente.la()&&o.attente.changer(note(J)))){range(Q);return 0}
+  Q.attente=J;solde(Q);
   const x=Q.fait.at(-1);if(x?.q===q){x.juste=true;x.presque=false;x.soi=true}
   if(Q.moteur){const y=Q.moteur.rejuger(q);if(!y.perime){Q.arret=y.arret;Q.ex.length=Q.i+1;const n=Q.moteur.prochaine();if(n)Q.ex.push(n)}}else if(T.reprise){const i=Q.ex.indexOf(T.reprise);if(i>Q.i)Q.ex.splice(i,1);Q.rev--}
   Q.essai=0;return 1};
@@ -157,7 +160,7 @@ const creer=o=>{
   $('ex').innerHTML=`<p class="eyebrow">${Q.titre?esc(Q.titre):'Séance terminée'}</p><h2 class="tt" tabindex="-1">${ok} sur ${f.length} du premier coup</h2>
    ${soi||aide?`<ul class="dont">${soi?`<li><b>${sur}</b> vérifiée${pl(sur,'','s')} par l’app</li><li><b>${soi}</b> que tu as jugée${pl(soi,'','s')} juste${pl(soi,'','s')} toi-même</li>`:''}${aide?`<li><b>${aide}</b> de plus avec un indice, non comptée${pl(aide,'','s')}</li>`:''}</ul>`:''}
    ${Q.bilan!=null?`<p class="but">${sur/f.length>=.8?'Cette étape tient. Tu peux passer à la suivante, les révisions reviendront toutes seules.':sur/f.length>=.5?'La base est là. Reprends les leçons marquées ci-dessous avant de continuer.':'Trop tôt pour cette étape : commence par les leçons ci-dessous.'}</p>`:''}
-   <h3>Tes compétences</h3>${ids.filter(i=>E.PAR[i]).map(id=>{const x=w['#'+id],n=etatDe(id),j=Math.round((Date.parse(x.d)-Date.parse(auj()))/864e5);return`<button class="cours" data-lecon="${id}"><span class="t">${esc(E.PAR[id].t)}<small>${K.ETATS[n]}, ${j<=0?'à reprendre aujourd’hui':j==1?'à revoir demain':`à revoir dans ${j} jours`}</small></span>${jauge(n)}</button>`}).join('')}
+   <h3>Tes compétences</h3>${ids.filter(i=>E.PAR[i]&&w['#'+i]).map(id=>{const x=w['#'+id],n=etatDe(id),j=Math.round((Date.parse(x.d)-Date.parse(auj()))/864e5);return`<button class="cours" data-lecon="${id}"><span class="t">${esc(E.PAR[id].t)}<small>${K.ETATS[n]}, ${j<=0?'à reprendre aujourd’hui':j==1?'à revoir demain':`à revoir dans ${j} jours`}</small></span>${jauge(n)}</button>`}).join('')}
    ${err.length?`<h3>À retenir</h3>${err.map(x=>`<div class="li"><div class="m"><span class="dz">${esc(x.q.sens=='fr'?x.q.modele.fr:x.q.modele.dz)}</span><p>${esc(x.z.dit)}</p></div></div>`).join('')}`:''}
    ${fb.length?`<h3>Ce que tu confonds le plus</h3>${fb.map(b=>`<button class="cours" data-cible="${b.code}"><span class="t">${esc(b.nom)}<small>${b.c?'Surtout : '+esc(b.c):b.n+' fois'}</small></span><span aria-hidden="true">›</span></button>`).join('')}`:''}`;
   if(Q.arret&&E.PAR[Q.arret.lecon])$('ex').insertAdjacentHTML('beforeend',`<div class="tip"><p>${esc(K.NOMS[Q.arret.code]||'Cette règle')} : c’est revenu plusieurs fois, alors on l’a laissée de côté pour aujourd’hui. Relis la leçon, on y reviendra un autre jour.</p><button class="ghost" data-lecon="${Q.arret.lecon}">${esc(E.PAR[Q.arret.lecon].t)}</button></div>`);
