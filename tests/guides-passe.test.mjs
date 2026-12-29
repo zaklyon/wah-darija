@@ -36,7 +36,7 @@ test('les verbes conjugués viennent du moteur : aucune forme inventée dans les
  for(const[id,d]of phrases)for(const m of C.mots(d.replace(/\b(el|ed|es|et|ej|er|ez|en|ech|lel|le)-\S+/gi,' '))){const b=m.replace(/ch$/,'');if(!connu.has(m)&&!T.has(m)&&!T.has(b)&&!connu.has(b))inconnus.add(id+':'+m)}
  // Seules exceptions : wsel et 7bess, déjà enseignés dans « Se déplacer », et f el-lekher
  assert.deepEqual([...inconnus].filter(x=>!/:(wsel|wsolna|wsolt|7bess)$/.test(x)),[])});
-test('chaque forme sensible dit d’où elle vient, et rien d’incertain n’est présenté comme relevé',()=>{const N={M:/^Moscoso García 2021, Mostaganem, § 2/,O:/^(Guerrero 2015, Oran, § |CORVAM)/,C:/./,R:/./};let m=0;for(const id of IDS)for(const[f,n,s]of P.GUIDES[id].surete){assert.ok(N[n]?.test(s),id+' : '+f);assert.ok(f);if(n=='M')m++}assert.ok(m>=20,m+'');
+test('chaque forme sensible dit d’où elle vient, et rien d’incertain n’est présenté comme relevé',()=>{const N={M:/^Moscoso García 2021, Mostaganem, (?:§ 2|annexe, p\. 21)/,O:/^(Guerrero 2015, Oran, § |CORVAM)/,C:/./,R:/./};let m=0;for(const id of IDS)for(const[f,n,s]of P.GUIDES[id].surete){assert.ok(N[n]?.test(s),id+' : '+f);assert.ok(f);if(n=='M')m++}assert.ok(m>=20,m+'');
  // Mostaganem cité dans le texte du cours : toujours pour une forme classée M dans la même leçon
  for(const id of IDS)if(/Mostaganem|à Mosta, une étude/.test(JSON.stringify([P.GUIDES[id].repere,P.GUIDES[id].etapes,P.GUIDES[id].essais.map(e=>e[3])])))assert.ok(P.GUIDES[id].surete.some(s=>s[1]=='M'),id)});
 test('la fiche de relecture est à jour, et sa première partie ne montre aucun modèle',async()=>{const{fiche}=await import('../outils/relecture-passe.mjs'),f=lis('docs/relecture-passe.md');assert.equal(f,fiche(),'relancer : node outils/relecture-passe.mjs');assert.equal(IDS.flatMap(id=>P.GUIDES[id].demander).filter(q=>q[2]).length,8);const A=f.slice(f.indexOf('## A.'),f.indexOf('## B.'));assert.ok(A.length>1000);for(const{q,n}of essais){assert.ok(!C.plat(A).includes(C.plat(q.ok[0])),n);assert.ok(f.includes(q.ok[0]),n)}});
@@ -45,3 +45,22 @@ test('chargé dans la page : les cours s’ajoutent aux 17 premiers, sans rien t
  // Aucun accès à la sauvegarde, au réseau ni au moteur adaptatif
  assert.doesNotMatch(lis('guides-passe.js').replace(/^\s*\/\/.*$/gm,''),/localStorage|sessionStorage|indexedDB|fetch\(|WahSuivi|WahEtat|WahSynchro|WahMemoire|WahAdaptation/)});
 test('le cours pas à pas échappe le texte et ne s’affiche pas pour les autres leçons',()=>{const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),exemples=x=>x.map(e=>'['+esc(e[0])+']').join('');assert.equal(P.deroule(null,{esc,exemples}),'');assert.equal(P.deroule(E.guide('pers'),{esc,exemples}),'');for(const id of IDS){const h=P.deroule(P.GUIDES[id],{esc,exemples});assert.equal(h.split('<h3>').length-1,3)}assert.match(P.deroule({etapes:[['<b>','x',[]]]},{esc,exemples}),/&lt;b&gt;/)});
+
+test('pas encore : le modèle enseigné conserve -ch et respecte le féminin',()=>{
+ const g=G.pasencore,ex=g.etapes[0][2][2][0];
+ assert.equal(ex.toLowerCase(),L.phrase({v:'rged',t:'past',s:2,c:99,neg:true}).dz[0]);
+ for(const [i,non,oui] of [[1,'khalti mazal ma djat','khalti mazal ma djatch'],[2,'mazal ma kherjou','mazalou ma kherjouch']]){
+  assert.ok(!C.darija(non,g.essais[i]).juste,non);
+  assert.ok(C.darija(oui,g.essais[i]).juste,oui);
+ }
+});
+test('les neuf guides sont réellement intégrés : scripts, cache hors ligne et workflows',()=>{
+ const html=lis('index.html'),sw=lis('sw.js');
+ assert.match(html,/<script src="exercices\.js\?v=\d+"><\/script><script src="guides-passe\.js\?v=\d+"><\/script>/);
+ assert.match(sw,/'exercices\.js','guides-passe\.js'/);
+ assert.match(lis('seance.js'),/WahGuidesPasse\.deroule/);
+ assert.equal(JSON.parse(lis('package.json')).scripts['guides:passe'],'node tests/guides-passe-navigateur.mjs');
+ assert.match(lis('.github/workflows/tests.yml'),/npm run guides:passe/);
+ assert.match(lis('.github/workflows/safari.yml'),/npm run guides:passe\s+env: \{NAVIGATEUR: webkit\}/);
+ assert.doesNotMatch(lis('tests/guides-passe-navigateur.mjs'),/INTEGRE|\.replace\(/);
+});
