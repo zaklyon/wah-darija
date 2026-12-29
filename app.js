@@ -20,7 +20,7 @@ let S=fresh(),qui='';
 let vlocks=null;try{vlocks=navigator.locks||null}catch(e){}
 let disque;try{disque=localStorage;disque.length}catch(e){const m=new Map();disque={get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>{m.set(k,v)},removeItem:k=>{m.delete(k)}}}
 const M=WahMemoire.creer({stockage:disque,verrous:vlocks,merge}),reprend=()=>{S=merge(S,M.tout())},ecrit=()=>M.ecrire(S);
-const enAttente=WahMemoire.attente({stockage:disque,verrous:vlocks});
+const enAttente=WahMemoire.attente({stockage:disque});
 const readS=()=>{M.ouvrir('wah2'+qui);S=merge(M.tout(),lire(jget('wah1'+qui)))};readS();
 // ---- Synchro (synchro.js) : seulement si on est connecté
 let sb=null,me=null,sync=null,cloud='attente';
@@ -29,8 +29,8 @@ const libre=()=>$('ses').hidden&&!$('dlg').open&&!/^(INPUT|SELECT)$/.test(docume
 let arevoir=false;const rafraichir=()=>{arevoir=!libre();if(!arevoir)draw()},libere=()=>setTimeout(()=>arevoir&&rafraichir());
 $('dlg').addEventListener('close',libere);document.addEventListener('focusout',libere);
 const save=()=>{reprend();ecrit();sync?.modifie()};
-// Une réponse restée en attente dans un onglet fermé ou tué : ses lignes rejoignent le suivi de la même personne
-const reprendAttente=()=>{const p=qui;return enAttente.reprendre(p,f=>{if(p!=qui)return false;reprend();for(const k in f)S.w[k]=WahSuivi.fusion(k,S.w[k],f[k]);if(!ecrit())return false;sync?.modifie();rafraichir();return true})};
+// Une réponse restée en attente dans un autre onglet, ouvert, fermé ou tué : ses lignes rejoignent le suivi de la même personne
+const reprendAttente=()=>enAttente.reprendre(qui,f=>{reprend();for(const k in f)S.w[k]=WahSuivi.fusion(k,S.w[k],f[k]);if(!ecrit())return false;sync?.modifie();rafraichir();return true});
 const relie=id=>{sync?.arreter();cloud='attente';const bon=({data,error})=>{if(error)throw error;return data},moi=async()=>{const{data}=await sb.auth.getSession();if(data?.session?.user.id!=id)throw Error('session absente')}; // jamais écrire dans le compte d'un autre
  sync=WahSynchro.creer({canon,lire:()=>S,absorber:x=>{S=merge(S,x);reprend();ecrit();rafraichir()},statut:x=>{cloud=x;if(tab=='me')rafraichir()},
   charger:async()=>{await moi();const d=bon(await sb.from('progress').select('state,version,data').eq('user_id',id).maybeSingle());return{version:Number(d?.version||0),etat:d?.state||null,ancien:d?.data||null}},
@@ -682,10 +682,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id=='killOk'){b.disabled=true;const id=me.id,v=V,{error}=await sb.rpc('delete_account');if(error){b.disabled=false;return $('kM').textContent=errT(error)}$('dlg').close();await v.efface().catch(()=>{});await sortir();jdel('wah1:'+id);enAttente.effacer(':'+id);return M.effacer('wah2:'+id)}
 });
 const hash=()=>{const m=/^#rejoindre-([0-9A-Fa-f]{8})$/.exec(location.hash);if(!m)return;setInv(m[1].toUpperCase());history.replaceState(null,'',location.pathname+location.search);tab='fam';if($('ses').hidden)draw()};
-addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire());document.addEventListener('visibilitychange',()=>{if(document.hidden){seance.range(Q);sync?.envoyer()}else{if(!Q?.attente)enAttente.oter();sync?.relire()}});addEventListener('pagehide',()=>seance.range(Q));
+addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire());document.addEventListener('visibilitychange',()=>{if(document.hidden){seance.range(Q);sync?.envoyer()}else{if(!Q?.attente)enAttente.oter();reprendAttente();sync?.relire()}});addEventListener('pagehide',()=>seance.range(Q));
 // Page ressortie du cache du navigateur : son verrou a pu être repris par une autre, elle change de compteur
 addEventListener('pageshow',e=>{if(e.persisted){M.ouvrir('wah2'+qui);reprend();reprendAttente();rafraichir();sync?.relire()}});
-addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend();rafraichir();sync?.modifie()});
+addEventListener('storage',e=>{if(enAttente.concerne(e.key)&&!e.newValue&&Q?.attente)return seance.range(Q);if(!M.concerne(e.key)||!e.newValue)return;reprend();rafraichir();sync?.modifie()});
 {const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){cleSes='sb-'+c.url.replace(/^https?:\/\//,'').split('.')[0]+'-auth-token';sb=supabase.createClient(c.url,c.key,{auth:{storageKey:cleSes}});session(memorise());
  if(/error_code=otp_expired/.test(location.hash)){history.replaceState(null,'',location.pathname);modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}
  sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>recoit(ev,s),0))}}
