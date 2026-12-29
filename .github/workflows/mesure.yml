@@ -13,5 +13,5 @@ jobs:
         with: {node-version: 22}
       - run: npm ci
       - run: npx playwright install --with-deps webkit chromium
-      - run: node mesure.mjs webkit
-      - run: node mesure.mjs chromium
+      - run: node tests/mesure2.mjs
+        env: {NAVIGATEUR: webkit}
