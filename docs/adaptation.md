@@ -123,7 +123,7 @@ Une forme plus libre est acceptée aussi, pour un jour, un tableau de jours ou `
 - `ordre(w, auj, {niveau})` : les leçons dans l'ordre utile au planning ; ce que le test suppose connu passe à la fin.
 - `apercu(w, auj, {niveau, plan})` : de quoi annoncer la séance sur l'accueil.
 
-- `s.rejuger(q)` : la dernière réponse fausse devient un jugement de la personne. Une seule fois, avant la réponse suivante.
+- `s.rejuger(q)` : la dernière réponse fausse devient un jugement de la personne. Une seule fois, avant la réponse suivante. Aucun écran ne l'utilise pour l'instant.
 - `s.regler({muet, son:false})` : le mode change en cours de séance. Rend `true` si la question affichée a été retirée.
 
 Une question sur cinq environ se dit à voix haute, dès la première séance, sur une leçon déjà réussie. La personne se juge seule : cela aide, mais ne prouve rien.

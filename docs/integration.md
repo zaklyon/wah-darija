@@ -34,7 +34,7 @@ Le moteur, le planning et le carnet ne font que lire. Aucun nouveau format de sa
 
 ## Après la revue de la PR #13
 
-- **« J'avais le même sens »** : une seule réponse compte, la même dans le suivi, dans le bilan et pour le moteur, plafonnée à 3 sur 5 comme l'oral. Voir « Une réponse s'écrit une fois ».
+- **« J'avais le même sens »** : bouton retiré pour cette version. Voir « Une réponse s'écrit une fois ».
 - **Son coupé** : une question à écouter est remplacée tout de suite, sans être notée. S'il ne reste que de l'écoute, la séance se termine proprement. Le moteur connaît le mode sans parler dès le départ et suit ses changements.
 - **Planning du jour et carnet** : ils ne sortent plus de leurs leçons. Si une règle bloque, la séance finit plus tôt avec un message. Un retour à une leçon de base reste possible et dit pourquoi.
 - **Écran figé** (trouvé en corrigeant) : une question pouvait mettre 2 à 7 secondes à arriver sur l'ordinateur de test, surtout en vocabulaire. Le pire cas mesuré est maintenant d'environ 0,3 seconde. La comparaison des phrases a été accélérée dans `correction.js` ; 60 000 distances et 2 211 corrections donnent exactement les mêmes résultats qu'avant.
@@ -45,25 +45,16 @@ Les tests sont dans `tests/revue-13.test.mjs`, et dans la partie 7 de `tests/int
 
 Le suivi réunit les réponses de plusieurs appareils. Une réponse écrite ne change donc plus jamais.
 
-- Presque toutes s'écrivent tout de suite. Seule exception : une traduction libre refusée, tant que la personne peut encore toucher « J'avais le même sens ». La réponse attend alors sa décision, notée sur l'appareil.
-- **Décidée** : une ligne `^`, jugée par la personne, sans erreur au carnet.
-- **Pas décidée** : une ligne d'échec. Elle s'écrit quand on continue, quitte, change de compte, recharge, ferme l'app ou passe à une autre app. Au retour, le bouton a disparu puisque c'est décidé.
-- La ligne porte le jour et l'heure de la réponse, même décidée après minuit.
+- Elle s'écrit dès qu'elle est donnée, avec son jour et son heure. Fermer l'app juste après n'y change rien.
 - Le format est exactement celui de la version en ligne : `suivi.js` ne change que d'une ligne d'affichage (le détail d'une confusion corrigée) et reçoit `planSemaine`.
 
-**App fermée ou tuée pendant l'attente.** WebKit, le moteur de Safari, prévient l'app qu'elle se ferme mais peut jeter ce qu'elle écrit à ce moment-là, sans erreur (mesuré sur GitHub ; Chromium garde tout). L'app ne dépend donc plus de la fermeture :
-
-- La réponse est notée sur l'appareil dès qu'elle est donnée (`wah-attente…`, dans `memoire.js`), avec ses lignes déjà prêtes, son heure et la remise à zéro en vigueur. Cette note n'est jamais synchronisée et ne change pas le format des sauvegardes.
-- **Une seule décision par note, sans verrou.** La personne a deux minutes pour toucher « J'avais le même sens » ; ensuite le bouton disparaît et la réponse compte comme un échec. Un autre onglet, ou l'app rouverte, ne range la note qu'après trois minutes. Même appareil, même horloge : les deux ne peuvent pas agir en même temps. Écrire l'échec deux fois ne risque rien, ce sont exactement les mêmes lignes.
-- Pas de verrou pour cela : sous WebKit, la page d'un onglet fermé peut garder les siens et répondre encore (mesuré aussi).
-- La note n'est enlevée que si l'écriture a réussi. Si la décision ne peut pas être notée (stockage plein), la réponse reste un échec.
-- Jusqu'à ce que la note soit rangée, un autre téléphone ne voit pas encore cette réponse.
+**Le bouton « J'avais le même sens » est retiré, au moins pour cette version** (décision de Zakaria et de ChatGPT, 29 décembre). Il fallait soit réécrire une réponse déjà partie sur d'autres appareils, soit la garder en attente ; les deux compliquaient trop la sauvegarde pour ce qu'il apporte. Une traduction libre refusée compte donc comme un échec. L'explication, la réécriture, les variantes acceptées et « Chez nous, on le dit comme je l'ai écrit » restent. `rejuger` existe toujours dans le moteur, mais aucun écran ne l'appelle.
 
 ### « Tout effacer » pendant une séance
 
-Une séance et ses notes appartiennent à la progression où elles ont commencé. Si elle est effacée depuis un autre onglet ou un autre appareil, la séance se ferme avec un message. Ni ses réponses, ni ses points, ni une note retrouvée plus tard n'entrent dans la nouvelle progression.
+Une séance appartient à la progression où elle a commencé. Si elle est effacée depuis un autre onglet ou un autre appareil, la séance se ferme avec un message. Ni ses réponses ni ses points n'entrent dans la nouvelle progression.
 
-Vérifié par `tests/revue-13.test.mjs` (même milliseconde, minuit, 300 mélanges avec le vrai suivi en ligne, gardé dans `tests/en-ligne/`), par `npm run integration` (onze façons de décider ou de partir, dont une app dont les dernières écritures sont jetées, et « Tout effacer » pendant une séance de quatre façons) et par `npm run mise-a-jour` (ancien et nouvel onglet ouverts ensemble).
+Vérifié par `tests/revue-13.test.mjs` (même milliseconde, minuit, 300 mélanges avec le vrai suivi en ligne, gardé dans `tests/en-ligne/`), par `npm run integration` (neuf façons de partir après une réponse, et quatre façons de tout effacer pendant une séance) et par `npm run mise-a-jour` (ancien et nouvel onglet ouverts ensemble).
 
 ## Ce qui remplace quoi
 
@@ -73,8 +64,8 @@ Vérifié par `tests/revue-13.test.mjs` (même milliseconde, minuit, 300 mélang
 
 ## Tests
 
-- `npm test` : 279 tests, dont 10 d'intégration (`tests/integration.test.mjs`) et 22 pour les revues (`tests/revue-13.test.mjs`).
-- `npm run integration` : dans un vrai navigateur, trois élèves virtuels (débutant, intermédiaire, avancé) passent le test puis font trois jours de séances. Puis : erreur qui revient, doubles appuis, sans parler, hors ligne, deux comptes sur deux onglets, onze façons de décider ou de partir après « J'avais le même sens », son coupé.
+- `npm test` : 269 tests, dont 10 d'intégration (`tests/integration.test.mjs`) et 17 pour les revues (`tests/revue-13.test.mjs`).
+- `npm run integration` : dans un vrai navigateur, trois élèves virtuels (débutant, intermédiaire, avancé) passent le test puis font trois jours de séances. Puis : erreur qui revient, doubles appuis, sans parler, hors ligne, deux comptes sur deux onglets, neuf façons de partir après une réponse, tout effacer pendant une séance, son coupé.
 - `parcours`, `methode`, `epreuves`, `silencieux`, `positionnement` et `mise-a-jour` passent aussi.
 - GitHub lance l'intégration avec Chromium et avec WebKit, le moteur de Safari.
 

@@ -28,24 +28,5 @@ const creer=({stockage,verrous=null,merge,id=neuf,heure=Date.now})=>{
   effacer(p){for(const k of cles(p))stockage.removeItem(k)},
   concerne:k=>k==P||!!k?.startsWith(P+'#'),
   get id(){return app}}};
-// Une réponse pas encore décidée, gardée sur l'appareil dès qu'elle est donnée : Safari peut jeter ce qu'une page écrit en se fermant.
-// Une note par réponse (« wah-attente#onglet.n » : ses lignes f, la remise à zéro r et l'heure t de la réponse), jamais synchronisée.
-// Une seule décision par note, sans verrou (WebKit peut garder celui d'un onglet fermé) : la personne a LIMITE pour décider dans son onglet,
-// un autre onglet ne range la note qu'après LIMITE + MARGE. Même appareil, même horloge : jamais les deux à la fois.
-// Écrire l'échec deux fois ne risque rien : ce sont exactement les mêmes lignes
-const LIMITE=12e4,MARGE=6e4;
-const attente=({stockage,id=neuf,heure=Date.now})=>{const A='wah-attente',nom=id();let k='',n=0;
- const lis=x=>{try{return JSON.parse(stockage.getItem(x))}catch(e){return null}},mets=v=>{try{stockage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
- const cles=p=>{const l=[];for(let i=0;i<stockage.length;i++){const x=stockage.key(i);if(x?.startsWith(A+p+'#'))l.push(x)}return l};
- return{
-  poser(p,v){k=`${A}${p}#${nom}.${++n}`;return mets(v)},
-  la(){const v=k&&lis(k);return!!v&&heure()-v.t<LIMITE}, // encore à décider ici
-  changer:v=>mets(v), // la décision, à la place de l'échec
-  oter(){try{if(k)stockage.removeItem(k)}catch(e){}},
-  reste(){try{return!!k&&stockage.getItem(k)!=null}catch(e){return false}},
-  effacer(p){for(const x of cles(p))stockage.removeItem(x)},
-  // ranger(note) rend true quand on n'en a plus besoin. Rend le temps avant la prochaine note à ranger, 0 s'il n'y en a pas
-  reprendre(p,ranger){let d=0;for(const x of cles(p))if(x!=k){const v=lis(x);if(!v?.f)continue;const q=v.t+LIMITE+MARGE-heure();if(q>0)d=d?Math.min(d,q):q;else if(ranger(v))stockage.removeItem(x)}return d},
-  concerne:x=>!!k&&x==k}};
-return{creer,attente,LIMITE,MARGE}})();
+return{creer}})();
 if(typeof module!='undefined')module.exports=WahMemoire;
