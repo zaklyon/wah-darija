@@ -6,8 +6,9 @@ const M={pere:'Le père',mere:'La mère',fils:'Le fils',fille:'La fille','grand-
 const elements=id=>id.split(':'),nom=id=>{const [f,m]=elements(id);return M[m]+' · '+F[f][0]};
 const e=(tag,texte,classe)=>{const a=document.createElement(tag);if(texte!=null)a.textContent=texte;if(classe)a.className=classe;return a};
 const engine=typeof WahFamilles==='undefined'?null:WahFamilles;
-if(!engine||!engine.nouvelle||!engine.vue){$('disponibilite').textContent='Avant-première : le moteur du jeu est encore en cours de développement.';return}
-let table=null,mode='ia',timer=0,generation=0;
+if(!engine||!engine.nouvelle||!engine.vue||typeof WahFamillesIA==='undefined'){$('disponibilite').textContent='Avant-première : le moteur du jeu est encore en cours de développement.';return}
+let table=null,mode='ia',niveau='normal',timer=0,generation=0;
+const niveaux={facile:'Facile',normal:'Normal',expert:'Expert'};
 const nomJ=(j)=>mode==='ia'?(j===0?'Toi':'IA'):'Joueur '+(j+1);
 const options=(select,values,label)=>{select.replaceChildren(...values.map(x=>{const o=e('option',label(x));o.value=x;return o}))};
 function annonce(v){if(v.termine)return 'Partie terminée.';const d=v.dernier;if(!d)return v.ia?'Au tour de l’IA.':'À toi de jouer.';
@@ -29,10 +30,10 @@ function affiche(){if(!table)return;const v=table.vue();
  clearTimeout(timer);
  if(v.ia){const g=generation;timer=setTimeout(()=>{if(g===generation&&table&&table.tourIA())affiche()},900)}
 }
-function debut(m){clearTimeout(timer);generation++;mode=m;table=WahTableFamilles.creer(engine,{mode,graine:Math.floor(Math.random()*4294967296)});$('accueil').hidden=true;$('partie').hidden=false;affiche()}
+function debut(m){clearTimeout(timer);generation++;mode=m;table=WahTableFamilles.creer(engine,{mode,niveau,graine:Math.floor(Math.random()*4294967296)});$('titre-partie').textContent=mode==='ia'?'Contre l’IA · '+niveaux[niveau]:'À deux';$('accueil').hidden=true;$('partie').hidden=false;affiche()}
 $('solo').disabled=$('duo').disabled=false;
 $('disponibilite').textContent='Prototype : pratique orale libre, sans note de prononciation ni point de cours.';
-$('solo').onclick=()=>debut('ia');$('duo').onclick=()=>debut('local');$('rejouer').onclick=()=>debut(mode);
+$('solo').onclick=()=>{niveau=$('niveau').value;debut('ia')};$('duo').onclick=()=>debut('local');$('rejouer').onclick=()=>debut(mode);
 $('quitte').onclick=()=>{if(!table)return;clearTimeout(timer);generation++;table=null;$('partie').hidden=true;$('accueil').hidden=false;$('main').replaceChildren();$('famille').replaceChildren();$('membre').replaceChildren();$('phrase').hidden=true};
 $('pret').onclick=()=>{if(table?.pret())affiche()};
 $('famille').onchange=()=>{if(table)remplirMembres(table.vue())};

@@ -6,7 +6,7 @@ import {chromium,webkit} from 'playwright';
 import M from '../../familles.js';
 
 const root=new URL('../../',import.meta.url);
-const fichiers=new Set(['familles.js','games/familles.html','games/familles.css','games/table-familles.js','games/familles-interface.js']);
+const fichiers=new Set(['familles.js','familles-ia.js','games/familles.html','games/familles.css','games/table-familles.js','games/familles-interface.js']);
 const types={js:'text/javascript',html:'text/html',css:'text/css'};
 const srv=http.createServer(async(req,res)=>{
  const p=new URL(req.url,'http://localhost').pathname.slice(1);
@@ -65,10 +65,10 @@ try{
   });
   assert.ok(resultat.fini,JSON.stringify(resultat));assert.equal(resultat.score.reduce((a,b)=>a+b,0),7);assert.equal(resultat.cartes,0);
   await p.click('#rejouer');assert.deepEqual(await bilan(p),['0 / 7','0 / 7']);
-  await p.click('#quitte');await p.click('#solo');await choix(p,rate);await p.click('#confirmer');
+  await p.click('#quitte');await p.selectOption('#niveau','expert');await p.click('#solo');assert.match(await p.locator('#titre-partie').innerText(),/Expert/);await choix(p,rate);await p.click('#confirmer');
   assert.match(await p.locator('#statut').innerText(),/tour de l’IA/);assert.equal(await p.locator('#demande').isVisible(),false);
   await p.waitForFunction(()=>document.querySelector('#statut').textContent.startsWith('IA demande'));
-  await p.click('#quitte');await p.click('#solo');await choix(p,rate);await p.click('#confirmer');
+  await p.click('#quitte');await p.selectOption('#niveau','facile');await p.click('#solo');assert.match(await p.locator('#titre-partie').innerText(),/Facile/);await choix(p,rate);await p.click('#confirmer');
   // Quitter pendant le délai de l'IA et démarrer une autre partie ne doit pas déclencher un ancien tour.
   await p.click('#quitte');await p.click('#duo');const texte=await p.locator('#statut').innerText();
   await p.waitForTimeout(1100);assert.equal(await p.locator('#statut').innerText(),texte);

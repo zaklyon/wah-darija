@@ -1,46 +1,21 @@
-// Wah Games : stratégie choisie à partir de la seule vue publique.
-// Ne jamais recevoir l'état de la partie, la pioche ou la main adverse.
 const WahFamillesIA=(()=>{
  const F=typeof module==='undefined'?WahFamilles:require('./familles.js');
- const choisir=(vue,{niveau='normal',historique=[],hasard=Math.random}={})=>{
-  if(vue.termine||vue.tour!==vue.joueur||!vue.main.length)return null;
-  const fam=c=>c.split(':')[0];
-  const legal=F.CARTES.filter(c=>vue.main.some(x=>fam(x)===fam(c))&&!vue.main.includes(c)&&!vue.gagnees.flat().includes(fam(c)));
-  if(!legal.length)return null;
-  const score=(c)=>{
-   const f=fam(c);
-   const count=vue.main.filter(x=>fam(x)===f).length;
-   let oppAcq=0,oppReq=0;
-   if(niveau==='expert'){
-    const h=Array.isArray(historique)?historique:[];
-    if(vue.dernier&&h[h.length-1]!==vue.dernier)h.push(vue.dernier);
-    let lastOppReq=null;
-    for(let i=h.length-1;i>=0;i--){
-     const e=h[i];
-     if(!e||typeof e!=='object'||(e.joueur!==0&&e.joueur!==1)||!F.CARTES.includes(e.carte))continue;
-     if(e.resultat==='recu'||e.resultat==='pioche-cible'){
-      if(e.carte===c)oppAcq=e.joueur;
-     }
-     if(e.joueur!==vue.joueur&&lastOppReq===null)lastOppReq=fam(e.carte);
-    }
-    if(lastOppReq===fam(c))oppReq=1;
-   }
-   return[niveau==='expert'?oppAcq:0,count,niveau==='expert'?oppReq:0];
-  };
-  const maxScore=niveau==='facile'?0:Math.max(...legal.map(c=>score(c)[1]));
-  const cands=legal.filter(c=>{
-   if(niveau==='facile')return true;
-   const s=score(c);
-   if(s[1]!==maxScore)return false;
-   if(niveau==='expert'){
-    const maxOpp=Math.max(...legal.filter(x=>score(x)[1]===maxScore).map(x=>score(x)[0]));
-    if(s[0]!==maxOpp)return false;
-    const maxReq=Math.max(...legal.filter(x=>score(x)[1]===maxScore&&score(x)[0]===maxOpp).map(x=>score(x)[2]));
-    if(s[2]!==maxReq)return false;
-   }
-   return true;
-  });
-  return cands[Math.floor(hasard()*cands.length)];
+ const fam=c=>c.split(':')[0];
+ const choisir=(v,{niveau='normal',historique=[],hasard=Math.random}={})=>{
+  if(v.termine||v.joueur!==v.tour||!v.main.length)return null;
+  const n=new Map();for(const c of v.main)n.set(fam(c),(n.get(fam(c))||0)+1);
+  const c=F.CARTES.filter(c=>n.has(fam(c))&&!v.main.includes(c)&&!v.gagnees.flat().includes(fam(c)));
+  if(!c.length)return null;
+  const tire=a=>a[Math.floor(hasard()*a.length)];
+  if(niveau==='facile')return tire(c);
+  const connu=new Map();let demande=null;
+  if(niveau==='expert')for(const e of [...(Array.isArray(historique)?historique:[]),v.dernier]){
+   if(!e||![0,1].includes(e.joueur)||!F.CARTES.includes(e.carte)||!['recu','pioche-cible','pioche-autre','sans-pioche'].includes(e.resultat))continue;
+   if(e.resultat==='recu'||e.resultat==='pioche-cible')connu.set(e.carte,e.joueur);
+   if(e.joueur!==v.joueur)demande=fam(e.carte);
+  }
+  const score=x=>100*(connu.get(x)===1-v.joueur?1:0)+10*n.get(fam(x))+(demande===fam(x)?1:0);
+  const max=Math.max(...c.map(score));return tire(c.filter(x=>score(x)===max));
  };
  return{choisir};
 })();

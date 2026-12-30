@@ -105,3 +105,39 @@ GitHub Actions sur Chromium et WebKit dans un workflow indépendant.
 Le téléphone réel, les modèles linguistiques et la validation native restent
 à faire. La page est un prototype non intégré à l'accueil ; ne pas fusionner
 cette branche seule en tant qu'activité pédagogique définitive.
+
+### Deuxième mission Monstro : adversaire tactique
+
+ZIP `MONSTRO-DEV-KIT-RESULTATS-20261230-011849.zip`, mission
+`wah-familles-ia`. Qwen3.8:27b, 58/66 couches GPU, 13,936 Gio VRAM.
+Durée totale 3 min 48 ; 2/12 au départ, deux propositions invalides rejetées,
+9/12 à la troisième tentative. Tests et moteur de départ vérifiés octet par
+octet ; reproduction indépendante des trois échecs. Le candidat modifiait
+l'historique fourni, utilisait le numéro du joueur comme score au lieu de
+la possession adverse et privilégiait la famille la plus remplie avant la
+carte dont le propriétaire est connu. En parcourant l'historique à l'envers,
+il écrasait également les gains récents par des gains anciens.
+
+Correction : parcours chronologique unique, sans mutation ; comparaison
+dans l'ordre propriétaire adverse connu, famille proche d'être complète, puis
+dernière demande adverse valide. Les deux joueurs sont traités symétriquement,
+et chaque égalité est départagée par le hasard injecté. Le niveau facile
+choisit uniformément parmi les cartes légales, le normal complète ses
+familles, l'expert se sert également des événements publics. Le joueur choisit
+son niveau avant une partie solo ; une nouvelle partie ne conserve pas
+l'historique. Aucun modèle génératif n'est requis pour jouer : l'IA tourne
+entièrement dans le navigateur, sans réseau ni GPU.
+
+Les tests originaux (12) restent inchangés. Ils réussissent après correction,
+plus deux régressions et une vérification de l'intégration des trois niveaux
+dans la table. Le total est de 39 tests réussis, avec 123 parties complètes
+simulées par les tests. La suite navigateur a été étendue aux choix expert et
+facile ; les résultats du nouveau code sur GitHub restent à vérifier.
+
+Mesure exploratoire reproductible : `node games/tests/simule-familles-ia.mjs`.
+900 parties (150 distributions par confrontation, places inversées) ;
+aucune partie bloquée. Normal contre facile : 164/300 ; expert contre
+facile : 177/300 ; expert contre normal : 154/300. L'avantage expert/normal
+est faible, donc ne pas annoncer un mode expert imbattable ni un gain
+d'apprentissage démontré. Il faudra mesurer avec des joueurs humains et
+ajuster la difficulté après retour d'usage.

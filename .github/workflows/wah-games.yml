@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'familles.js'
+      - 'familles-ia.js'
       - 'games/**'
       - 'tests/familles*.test.mjs'
       - '.github/workflows/wah-games.yml'
@@ -10,6 +11,7 @@ on:
     branches: [main]
     paths:
       - 'familles.js'
+      - 'familles-ia.js'
       - 'games/**'
       - 'tests/familles*.test.mjs'
       - '.github/workflows/wah-games.yml'
@@ -28,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm}
       - run: npm ci
-      - run: node --test tests/familles.test.mjs tests/familles-revue.test.mjs games/tests/table-familles.test.mjs
+      - run: node --test tests/familles.test.mjs tests/familles-revue.test.mjs tests/familles-ia.test.mjs tests/familles-ia-revue.test.mjs games/tests/table-familles.test.mjs
       - run: npx playwright install --with-deps ${{ matrix.navigateur }}
       - run: node games/tests/familles-navigateur.mjs
         env:
