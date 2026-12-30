@@ -34,6 +34,22 @@ Oran et Mostaganem sont proches, mais une forme d'Oran n'est pas une preuve pour
 | Verbes en -a | nebdaw, na3tou, nechrou, neqrou, tensay, yensou | Formes relevées, pas uniformisées de force |
 | Négation | ma … ch | |
 
+## Variantes données par une locutrice de Mostaganem
+
+Attestées par **une seule personne**, le 30 décembre 2026. Elles sont acceptées quand le sens est exactement celui-là ; elles ne remplacent aucun modèle et n'ont pas encore de voix. Deux autres avis sont à recueillir, sur des phrases entières, sans montrer les réponses.
+
+| Variante | Forme du cours | Où elle est acceptée | Où elle ne l'est pas |
+| --- | --- | --- | --- |
+| qare3ni | stennani | « Attends-moi » | les autres personnes, sauf qare3tek déjà accepté |
+| mertou | martah | expliquée dans le cours sur lli et au glossaire : aucun exercice ne demande « sa femme » | les autres possessifs gardent -ah |
+| el-7emma | es-sekhana | la fièvre | « il fait chaud » |
+| la chaîne | es-saf | la file d'attente. L'accord de l'adjectif n'est pas connu : twil et twila passent, aucun n'est enseigné | |
+| yak ? | yakhi ? | en fin de phrase, « …, non ? » | au début, pour s'étonner |
+| kbir 3liya | kber menni | expliquée dans le cours sur la comparaison : aucun exercice ne demande « mon frère est plus âgé que moi » | kbir mennek, kbira 3liya, kbir 3lik |
+| koun 3andi | loukan 3andi | « si j'avais… », imaginé | une condition possible, qui garde ila ; les autres personnes |
+
+Aucune règle générale de remplacement : chaque variante est écrite dans l'exercice concerné. Tests : `tests/variantes-mosta.test.mjs`.
+
 ## Ce qui n'est pas « marocain »
 
 Beaucoup de mots existent des deux côtés de la frontière : bezzaf, bgha, ghadi, kayen, chouiya. Le correcteur ne les signale jamais.

@@ -1,5 +1,6 @@
 // Vocabulaire par situation. Chaque mot est donné dans une phrase entière, et c'est la phrase qu'on travaille.
-//   mots : [darija, arabe, français, phrase en darija, phrase en arabe, phrase en français, autres formes acceptées du mot]
+//   mots : [darija, arabe, français, phrase en darija, phrase en arabe, phrase en français, autres formes acceptées du mot, autres formes acceptées de la phrase]
+//   La dernière case sert quand une variante n'est juste que dans cette phrase : el-7emma pour la fièvre, jamais pour la chaleur
 // Contenu rédigé pour le cours, à faire relire : aucune phrase n'est un enregistrement de locuteur.
 const THEMES=[
 {id:'v-famille',e:0,t:'La famille',but:'Parler des tiens, des cousins, d’un mariage.',mots:[
@@ -82,7 +83,7 @@ const THEMES=[
  ['temma','تمّا','là-bas','Ch7al hadi w nta tekhdem temma?','شحال هادي و نتَ تخدم تمّا؟','Depuis combien de temps tu travailles là-bas ?']]},
 {id:'v-sante',e:3,t:'La santé',but:'Dire où tu as mal et prendre des nouvelles.',mots:[
  ['snani','سنّاني','mes dents','Snani youja3ouni','سنّاني يوجعوني','J’ai mal aux dents'],
- ['es-sekhana','السخانة','la fièvre, la chaleur','Weldi 3andah es-sekhana','ولدي عندَه السخانة','Mon fils a de la fièvre'],
+ ['es-sekhana','السخانة','la fièvre, la chaleur','Weldi 3andah es-sekhana','ولدي عندَه السخانة','Mon fils a de la fièvre','','Weldi 3andah el-7emma'],
  ['el-farmasi','الفارماسي','la pharmacie','Win kayna farmasi hna?','وين كاينة فارماسي هنا؟','Où y a-t-il une pharmacie ici ?','la pharmacie|el-pharmacie'],
  ['bra','برا','il est guéri','El-7amdoullah, bouya bra','الحمد لله، بويا برا','Dieu merci, mon père est guéri'],
  ['te7t','طحت','je suis tombé','Te7t f ed-droudj w yeddi touja3ni','طحت في الدروج و يدّي توجعني','Je suis tombé dans les escaliers et j’ai mal à la main'],
@@ -122,7 +123,7 @@ const THEMES=[
 {id:'v-amis',e:4,t:'Entre amis',but:'Proposer, refuser, rire.',mots:[
  ['f blasti','في بلاصتي','à ma place','Loukan nta f blasti, wach tdir?','لوكان نتَ في بلاصتي، واش تدير؟','Si tu étais à ma place, que ferais-tu ?'],
  ['nekkhorjou','نخرجو','nous sortons','Nekkhorjou had el-lila?','نخرجو هاد الليلة؟','On sort ce soir ?'],
- ['stennani','ستنّاني','attends-moi','Stennani goddam el-qahwa','ستنّاني ڨدّام القهوة','Attends-moi devant le café'],
+ ['stennani','ستنّاني','attends-moi','Stennani goddam el-qahwa','ستنّاني ڨدّام القهوة','Attends-moi devant le café','qare3ni','Qare3ni goddam el-qahwa'],
  ['b3et','بعت','envoie','B3et li message ki tewsel','بعت لي ميساج كي توصل','Envoie-moi un message quand tu arrives'],
  ['3ayyet','عيّط','appelle','3ayyet li ghedwa le7chiya','عيّط لي غدوة لحشيّة','Appelle-moi demain soir'],
  ['ma 3andich','ما عنديش','je n’ai pas','Ma 3andich el-waqt el-youm','ما عنديش الوقت اليوم','Je n’ai pas le temps aujourd’hui'],
@@ -133,7 +134,7 @@ const THEMES=[
  ['koulna','كلّنا','nous tous','Koulna ghadi ndjou','كلّنا غادي نجو','Nous allons tous venir'],
  ['ghir hak','غير هاك','comme ça, sans raison','Ghir hak, ma 3andi ma ndir','غير هاك، ما عندي ما ندير','Comme ça, je n’ai rien à faire']]},
 {id:'v-expressions',e:5,t:'Les mots qui font naturel',but:'Glisser les petits mots que tout le monde emploie.',mots:[
- ['yakhi','ياخي','n’est-ce pas','Yakhi golt lek?','ياخي ڨلت لك؟','Je te l’avais dit, non ?'],
+ ['yakhi','ياخي','n’est-ce pas','Yakhi golt lek?','ياخي ڨلت لك؟','Je te l’avais dit, non ?','yak','Golt lek, yak?'],
  ['aya','أيّا','allez','Aya, nrou7ou','أيّا، نروحو','Allez, on y va'],
  ['ki el-3ada','كي العادة','comme d’habitude','Rak m3ettel ki el-3ada','راك معطّل كي العادة','Tu es en retard comme d’habitude'],
  ['bark','برك','seulement, c’est tout','Bghit nchoufek bark','بغيت نشوفك برك','Je veux te voir, c’est tout'],
@@ -151,7 +152,7 @@ const THEMES=[
  ['ramdan','رمضان','le ramadan','F ramdan nessehrou m3a el-3ayla','في رمضان نسهرو مع العايلة','Pendant le ramadan, on veille en famille'],
  ['el-3id','العيد','l’Aïd','Nhar el-3id nzourou 7anna','نهار العيد نزورو حنّا','Le jour de l’Aïd, nous rendons visite à ma grand-mère'],
  ['el-baladiya','البلديّة','la mairie','Lazem trou7 lel-baladiya es-sba7','لازم تروح للبلديّة الصباح','Tu dois aller à la mairie le matin'],
- ['es-saf','الصفّ','la file d’attente','Es-saf twil, lazem testenna','الصفّ طويل، لازم تستنّى','La file est longue, il faut attendre'],
+ ['es-saf','الصفّ','la file d’attente','Es-saf twil, lazem testenna','الصفّ طويل، لازم تستنّى','La file est longue, il faut attendre','la chaîne','La chaîne twila, lazem testenna|La chaîne twil, lazem testenna'],
  ['el-passeport','الباسبور','le passeport','Nsit el-passeport f Fransa','نسيت الباسبور في فرانسا','J’ai oublié le passeport en France'],
  ['el-ghorba','الغربة','l’exil, la vie loin du pays','El-ghorba s3iba, bessa7 ma kanch khedma hna','الغربة صعيبة، بصّح ما كانش خدمة هنا','L’exil est dur, mais il n’y a pas de travail ici'],
  ['el-blad','البلاد','le pays','Koul sif nrou7ou lel-blad','كلّ صيف نروحو للبلاد','Chaque été nous allons au pays'],
