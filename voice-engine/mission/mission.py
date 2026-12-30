@@ -28,6 +28,8 @@ def etapes(o):
      ('stabilite','carte',[os.path.join(VE,'stabilite.py'),s],['carte','supertonic'],3600),
      ('page','ecoute',[m('page_ecoute.py'),d,s,os.path.join(D,'page')]+PAGE,['env-ecoute','supertonic'],600)]
 
+# Les paquets d'AMD, de VoxCPM et de F5-TTS ont été vérifiés pour ces trois versions
+def python_convient(v):return(3,11)<=tuple(v[:2])<=(3,13)
 def python(D,e):return os.path.join(D,'environnements',e,*(('Scripts','python.exe') if os.name=='nt' else ('bin','python')))
 def environnement(D,carte):
     e={k:v for k,v in os.environ.items() if not k.startswith(('MODELE_','AZURE','PIP_','PYTHONPATH','PYTHONHOME'))}
@@ -96,7 +98,7 @@ def main(a=None):
     if not o.dossier:p.error('--dossier est obligatoire')
     o.dossier=D=os.path.abspath(o.dossier)
     if os.path.commonprefix([os.path.normcase(D)+os.sep,os.path.normcase(RACINE)+os.sep])==os.path.normcase(RACINE)+os.sep:sys.exit('Choisir un dossier hors du dépôt : ni sons ni modèles dedans.')
-    if not(3,11)<=sys.version_info[:2]<=(3,13):sys.exit('Python 3.11, 3.12 ou 3.13 est nécessaire.')
+    if not python_convient(sys.version_info):sys.exit('Python 3.11, 3.12 ou 3.13 est nécessaire.')
     os.makedirs(D,exist_ok=True)
     if not os.path.isdir(os.path.join(D,'environnements','carte')) and shutil.disk_usage(D).free<LIBRE*2**30:sys.exit(f'Moins de {LIBRE} Go libres : choisir un autre disque.')
     P=lire(os.path.join(VE,'phrases.json'));ecrire(os.path.join(D,'demandes.json'),[x for x in P if x['id'] in('N3','K2')] if o.court else P)
