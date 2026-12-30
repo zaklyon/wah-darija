@@ -1,0 +1,41 @@
+name: Wah Dialogues
+on:
+  pull_request:
+    paths:
+      - 'dialogues/**'
+      - 'tests/dialogues-interactifs.test.mjs'
+      - 'conversations.js'
+      - 'epreuves-contenu.js'
+      - 'voix-methode.js'
+      - 'cours.js'
+      - '.github/workflows/wah-dialogues.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'dialogues/**'
+      - 'tests/dialogues-interactifs.test.mjs'
+      - 'conversations.js'
+      - 'epreuves-contenu.js'
+      - 'voix-methode.js'
+      - 'cours.js'
+      - '.github/workflows/wah-dialogues.yml'
+permissions:
+  contents: read
+jobs:
+  dialogues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        navigateur: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: node --test tests/dialogues-interactifs.test.mjs
+      - run: npx playwright install --with-deps ${{ matrix.navigateur }}
+      - run: node dialogues/navigateur.mjs
+        env:
+          NAVIGATEUR: ${{ matrix.navigateur }}

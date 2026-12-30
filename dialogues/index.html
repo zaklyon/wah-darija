@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07484c"><title>Wah · Conversations libres</title>
+<link rel="stylesheet" href="dialogues.css">
+<script src="../conversations.js" defer></script><script src="../epreuves-contenu.js" defer></script><script src="../cours.js" defer></script><script src="../voix-methode.js" defer></script><script src="contenu.js" defer></script><script src="moteur.js" defer></script><script src="interface.js" defer></script>
+</head><body>
+<header><a href="../index.html">‹ Wah Darija</a><strong>Conversations</strong></header>
+<main>
+<section id="accueil">
+ <h1>À toi de parler.</h1>
+ <p class="lead">Dis ta phrase à voix haute, puis écris-la en darija. La suite change selon ta réponse.</p>
+ <fieldset class="modes"><legend>Accompagnement</legend><label><input type="radio" name="mode" value="guide" checked><span><b>Guidé</b><small>La traduction reste visible.</small></span></label><label><input type="radio" name="mode" value="immersion"><span><b>Immersion</b><small>Demande de l’aide si nécessaire.</small></span></label></fieldset>
+ <div id="catalogue" class="catalogue"></div>
+ <p id="statut-accueil" role="status" class="muted">Les échanges ne sont pas enregistrés. La prononciation n’est pas évaluée.</p>
+</section>
+<section id="partie" hidden>
+ <div class="topline"><button id="quitte" class="secondary">‹ Situations</button><span id="mode-actif"></span></div>
+ <h1 id="titre" tabindex="-1"></h1>
+ <p class="muted" id="mission"></p>
+ <div class="fiche"><h2>Ta situation</h2><dl id="faits"></dl></div>
+ <div id="journal" class="journal" aria-label="Échanges précédents"></div>
+ <section id="tour" class="tour" aria-labelledby="interlocuteur">
+  <div class="person"><span class="avatar" id="initiale" aria-hidden="true"></span><h2 id="interlocuteur"></h2><button id="audio" class="secondary" hidden>Écouter</button></div>
+  <div id="replique" class="dz"></div><div id="replique-ar" lang="ar" dir="rtl" class="ar"></div>
+  <p id="traduction" hidden></p><button id="voir-traduction" class="text-btn" hidden>Voir la traduction</button>
+  <p id="audio-retour" class="muted" role="status"></p>
+  <div class="reponse">
+   <h2>Ta réponse</h2><p id="consigne"></p>
+   <form id="formulaire"><label class="sr" for="reponse">Écris ta réponse en darija</label><textarea id="reponse" rows="2" maxlength="180" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Écris en darija…"></textarea><button type="submit" class="principal" id="envoyer">Envoyer</button></form>
+   <p id="retour" role="status" aria-live="polite"></p>
+   <div class="aides"><button class="text-btn" id="indice">Un indice</button><button class="text-btn" id="modeles">Voir les modèles</button></div>
+   <p id="indice-texte" hidden></p><div id="liste-modeles" hidden></div>
+  </div>
+ </section>
+ <section id="fin" hidden><h2 id="fin-titre" tabindex="-1"></h2><p id="fin-texte"></p><div id="bilan"></div><button id="rejouer" class="principal">Essayer un autre chemin</button></section>
+</section>
+</main></body></html>
