@@ -2,7 +2,7 @@
 
 Réponses au jeu « Chez toi, on dit comment ? », qui demande la forme de la maison sans dire laquelle le cours enseigne. Les personnes ne sont jamais nommées ici.
 
-**Une seule réponse à ce jour.** Elle confirme des formes, elle ne suffit pas à en retirer une. Aucun cours, aucun son et aucun identifiant ne change dans cette PR.
+**Une seule réponse à ce jour.** Elle suffit à ne plus compter ces formes comme fausses, pas à en retirer une autre. Aucun cours, aucun son et aucun identifiant ne change dans cette PR.
 
 ## Locutrice 1, famille de Mostaganem (30 décembre 2026)
 
@@ -38,13 +38,23 @@ Deux sources indépendantes disent la même chose, et le cours en dit une autre.
 | J'ai un frère qui travaille à Oran | 3andi khouya yekhdem f Wahran, sans lli |
 | De rien | bla mziya |
 
-## Proposition
+## Décision du 30 décembre 2026
 
-1. **Accepter dès maintenant** les sept formes de la colonne « Elle dit » dans les réponses parlées et écrites. Une forme entendue à Mostaganem ne doit jamais être comptée fausse.
-2. **Mettre en avant qare3ni, mertou et el-7emma** si une deuxième personne les confirme, et garder les formes actuelles comme variantes.
-3. **Ne rien décider sur les quatre autres** avant trois réponses.
-4. Attendre le choix des voix avant de produire les sons : les formes changées demandent de nouveaux enregistrements.
+ChatGPT a validé les sept formes de la colonne « Elle dit » comme **variantes acceptées, chacune dans son contexte exact**. Elles sont ajoutées par la PR #32.
 
-Fichiers concernés : `guides-relier.js`, `guides-demander.js`, `themes.js`, `conversations.js`, `cours.js`, `ateliers.js`, `games/mot-mystere.js`.
+- « Attesté par une locutrice » ne veut pas dire « usage de Mostaganem » : une personne ne fait pas une majorité.
+- Aucune forme du cours n'est retirée. Les modèles à écouter restent les mêmes.
+- El-7emma vaut pour la fièvre, pas pour la chaleur. Yak vaut en fin de phrase, pas à la place du yakhi étonné. Kbir 3liya ne valide ni kbir mennek, ni kbira 3liya, ni kbir 3lik.
+- Qare3ni, mertou et el-7emma pourront passer devant si une deuxième personne les donne d'elle-même. La convergence avec l'étude est rapportée ici ; ChatGPT n'a pas revérifié l'annexe.
 
-Le banc d'essai des voix (PR #30) contient deux formes différentes des siennes : « kber menni » (C1) et « yakhi » (E3). Cela ne gêne pas la comparaison des moteurs.
+## À recueillir ensuite
+
+Deux autres personnes, séparément, **sans leur montrer ces réponses**, et en phrases entières :
+
+1. La file d'attente est longue. (Quel mot, et quel accord ?)
+2. Ma sœur est plus âgée que moi. Mon frère est plus âgé que toi.
+3. Si tu avais une voiture, tu viendrais ?
+4. Attends-le ! Je t'attends devant le café.
+5. Il fait très chaud aujourd'hui, et mon fils a de la fièvre.
+
+Le banc des voix (PR #30) garde ses 30 phrases, dont deux formes différentes des siennes : « kber menni » (C1) et « yakhi » (E3). D'autres formes iront dans un second banc, avec son propre numéro.
