@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07484c"><title>Mot mystère · Wah Games</title>
+<link rel="stylesheet" href="mot-mystere.css"><script src="../cours.js" defer></script><script src="mot-mystere.js" defer></script><script src="mot-mystere-interface.js" defer></script>
+</head><body><header><a href="../index.html#jeux">‹ Wah Games</a><strong>Mot mystère</strong></header>
+<main>
+<section id="accueil"><h1>Fais deviner le mot.</h1><p>À deux, sur le même appareil. Décris le mot en darija sans le dire, ni employer les mots interdits. Ton partenaire doit le deviner en darija.</p>
+<fieldset><legend>Difficulté</legend><label><input type="radio" name="niveau" value="guide" checked> Guidé : 2 mots interdits, un indice</label><label><input type="radio" name="niveau" value="defi"> Défi : 3 mots interdits, sans indice</label></fieldset>
+<button id="jouer">Jouer 8 manches</button><p class="note">Vous arbitrez ensemble. Aucun micro, aucun point de cours, aucun compte nécessaire.</p></section>
+<section id="tour" hidden><div class="ligne"><span id="compteur"></span><span id="score"></span></div>
+<div id="cache"><h1 id="joueur" tabindex="-1"></h1><p>Passe le téléphone au joueur qui décrit. L’autre ne doit pas regarder.</p><button id="reveler">Voir le mot secret</button></div>
+<div id="carte" hidden><div class="papier"><p class="note">À faire deviner</p><h1 id="mot" tabindex="-1"></h1><p id="ar" lang="ar" dir="rtl"></p><p id="fr"></p><hr><h2>Ne prononce pas</h2><ul id="interdits"></ul><p id="indice" hidden></p></div>
+<p class="note">L’autre joueur dit le mot ? À vous de choisir si la carte est trouvée.</p><div class="ligne actions"><button id="trouve">Trouvé !</button><button id="passe" class="secondaire">Passer</button></div></div>
+</section>
+<section id="fin" hidden><h1 id="resultat" tabindex="-1"></h1><p>Reprenez les mots passés et essayez de les expliquer autrement.</p><ul id="bilan"></ul><button id="rejouer">Nouvelle partie</button></section>
+</main></body></html>

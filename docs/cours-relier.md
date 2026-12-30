@@ -16,7 +16,7 @@ Suite de `docs/cours-demander.md`. Avec `guides-relier.js`, les 46 leçons ont l
 | `v-expressions` | Placer un petit mot au bon endroit | chwiya, chwiya bark | À table chez ta tante |
 | `v-algerie` | Passer d'un temps à l'autre dans une démarche | lazem nrou7, ro7t | Au guichet |
 
-Chaque cours : une situation, quatre exemples comparés, trois étapes, **un dialogue** de six répliques avec une consigne d'écoute, puis **cinq productions libres**. En tout : 131 phrases modèles, 66 répliques, 55 productions, 221 confusions expliquées une par une. Aucun choix à cocher.
+Chaque cours : une situation, quatre exemples comparés, trois étapes, **un dialogue** de six répliques avec une consigne d'écoute, puis **cinq productions libres**. En tout : 131 phrases modèles, 66 répliques, 55 productions, 220 confusions expliquées une par une. Aucun choix à cocher.
 
 - La quatrième production fait réutiliser une étape précédente : passé, imparfait, négation, ordres, possession.
 - La cinquième donne une réplique **en darija, non traduite**. Il faut la comprendre pour répondre.
@@ -57,11 +57,11 @@ Absent d'une étude ne veut pas dire faux. La liste complète est en tête de la
 ## Intégration
 
 - Branché directement : `index.html`, `sw.js`, `package.json`, les deux workflows.
-- Le numéro de cache reste **23**, celui de la PR #19. Si la v23 est mise en ligne avant ces cours, il faudra passer à 24.
+- La PR d’intégration passe au cache **24** et ajoute les jeux et conversations.
 - Le dialogue est ajouté comme quatrième étape : `WahGuidesPasse.deroule()` l'affiche sans modification. Le nom de la personne est devant la transcription, jamais dans le texte arabe, qui sert à retrouver les voix.
 - `tests/guides-navigateur.mjs` vérifiait qu'`objet` n'avait pas de cours guidé. Il vérifie maintenant que les 46 leçons en ont un.
 - Rien ne change dans la synchronisation, les identifiants audio, la progression, `langue.js`, `methode.js` ni `seance.js`.
-- « Quoi de neuf » n'est pas modifié. Proposition : « Les 46 leçons ont leur cours guidé, avec un dialogue pour les onze dernières. »
+- « Quoi de neuf » : annonce v7 avec les cours, jeux et conversations.
 
 Les nouvelles phrases et répliques n'ont pas de voix, comme aux étapes 3 et 4 : le bouton d'écoute n'apparaît que si la voix existe.
 

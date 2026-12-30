@@ -304,3 +304,10 @@ select{font:inherit;color:inherit}
 .guide-comprendre .muet,.guide-etapes .muet{display:none}
 .snd .guide-comprendre .muet,.snd .guide-etapes .muet{display:block;width:44px;flex:none}
 .guide-etapes{overflow-wrap:anywhere;margin:16px 0 24px}
+
+/* Accès aux activités, sans ajouter un sixième onglet à la navigation mobile. */
+.wah-activites{display:grid;gap:12px;margin:18px 0}
+.wah-activites a{display:grid;gap:9px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);text-decoration:none;min-height:44px}
+.wah-activites strong{font-size:19px}.wah-activites span{font-size:14px;color:var(--mute)}
+.wah-activites .wah-action{color:var(--link);font-weight:700}
+.wah-activites a:focus-visible{outline:3px solid var(--link);outline-offset:3px}

@@ -1,0 +1,36 @@
+name: Wah Activités intégrées
+on:
+  pull_request:
+    paths:
+      - 'app.js'
+      - 'index.html'
+      - 'style.css'
+      - 'sw.js'
+      - 'games/**'
+      - 'dialogues/**'
+      - 'cours.js'
+      - 'tests/activites-navigateur.mjs'
+      - 'tests/mot-mystere.test.mjs'
+      - '.github/workflows/wah-activites.yml'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  activites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        navigateur: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: node --test tests/mot-mystere.test.mjs
+      - run: npx playwright install --with-deps ${{ matrix.navigateur }}
+      - run: node tests/activites-navigateur.mjs
+        env:
+          NAVIGATEUR: ${{ matrix.navigateur }}

@@ -60,3 +60,10 @@ test('chargé dans la page : les 46 leçons ont leur cours, et rien d’autre ne
 test('le vrai index charge les quatre séries de cours ; cache et CI comprennent la suite relier',()=>{const html=lis('index.html'),sw=lis('sw.js');
  assert.match(html,/<script src="guides-demander\.js\?v=(\d+)"><\/script><script src="guides-relier\.js\?v=\1"><\/script>/);assert.match(sw,/'guides-demander\.js','guides-relier\.js'/);assert.equal(sw.match(/const C='wah-(\d+)'/)[1],html.match(/guides-relier\.js\?v=(\d+)/)[1]);
  for(const f of['tests','safari'])assert.match(lis('.github/workflows/'+f+'.yml'),/npm run guides:relier/);assert.equal(JSON.parse(lis('package.json')).scripts['guides:relier'],'node tests/guides-relier-navigateur.mjs')});
+test('les pronoms sont expliqués dans le point de vue du locuteur, et lli indéfini reste une variante à valider',()=>{
+ assert.match(R.GUIDES.objet.etapes[1][1],/me voit, je dis -ni.*te voit, je dis -ek/);
+ const exp=Object.fromEntries(R.GUIDES.objet.essais[1][4]);assert.match(exp['ta3refni tekhdem m3aya'],/elle me connaît/);assert.match(exp['na3refha nekhdem m3aha'],/je travaille/);
+ assert.match(Object.fromEntries(R.GUIDES.datif.essais[2][4])['na3tik mefta7 ed-dar'],/je te donne/);
+ assert.ok(C.darija('3andi khouya lli saken f wahran',G.lli.essais[3]).juste);
+ assert.equal(R.GUIDES.lli.surete.find(x=>x[0].includes('sans lli'))[1],'R');
+});

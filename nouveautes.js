@@ -5,6 +5,11 @@
 //   p : [ce que c'est, ce qu'on peut y faire]   ou : où retrouver ce qui a changé de place
 const WahNouveautes=(()=>{
 const LISTE=[
+ {v:7,t:'Parle, apprends et joue en darija',p:[
+  ['46 cours guidés','Les derniers cours pour relier tes phrases, comparer, raconter et discuter.'],
+  ['Conversations libres','Au café, au marché ou entre amis : réponds en darija et la situation change.'],
+  ['Les 7 familles','Demande tes cartes en darija, à deux ou contre l’IA.'],
+  ['Mot mystère','Décris des mots à un proche sans les prononcer. Retrouvez les jeux dans S’entraîner.']]},
  {v:6,t:'Prévoir et demander en darija',p:[
   ['Neuf nouveaux cours','Futur, ordres, interdictions, envies, possession, émotions, santé et argent.'],
   ['À toi de construire','36 phrases à construire avec des explications propres à chaque erreur, sans points.']]},
