@@ -30,11 +30,13 @@ test('voix des cours guidés : une par phrase, au bon palier, sans doublon aille
  const P=new Map(),vu=new Set();
  for(const[ar,,u]of guides()){const i=id(ar),p=P.get(i)||{ar,etapes:new Set()};assert.equal(p.ar,ar,'collision de deux textes arabes : '+i);p.etapes.add(u);P.set(i,p)}
  const g=Object.keys(V).filter(u=>/^g\d$/.test(u)),ailleurs=new Set(fs.readdirSync(new URL('../voix/',import.meta.url)).filter(f=>!/^g\d/.test(f)).flatMap(f=>JSON.parse(fs.readFileSync(new URL('../voix/'+f,import.meta.url),'utf8')).map(x=>x.id)));
- assert.ok(g.length>=5);
+ assert.deepEqual(g.sort(),['g0','g1','g2','g3','g4','g5']);
  for(const u of g)for(const i of V[u].split(' ')){
   assert.ok(P.get(i)?.etapes.has(u),u+' '+i+' : phrase absente de ce palier');
   assert.ok(!ailleurs.has(i),'déjà présente dans une ancienne voix : '+i);
   assert.ok(!vu.has(i),'doublon dans les nouveaux paquets : '+i);vu.add(i);
  }
- assert.ok(vu.size>=343,vu.size+' voix');
+ assert.equal(vu.size,526);
+ // Depuis la fin de la production : aucune phrase d'un cours guidé n'est muette
+ assert.deepEqual([...P].filter(([i])=>!vu.has(i)&&!ailleurs.has(i)).map(([,p])=>p.ar),[]);
 });

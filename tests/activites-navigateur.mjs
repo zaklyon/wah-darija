@@ -71,7 +71,7 @@ try{
   await p.click('nav [data-tab=path]');assert.ok(await p.locator('#t-path').isVisible());
   if(viewport.width===390){
    // Le serveur est toujours coupé ; il faut lire le MP3 exact, pas une voix de secours.
-   const exemples=[['accord','راني عيّان','g0'],['pr-reg','نخدم في الدار','g1'],['pa-reg','كلّ نهار نخدم في السوق','g2'],['fut','كلّ نهار نروح للسوق','g3'],['objet','شفتَه في السوق','g4']];
+   const exemples=[['accord','راني عيّان','g0'],['pr-reg','نخدم في الدار','g1'],['pa-reg','كلّ نهار نخدم في السوق','g2'],['fut','كلّ نهار نروح للسوق','g3'],['objet','شفتَه في السوق','g4'],['v-algerie','الما كان مقطوع البارح','g5']];
    await p.click('nav [data-tab=cours]');
    for(const[id,ar,pack]of exemples){
     const liste=JSON.parse(await fs.readFile(new URL('voix/'+pack+'.json',root),'utf8')),x=liste.find(x=>x.id===cid(ar));
