@@ -5,6 +5,8 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
 import M from '../familles.js';
+import {createHash} from 'node:crypto';
+import {cid} from './cours.mjs';
 const root=new URL('../',import.meta.url),types={js:'text/javascript',html:'text/html',css:'text/css',json:'application/json',woff2:'font/woff2',png:'image/png',webmanifest:'application/manifest+json'};
 let coupe=false;
 const srv=http.createServer(async(q,r)=>{
@@ -26,14 +28,24 @@ try{
  for(const viewport of [{width:320,height:640},{width:390,height:844},{width:1280,height:800}]){
   coupe=false;const c=await nav.newContext({viewport,hasTouch:viewport.width<500}),p=await c.newPage(),erreurs=[],sorties=[];
   p.setDefaultTimeout(20000);p.on('requestfailed',r=>console.log('requête échouée',new URL(r.url()).pathname,r.failure()?.errorText));p.on('framenavigated',f=>{if(f===p.mainFrame())console.log('navigation',f.url())});p.on('pageerror',e=>erreurs.push(String(e)));p.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))sorties.push(r.url())});
-  await p.addInitScript(()=>{if(location.pathname==='/games/familles.html')Math.random=()=>413/4294967296});
+  await p.addInitScript(()=>{
+   if(location.pathname==='/games/familles.html')Math.random=()=>413/4294967296;
+   // Observer la vraie lecture, sans remplacer le son, le fetch ou le décodeur.
+   window.__lecturesGuides=[];const play=HTMLMediaElement.prototype.play;
+   HTMLMediaElement.prototype.play=function(...args){
+    const src=this.src,res=play.apply(this,args);
+    if(src.startsWith('blob:'))res.then(()=>window.__lecturesGuides.push({src,duree:this.duration,ok:true}),e=>window.__lecturesGuides.push({src,ok:false,erreur:String(e)}));
+    return res;
+   };
+  });
   await p.goto(url);await p.waitForSelector('#menus [data-tab=games]');await debord(p);
   // Attendre réellement le cache et son contrôle de la page, jamais seulement le téléchargement du script SW.
   // Ne pas retourner une promesse au prédicat Playwright : une promesse non
   // résolue peut être considérée comme vraie avant l'activation réelle.
   await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:90000});
-  const fichiers=await p.evaluate(async()=>{const noms=await caches.keys(),c=await caches.open('wah-24');return{noms,paths:(await c.keys()).map(x=>new URL(x.url).pathname),controle:navigator.serviceWorker.controller?.scriptURL}});
+  const fichiers=await p.evaluate(async()=>{const noms=await caches.keys(),c=await caches.open('wah-24'),v=await caches.open('wah-lourd-1');return{noms,voix:(await v.keys()).map(x=>new URL(x.url).pathname),paths:(await c.keys()).map(x=>new URL(x.url).pathname),controle:navigator.serviceWorker.controller?.scriptURL}});
   assert.ok(fichiers.noms.includes('wah-24'),JSON.stringify(fichiers));for(const path of ['/games/familles.html','/games/mot-mystere.html','/dialogues/index.html','/index.html'])assert.ok(fichiers.paths.includes(path),'cache absent : '+path+' '+JSON.stringify(fichiers));
+  for(let i=0;i<5;i++)assert.ok(fichiers.voix.includes('/voix/g'+i+'.json'),'paquet de voix absent du cache : g'+i);
   console.log('cache actif :',fichiers.controle,fichiers.paths.length+' fichiers');
   // Le téléphone part en mode avion : activités jamais ouvertes auparavant.
   coupe=true;
@@ -57,6 +69,29 @@ try{
   const av=await storage(p);await p.click('[data-scene=cafe]');await p.fill('#reponse','bghit qahwa');await p.click('#envoyer');assert.match(await p.locator('#replique').innerText(),/sokkor/);assert.equal(await storage(p),av);
   await p.click('header a');await p.waitForSelector('#t-dialogues:not([hidden])');assert.equal(await p.locator('nav [data-tab=sce]').getAttribute('aria-current'),'true');
   await p.click('nav [data-tab=path]');assert.ok(await p.locator('#t-path').isVisible());
+  if(viewport.width===390){
+   // Le serveur est toujours coupé ; il faut lire le MP3 exact, pas une voix de secours.
+   const exemples=[['accord','راني عيّان','g0'],['pr-reg','نخدم في الدار','g1'],['pa-reg','كلّ نهار نخدم في السوق','g2'],['fut','كلّ نهار نروح للسوق','g3'],['objet','شفتَه في السوق','g4']];
+   await p.click('nav [data-tab=cours]');
+   for(const[id,ar,pack]of exemples){
+    const liste=JSON.parse(await fs.readFile(new URL('voix/'+pack+'.json',root),'utf8')),x=liste.find(x=>x.id===cid(ar));
+    assert.ok(x,'exemple absent de '+pack);
+    const attendu=createHash('sha256').update(Buffer.from(x.a,'base64')).digest('hex');
+    await p.click('#t-cours [data-lecon='+JSON.stringify(id)+']');
+    const bouton=p.locator('.guide-comprendre button[data-say='+JSON.stringify(ar)+']');
+    await bouton.waitFor({state:'visible'});
+    const n=await p.evaluate(()=>window.__lecturesGuides.length);
+    await bouton.click();
+    await p.waitForFunction(n=>window.__lecturesGuides.slice(n).some(x=>x.ok),n,{timeout:15000}).catch(async e=>{console.error('lecture '+pack,await p.evaluate(n=>window.__lecturesGuides.slice(n),n));throw e});
+    const lu=await p.evaluate(async n=>{
+     const x=window.__lecturesGuides.slice(n).find(x=>x.ok),b=await(await fetch(x.src)).arrayBuffer(),h=await crypto.subtle.digest('SHA-256',b);
+     return{sha:[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join(''),duree:x.duree};
+    },n);
+    assert.equal(lu.sha,attendu,'la mauvaise voix a été jouée : '+pack);
+    assert.ok(lu.duree>0,'durée de lecture invalide : '+pack);
+    await p.click('#quit');console.log('voix hors connexion : '+pack+' '+id);
+   }
+  }
   assert.deepEqual(erreurs,[]);assert.deepEqual(sorties,[]);console.log('ok '+viewport.width+' px : trois activités, retour, mode avion, scores isolés');await c.close();
  }
 }finally{await nav?.close();srv.close()}

@@ -25,3 +25,16 @@ test('identifiants stables : aucune progression existante ne perd son mot ou son
 
 test('voix de la méthode : déclarées, présentes, lisibles et gardées hors connexion',()=>{const lit=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'),V=new Function(lit('voix-methode.js')+';return VOIX_METHODE')(),sw=lit('sw.js');
  for(const[f,ids]of Object.entries(V)){const l=JSON.parse(lit(`voix/${f}.json`));assert.deepEqual(l.map(x=>x.id),ids.split(' '),f);for(const x of l){const b=Buffer.from(x.a,'base64');assert.ok(b.length>1500&&(b[0]==0xff||b.slice(0,3)=='ID3'),f+' '+x.id)}assert.ok(sw.includes(`'${f}'`),f+' absent de sw.js')}});
+test('voix des cours guidés : une par phrase, au bon palier, sans doublon ailleurs',async()=>{
+ const {guides,cid:id}=await import('../outils/voix-a-faire.mjs'),V=new Function(fs.readFileSync(new URL('../voix-methode.js',import.meta.url),'utf8')+';return VOIX_METHODE')();
+ const P=new Map(),vu=new Set();
+ for(const[ar,,u]of guides()){const i=id(ar),p=P.get(i)||{ar,etapes:new Set()};assert.equal(p.ar,ar,'collision de deux textes arabes : '+i);p.etapes.add(u);P.set(i,p)}
+ const g=Object.keys(V).filter(u=>/^g\d$/.test(u)),ailleurs=new Set(fs.readdirSync(new URL('../voix/',import.meta.url)).filter(f=>!/^g\d/.test(f)).flatMap(f=>JSON.parse(fs.readFileSync(new URL('../voix/'+f,import.meta.url),'utf8')).map(x=>x.id)));
+ assert.ok(g.length>=5);
+ for(const u of g)for(const i of V[u].split(' ')){
+  assert.ok(P.get(i)?.etapes.has(u),u+' '+i+' : phrase absente de ce palier');
+  assert.ok(!ailleurs.has(i),'déjà présente dans une ancienne voix : '+i);
+  assert.ok(!vu.has(i),'doublon dans les nouveaux paquets : '+i);vu.add(i);
+ }
+ assert.ok(vu.size>=343,vu.size+' voix');
+});

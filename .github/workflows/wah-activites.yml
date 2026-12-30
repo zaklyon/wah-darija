@@ -9,6 +9,8 @@ on:
       - 'games/**'
       - 'dialogues/**'
       - 'cours.js'
+      - 'voix-methode.js'
+      - 'voix/g*.json'
       - 'tests/activites-navigateur.mjs'
       - 'tests/mot-mystere.test.mjs'
       - '.github/workflows/wah-activites.yml'

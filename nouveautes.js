@@ -6,7 +6,7 @@
 const WahNouveautes=(()=>{
 const LISTE=[
  {v:7,t:'Parle, apprends et joue en darija',p:[
-  ['46 cours guidés','Les derniers cours pour relier tes phrases, comparer, raconter et discuter.'],
+  ['46 cours guidés','Apprends à relier tes phrases, comparer et raconter ; écoute 343 nouvelles phrases et exemples.'],
   ['Conversations libres','Au café, au marché ou entre amis : réponds en darija et la situation change.'],
   ['Les 7 familles','Demande tes cartes en darija, à deux ou contre l’IA.'],
   ['Mot mystère','Décris des mots à un proche sans les prononcer. Retrouvez les jeux dans S’entraîner.']]},
