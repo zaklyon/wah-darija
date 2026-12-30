@@ -58,6 +58,14 @@ const deTable=(nom,cadre)=>{const T=TABLES[nom],r=un(T),met=(x,k)=>cadre?cadre[1
  const v=T.map((y,i)=>i==ix?null:{dz:y.dz.map(x=>met(x)),ar:a(y),code:'personne',dit:`Tu as écrit « ${y.fr} ». Il faut « ${r.fr} ».`,detail:court(y.p)+' pour '+court(r.p)}).filter(Boolean).filter(y=>!y.dz.some(d=>r.dz.map(x=>met(x)).includes(d)));
  return{genre:cadre?'trad':'conj',sens:'dz',h:cadre?'Dis-le en darija':'Dis en darija',lu:{fr:Lg.maj(fr(r,ix))},ok:r.dz.map(x=>met(x)),ar:a(r),fr:[fr(r,ix)],voisins:v,regle:`${Lg.maj(r.fr)} : ${r.dz[0]}.`,modele:{dz:met(r.dz[0]),ar:a(r),fr:fr(r,ix)}}};
 const deListe=([h,ok,ar,fr,regle,err=[]])=>({genre:'trad',sens:'dz',h:'À toi',lu:{cue:h},ok:ok.split('|'),ar,fr:[fr],voisins:err.map(([d,dit])=>({dz:d.split('|'),dit,code:'precis'})),regle,modele:{dz:ok.split('|')[0],ar,fr}});
+// Exercices d'application du cours guidé : fixes, écrits, sans effet sur la progression.
+// Les formes générées utilisent les mêmes variantes et explications que les exercices habituels.
+const guide=id=>{const g=Mt.GUIDES?.[id];if(!g||!Object.hasOwn(Mt.GUIDES,id)||!Object.hasOwn(PAR,id))return null;
+ const essais=g.essais.map(x=>{if(Array.isArray(x)){const [cue,ok,ar,regle,err=[]]=x;return{...deListe([cue,ok,ar,cue,regle,err]),lecon:id}}
+  const {avecRa,...o}=x,q=deMoteur(o),cue=q.modele.fr+(avecRa?' — utilise ra- pour insister sur « en ce moment ».':'');
+  if(avecRa){q.aussi=[];const f=phrase({...o,t:'pres'});q.voisins.push({dz:f.dz,ar:f.ar,code:'temps',dit:'Cette phrase au présent peut convenir dans un autre contexte. Ici, on te demande explicitement ra-.'})}
+  return{...q,genre:'trad',lecon:id,lu:{cue}}});
+ return{...g,essais}};
 // La même question sous un autre angle : corriger l'erreur prévue, ou comprendre la phrase
 const autrement=(x,niv)=>{const[h,ok,ar,fr,regle,err=[]]=x,q=deListe(x),r=hasard();if(err.length&&r<.4){const e=un(err);return{...q,genre:'corrige',h:'On veut dire ceci, mais la phrase en darija ne convient pas. Réécris-la.',lu:{dz:e[0].split('|')[0],fr,faux:1}}}
  return niv>0&&r<.65?{...q,genre:'sens',sens:'fr',h:'Traduis en français',lu:{dz:q.modele.dz,ar},voisins:[],libre:true}:q};
@@ -121,5 +129,5 @@ const cle=q=>q.genre+'|'+(q.modele?.dz||'')+'|'+(q.lu.fr||q.lu.dz||q.lu.cue||'')
 const serie=(ids,nivs,o={})=>{const out=[],deja=new Set(),phr=new Set();ids.forEach((id,i)=>{for(let k=0;k<45;k++){const q=question(id,nivs[i],{...o,vus:[...(o.vus||[]),...out.flatMap(x=>[x.mot?.slice(1),x.ok.join('|')])]});if(!q)return;const c=cle(q),ph=q.modele.dz;const n=out.length,meme=n&&out[n-1].genre==q.genre;if(deja.has(c)||(phr.has(ph)&&k<35)||(meme&&k<20)||(meme&&n>1&&out[n-2].genre==q.genre&&k<30))continue;deja.add(c);phr.add(ph);out.push(q);return}});return out};
 const lecon=(id,o={})=>{const b=o.w?.['#'+id]?.b||0,R=b<1?[0,0,0,1,1,1,2,2,2,3]:b<3?[1,1,2,2,2,2,3,3,3,3]:[2,3,3,3,4,4,4,4,4,4];return serie(R.map(()=>id),R,o)};
 const TOUS=Object.keys(G);
-return{LECONS,PAR,question,serie,lecon,cle,TOUS,conversations:Cv,phrase,autreVerbe,avecHasard(f){hasard=f},voisinage,deTable,pourquoi,points}})();
+return{LECONS,PAR,question,serie,lecon,guide,cle,TOUS,conversations:Cv,phrase,autreVerbe,avecHasard(f){hasard=f},voisinage,deTable,pourquoi,points}})();
 if(typeof module!='undefined')module.exports=WahExercices;

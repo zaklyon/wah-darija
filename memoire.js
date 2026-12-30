@@ -28,19 +28,5 @@ const creer=({stockage,verrous=null,merge,id=neuf,heure=Date.now})=>{
   effacer(p){for(const k of cles(p))stockage.removeItem(k)},
   concerne:k=>k==P||!!k?.startsWith(P+'#'),
   get id(){return app}}};
-// Une réponse pas encore décidée, gardée sur l'appareil dès qu'elle est donnée : Safari peut jeter ce qu'une page écrit en se fermant.
-// Une note par onglet (« wah-attente#id »), jamais synchronisée. Ouvrir l'app ou y revenir range celles des autres onglets, sans chercher s'ils
-// vivent encore : sous WebKit, la page d'un onglet fermé peut garder ses verrous et répondre encore. Celui qui avait posé la note voit
-// qu'elle n'est plus là, et n'écrit rien. Réunir deux fois les mêmes lignes ne change rien non plus
-const attente=({stockage,id=neuf})=>{const A='wah-attente',nom=id();let k='';
- const cles=p=>{const l=[];for(let i=0;i<stockage.length;i++){const x=stockage.key(i);if(x?.startsWith(A+p+'#'))l.push(x)}return l};
- return{
-  poser(p,f){k=A+p+'#'+nom;try{stockage.setItem(k,JSON.stringify(f));return true}catch(e){return false}},
-  la(){try{return stockage.getItem(k)!=null}catch(e){return false}},
-  oter(){try{if(k)stockage.removeItem(k)}catch(e){}},
-  effacer(p){for(const x of cles(p))stockage.removeItem(x)},
-  // ranger(note) rend true quand elle est écrite dans la progression
-  reprendre(p,ranger){for(const x of cles(p))if(x!=k){let v=null;try{v=JSON.parse(stockage.getItem(x))}catch(e){}if(v&&ranger(v))stockage.removeItem(x)}},
-  concerne:x=>!!k&&x==k}};
-return{creer,attente}})();
+return{creer}})();
 if(typeof module!='undefined')module.exports=WahMemoire;

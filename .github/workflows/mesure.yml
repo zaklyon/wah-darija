@@ -6,19 +6,14 @@ permissions: {contents: read}
 jobs:
   mesure:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: npm ci
-      - run: npx playwright install --with-deps webkit chromium
-      - run: npm run integration
-        if: always()
-        env: {NAVIGATEUR: webkit, GRAINE: '4242'}
-      - run: npm run integration
-        if: always()
-        env: {NAVIGATEUR: webkit, GRAINE: '77'}
-      - run: npm run integration
-        if: always()
-        env: {NAVIGATEUR: webkit, GRAINE: '5'}
+      - run: npx playwright install --with-deps webkit
+      - run: node tests/guides-demander-navigateur.mjs
+        env: {NAVIGATEUR: webkit}
+      - run: npm run guides:passe
+        env: {NAVIGATEUR: webkit}

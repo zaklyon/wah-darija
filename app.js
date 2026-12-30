@@ -1,5 +1,5 @@
 // Page et scripts viennent de deux versions différentes (cache du navigateur) : on recharge une fois.
-if(typeof WahCarnet=='undefined'||typeof WahAdaptation=='undefined'||typeof WahPositionnement=='undefined'||typeof WahPositionnement.tableau!=='function'||!document.getElementById('positionnement')||typeof WahSeance=='undefined'||typeof WahExercices=='undefined'||typeof WahEpreuves=='undefined'||typeof EPREUVES=='undefined'||typeof VOIX_METHODE=='undefined'||!document.getElementById('t-cours')||typeof ATELIERS==='undefined'||typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahMemoire.attente!=='function'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
+if(typeof WahCarnet=='undefined'||typeof WahAdaptation=='undefined'||typeof WahPositionnement=='undefined'||typeof WahPositionnement.tableau!=='function'||!document.getElementById('positionnement')||typeof WahSeance=='undefined'||typeof WahExercices=='undefined'||typeof WahEpreuves=='undefined'||typeof EPREUVES=='undefined'||typeof VOIX_METHODE=='undefined'||!document.getElementById('t-cours')||typeof ATELIERS==='undefined'||typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
 else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -20,7 +20,6 @@ let S=fresh(),qui='';
 let vlocks=null;try{vlocks=navigator.locks||null}catch(e){}
 let disque;try{disque=localStorage;disque.length}catch(e){const m=new Map();disque={get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>{m.set(k,v)},removeItem:k=>{m.delete(k)}}}
 const M=WahMemoire.creer({stockage:disque,verrous:vlocks,merge}),reprend=()=>{S=merge(S,M.tout())},ecrit=()=>M.ecrire(S);
-const enAttente=WahMemoire.attente({stockage:disque});
 const readS=()=>{M.ouvrir('wah2'+qui);S=merge(M.tout(),lire(jget('wah1'+qui)))};readS();
 // ---- Synchro (synchro.js) : seulement si on est connecté
 let sb=null,me=null,sync=null,cloud='attente';
@@ -29,10 +28,10 @@ const libre=()=>$('ses').hidden&&!$('dlg').open&&!/^(INPUT|SELECT)$/.test(docume
 let arevoir=false;const rafraichir=()=>{arevoir=!libre();if(!arevoir)draw()},libere=()=>setTimeout(()=>arevoir&&rafraichir());
 $('dlg').addEventListener('close',libere);document.addEventListener('focusout',libere);
 const save=()=>{reprend();ecrit();sync?.modifie()};
-// Une réponse restée en attente dans un autre onglet, ouvert, fermé ou tué : ses lignes rejoignent le suivi de la même personne
-const reprendAttente=()=>enAttente.reprendre(qui,f=>{reprend();for(const k in f)S.w[k]=WahSuivi.fusion(k,S.w[k],f[k]);if(!ecrit())return false;sync?.modifie();rafraichir();return true});
+// Remise à zéro ailleurs pendant une séance : la séance se ferme, ni ses réponses ni ses points n'entrent dans la nouvelle progression
+const perime=()=>!!Q&&Q.gen!==(S.r||0),verifie=()=>{if(!perime()||['positionnement','voix'].includes(Q.kind))return false;close();modal('<h3 style="font-size:24px">Séance fermée</h3><p style="margin-top:8px">Ta progression a été effacée depuis un autre onglet ou un autre appareil. Cette séance n’est pas comptée.</p><div class="row"><button class="cta" data-x>D’accord</button></div>');return true};
 const relie=id=>{sync?.arreter();cloud='attente';const bon=({data,error})=>{if(error)throw error;return data},moi=async()=>{const{data}=await sb.auth.getSession();if(data?.session?.user.id!=id)throw Error('session absente')}; // jamais écrire dans le compte d'un autre
- sync=WahSynchro.creer({canon,lire:()=>S,absorber:x=>{S=merge(S,x);reprend();ecrit();rafraichir()},statut:x=>{cloud=x;if(tab=='me')rafraichir()},
+ sync=WahSynchro.creer({canon,lire:()=>S,absorber:x=>{S=merge(S,x);reprend();ecrit();verifie();rafraichir()},statut:x=>{cloud=x;if(tab=='me')rafraichir()},
   charger:async()=>{await moi();const d=bon(await sb.from('progress').select('state,version,data').eq('user_id',id).maybeSingle());return{version:Number(d?.version||0),etat:d?.state||null,ancien:d?.data||null}},
   ecrire:async(e,v)=>{await moi();const[d]=bon(await sb.rpc('save_progress',{p_state:e,p_version:v}));return{ok:d.ok,version:Number(d.version),etat:d.state}}});sync.relire()};
 // Vocaux des proches (vocaux.js). V = ceux du compte ouvert ; une opération qui attend garde le V de son départ.
@@ -77,7 +76,7 @@ let ac;const beep=ok=>{if(!S.snd)return;try{ac??=new AudioContext();(ok?[540]:[1
 // ---- Progression
 const isDone=id=>id in S.done,curI=()=>{const i=NODES.findIndex(n=>!isDone(n.id));return i<0?NODES.length:i};
 const strk=()=>S.last>=day(-1)?S.streak:0;
-const gain=xp=>{reprend();WahEtat.gain(S,M.id,xp,day());ecrit()}; // lire, ajouter et enregistrer d'un seul tenant
+const gain=xp=>{reprend();if(perime())return;WahEtat.gain(S,M.id,xp,day());ecrit()}; // lire, ajouter et enregistrer d'un seul tenant
 const GAP=[0,1,2,4,9,21];
 const grade=(k,ok,seul)=>{const w=S.w[k]||{b:0};const b=ok?Math.min(seul?Math.max(3,w.b):5,w.b+1):Math.max(0,w.b-2); // seul : la personne s'est jugée elle-même, on plafonne à 3
  S.w[k]={b,d:day(ok?GAP[b]:0),t:Date.now()}};
@@ -371,7 +370,7 @@ const recallAnswer=e=>{
 
 // ---- Méthode (seance.js)
 const seance=WahSeance.creer({$,esc,svg,spk,can:(ar,v)=>real(ar)||gen(ar,v),load,foot:(h,c)=>foot(h,c),micro:{get url(){return micro.url},jette:()=>micro.jette(),arreter:()=>micro.arreter()},micB:()=>micB(),
- say:(ar,lent,v)=>{ftok++;return say(ar,lent,v)},courant:()=>Q,tais:()=>{ftok++;hush()},bip:beep,sonne,etat:()=>S,jour:()=>day(),garde:()=>save(),attente:{poser:f=>enAttente.poser(qui,f),la:()=>enAttente.la(),oter:()=>enAttente.oter()},gagne:n=>{gain(n);save()},sonActif:()=>S.snd,muet:()=>muet,muetB:()=>muetB(),ouvre:x=>{ftok++;hush();open(x)},ferme:()=>close()});
+ say:(ar,lent,v)=>{ftok++;return say(ar,lent,v)},courant:()=>Q,tais:()=>{ftok++;hush()},bip:beep,sonne,etat:()=>S,jour:()=>day(),garde:()=>save(),gagne:n=>{gain(n);save()},sonActif:()=>S.snd,muet:()=>muet,muetB:()=>muetB(),ouvre:x=>{ftok++;hush();open(x)},ferme:()=>close()});
 // Clavier d'iPhone : la fenêtre de leçon suit la partie visible de l'écran, le bouton reste au-dessus des touches
 if(window.visualViewport){const cale=()=>{const v=visualViewport,s=$('ses');s.style.height=v.height+'px';s.style.top=v.offsetTop+'px';s.style.bottom='auto'};visualViewport.addEventListener('resize',cale);visualViewport.addEventListener('scroll',cale)}
 
@@ -389,8 +388,8 @@ const regleMuet=v=>{if(v=='son'){S.snd=false;S.t=Date.now();save();
 
 // ---- Session
 let Q=null,ftok=0,seg=[]; // {kind,id,i,ex,n,h,err,st}
-const open=o=>{seance.solde(Q);Q={i:0,h:5,err:0,ok:0,st:null,...o};Q.n=Q.ex?.length||0;Q.max=Q.h;Q.miss=[];$('ses').hidden=false;document.body.style.overflow='hidden';show()};
-const close=()=>{const pos=Q?.kind==='positionnement';seance.solde(Q);Q=null;ftok++;hush();micro.jette();videSeg();$('ses').hidden=true;document.body.style.overflow='';if(pos){$('ex').innerHTML='';foot('')}draw()};
+const open=o=>{Q={i:0,h:5,err:0,ok:0,st:null,gen:S.r||0,...o};Q.n=Q.ex?.length||0;Q.max=Q.h;Q.miss=[];$('ses').hidden=false;document.body.style.overflow='hidden';show()};
+const close=()=>{const pos=Q?.kind==='positionnement';Q=null;ftok++;hush();micro.jette();videSeg();$('ses').hidden=true;document.body.style.overflow='';if(pos){$('ex').innerHTML='';foot('')}draw()};
 const foot=(h,c='')=>{$('foot').innerHTML=h;$('ft').className=c};
 const btn=(t,dis)=>`<button class="cta" id="act" ${dis?'disabled':''}>${t}</button>`;
 const bub=(dz,ar,noSay)=>`<div class="say"><div class="bub">${noSay?'':spk(ar)}<div><span class="dz">${esc(dz)}</span><span class="ar">${ar}</span></div></div></div>`;
@@ -564,6 +563,8 @@ const nouvelles=async()=>{const q=qui;
  const l=Nv.aVoir(S);if(l.length&&libre()&&tab=='path')neufM(l,true)};
 const wordM=k=>{const w=BY[k];modal(`<div class="row" style="margin:0;flex-wrap:nowrap">${spk(w.ar)}<div><div class="dz">${esc(w.dz)}</div><span class="ar">${w.ar}</span></div></div><p style="margin:10px 0">${esc(w.fr)}</p>${src(w.s)}<p style="margin:16px 0 6px;font-weight:600"><label for="mine">Ta famille dit autrement ?</label></p><input class="inp" id="mine" maxlength="60" autocapitalize="off" value="${esc(S.mine[k]?.v||'')}" placeholder="Sa version"><div class="row"><button class="cta" data-mine="${esc(k)}">Enregistrer</button><button class="ghost" data-x>Fermer</button></div>`)};
 
+// Avant chaque geste d'une séance : la progression est-elle toujours la même ? L'annonce de l'autre onglet peut arriver après
+for(const n of['click','submit','keydown'])document.addEventListener(n,e=>{if(!Q||n=='keydown'&&e.key!='Enter')return;reprend();if(verifie()){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(ev.target==$('dlg'))$('dlg').close();return}const d=b.dataset;
  if(d.pos!=null){if(d.pos==='ouvrir'&&!Q){ftok++;hush();return open({kind:'positionnement',comptePosition:{qui,r:S.r}})}return positionnement.clic(Q,d)}
  if(seance.clic(d,b,Q))return;
@@ -646,7 +647,7 @@ const quitte=()=>{if(Q)close();micro.jette();hush();au.onpause?.();au.removeAttr
 const session=async s=>{const u=s?.user;if((u?.id||null)==(me?.id||null))return;if($('dlg').open)$('dlg').close();$('dlg').innerHTML='';quitte();$('revC').innerHTML='';$('t-me').innerHTML='';$('q').value='';$('lex').innerHTML='';lexMode='all';sync?.arreter();sync=null;fam=null;board=[];famSt='';
  if(u){me={id:u.id,email:u.email,name:u.user_metadata?.name||'Moi'};const q=':'+u.id;let take=false;try{take=localStorage.getItem('wah-take')==u.email?.toLowerCase()}catch(e){}jdel('wah-take');
   if(take&&!M.cles('wah2'+q).length&&!jget('wah1'+q)){M.deplacer('wah2','wah2'+q);const g=jget('wah1');if(g){jset('wah1'+q,g);jdel('wah1')}}qui=q;ouvreVoix();if(take)try{V.recueille()}catch(e){}}else{me=null;qui='';ouvreVoix()}
- readS();reprendAttente();if($('ses').hidden)draw();if(!u)nouvelles();if(u){relie(u.id);nouvelles();const{data}=await sb.from('profiles').select('name').eq('id',u.id).maybeSingle();if(data&&me?.id==u.id){me.name=data.name;rafraichir()}}};
+ readS();if($('ses').hidden)draw();if(!u)nouvelles();if(u){relie(u.id);nouvelles();const{data}=await sb.from('profiles').select('name').eq('id',u.id).maybeSingle();if(data&&me?.id==u.id){me.name=data.name;rafraichir()}}};
 // Hors connexion avec un jeton expiré, Supabase refuse de déconnecter : on retire la session nous-mêmes, et on ignore
 // le renouvellement qui aboutirait après coup (parti).
 let parti='',cleSes='';
@@ -679,17 +680,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id=='leaveF')return modal('<h3>Quitter la famille ?</h3><p style="margin-top:8px">Tu gardes ta progression. Il faudra le code pour revenir.</p><div class="row"><button class="cta" data-x>Rester</button><button class="ghost" id="leaveOk">Quitter</button></div>');
  if(b.id=='leaveOk'){b.disabled=true;const{error}=await sb.rpc('leave_group');$('dlg').close();if(!error){fam=null;board=[]}return famLoad()}
  if(b.id=='kill')return modal('<h3>Supprimer ton compte ?</h3><p style="margin-top:8px">Ton compte et ta progression seront effacés pour de bon, sur tous tes appareils.</p><p class="err" id="kM" role="alert"></p><div class="row"><button class="cta" data-x>Garder mon compte</button><button class="ghost" id="killOk">Supprimer</button></div>');
- if(b.id=='killOk'){b.disabled=true;const id=me.id,v=V,{error}=await sb.rpc('delete_account');if(error){b.disabled=false;return $('kM').textContent=errT(error)}$('dlg').close();await v.efface().catch(()=>{});await sortir();jdel('wah1:'+id);enAttente.effacer(':'+id);return M.effacer('wah2:'+id)}
+ if(b.id=='killOk'){b.disabled=true;const id=me.id,v=V,{error}=await sb.rpc('delete_account');if(error){b.disabled=false;return $('kM').textContent=errT(error)}$('dlg').close();await v.efface().catch(()=>{});await sortir();jdel('wah1:'+id);return M.effacer('wah2:'+id)}
 });
 const hash=()=>{const m=/^#rejoindre-([0-9A-Fa-f]{8})$/.exec(location.hash);if(!m)return;setInv(m[1].toUpperCase());history.replaceState(null,'',location.pathname+location.search);tab='fam';if($('ses').hidden)draw()};
-addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire());document.addEventListener('visibilitychange',()=>{if(document.hidden){seance.range(Q);sync?.envoyer()}else{if(!Q?.attente)enAttente.oter();reprendAttente();sync?.relire()}});addEventListener('pagehide',()=>seance.range(Q));
+addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire());document.addEventListener('visibilitychange',()=>{if(document.hidden){sync?.envoyer()}else{reprend();verifie();sync?.relire()}});
 // Page ressortie du cache du navigateur : son verrou a pu être repris par une autre, elle change de compteur
-addEventListener('pageshow',e=>{if(e.persisted){M.ouvrir('wah2'+qui);reprend();reprendAttente();rafraichir();sync?.relire()}});
-addEventListener('storage',e=>{if(enAttente.concerne(e.key)&&!e.newValue&&Q?.attente)return seance.range(Q);if(!M.concerne(e.key)||!e.newValue)return;reprend();rafraichir();sync?.modifie()});
+addEventListener('pageshow',e=>{if(e.persisted){M.ouvrir('wah2'+qui);reprend();verifie();rafraichir();sync?.relire()}});
+addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend();verifie();rafraichir();sync?.modifie()});
 {const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){cleSes='sb-'+c.url.replace(/^https?:\/\//,'').split('.')[0]+'-auth-token';sb=supabase.createClient(c.url,c.key,{auth:{storageKey:cleSes}});session(memorise());
  if(/error_code=otp_expired/.test(location.hash)){history.replaceState(null,'',location.pathname);modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}
  sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>recoit(ev,s),0))}}
-listScenes();draw();hash();if(!me){nouvelles();setTimeout(()=>{if(!me)reprendAttente()})}
+listScenes();draw();hash();if(!me)nouvelles();
 
 {const u=String(NODES[curI()]?.u??0);if(Object.values(GEN).includes(u))pack(u)}
 mic=!!navigator.mediaDevices?.getUserMedia&&!!window.MediaRecorder;

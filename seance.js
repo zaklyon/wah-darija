@@ -24,7 +24,7 @@ const creer=o=>{
    <button class="cta" id="seance">${r.neuf?'Commencer':'Continuer'}</button>${r.neuf?`<button class="skip" data-lecon="${r.n.id}">Lire d’abord la leçon</button>`:''}${o.muetB()}${(()=>{const p=r.plan;const d0=p.jours[0];const act=d0.activites;const btn=act.length?`<button class="ghost large" data-plan-lancer>Lancer la séance du planning</button>`:`<button class="ghost large" data-plan-lancer disabled>Lancer la séance du planning</button>`;const reste=p.reste>0?`<p data-plan-reste="${p.reste}">${p.reste} révisions en attente après ces sept jours</p>`:'';const jours=p.jours.map(j=>`<div class="box" data-plan-date="${j.date}"><h3>${new Date(j.date+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}</h3><p>${j.minutes} min estimées</p>${j.activites.length?j.activites.map(a=>`<p class="${a.type}">${a.type==='revision'?'Révision : ':'Nouvelle leçon : '}${esc(E.PAR[a.id]?.t||'')}</p>`).join(''):'<p>Repos</p>'}</div>`);return`<div class="box planning"><h3>Planning de la semaine</h3><p>Choisis ton temps par jour. Estimation indicative.</p><div class="seg" role="group" aria-label="Temps par jour">${[5,10,15].map(b=>`<button class="ghost" data-plan-budget="${b}" aria-pressed="${b===planBudget?'true':'false'}">${b} min</button>`).join('')}</div>${btn}${jours[0]}<details class="sem"><summary>Les six jours suivants</summary>${jours.slice(1).join('')}</details>${reste}</div>`})()}`};
 
  // ---- Onglet Cours
- const rang=l=>{const n=etatDe(l.id);return`<button class="cours" data-lecon="${l.id}"><span class="ty ty${l.type}" aria-hidden="true">${{C:'C',G:'G',V:'V'}[l.type]}</span><span class="t">${esc(l.t)}<small>${TYPES[l.type]}, ${K.ETATS[n].toLowerCase()}</small></span>${jauge(n)}</button>`};
+ const rang=l=>{const n=etatDe(l.id);return`<button class="cours" data-lecon="${l.id}"><span class="ty ty${l.type}" aria-hidden="true">${{C:'C',G:'G',V:'V'}[l.type]}</span><span class="t">${esc(l.t)}<small>${TYPES[l.type]}, ${K.ETATS[n].toLowerCase()}${METHODE.GUIDES?.[l.id]?' · cours guidé':''}</small></span>${jauge(n)}</button>`};
  const dCours=()=>{const conv=E.conversations;
   $('t-cours').innerHTML=`<h2>Cours</h2><p class="intro">Toutes les leçons sont ouvertes. Une leçon devient « solide » quand tu produis les bonnes formes, et « acquise » quand tu y arrives encore plusieurs jours plus tard.</p>
    <div class="seg fil" role="group" aria-label="Filtrer">${[['tout','Tout'],['C','Conjugaison'],['G','Grammaire'],['V','Mots'],['K','Dialogues']].map(([k,t])=>`<button data-filtre="${k}" aria-pressed="${filtre==k}">${t}</button>`).join('')}</div>
@@ -43,17 +43,32 @@ const creer=o=>{
   const fin=p==2&&/i$/.test(f)?'i':p>4?(/ou$/.test(f)?'ou':/aw$/.test(f)?'aw':''):'',c=f.slice(1,fin?-fin.length:undefined);return'<b>'+f[0]+'</b>'+esc(c)+(fin?'<b>'+fin+'</b>':'')};
  const tablePetite=n=>`<table class="tb"><tbody>${L.TABLES[n].map(x=>`<tr><th>${esc(x.fr)}</th><td>${esc(x.dz[0])}</td></tr>`).join('')}</tbody></table>`;
  const exemples=x=>x.map(([dz,ar,fr])=>`<div class="li">${spk(ar)}<div class="m"><span class="dz">${esc(dz)}</span> <span class="ar" lang="ar">${esc(ar)}</span><p>${esc(fr)}</p></div></div>`).join('');
- const lecon=(q,id)=>{const l=E.PAR[id],n=etatDe(id),x=W()['#'+id];
+ // Travail préparatoire : les réponses vivent uniquement dans le formulaire. Rien n'est ajouté au suivi ou aux points.
+ const guideComprendre=g=>g?`<section class="guide-comprendre" aria-labelledby="guide-comprendre"><h3 id="guide-comprendre">Comprendre en situation</h3><p>${esc(g.situation)}</p>${exemples(g.comparaison)}<p class="rg"><b>Ce qui change :</b> ${esc(g.repere)}</p><button class="ghost" type="button" data-guide-aller>Essayer les ${g.essais.length} phrases</button></section>`:'';
+ const guidePratique=g=>g?`<section class="guide-pratique" aria-labelledby="guide-pratique"><h3 id="guide-pratique">À toi de construire tes phrases</h3><p>Écris sans regarder le modèle. Tu peux te tromper et recommencer : ces essais ne changent ni tes points ni ton niveau.</p>
+   ${g.essais.map((q,i)=>`<details class="guide-essai" ${i===0?'open':''}><summary>Phrase ${i+1} : ${esc(q.lu.cue)}</summary><form data-guide-essai="${i}" autocomplete="off"><label class="fld" for="guide-rep-${i}">Ta réponse en darija</label><input id="guide-rep-${i}" class="inp" type="text" lang="ar-Latn" maxlength="160" required enterkeyhint="done" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="En lettres latines ou en arabe"><div class="row"><button class="ghost" type="submit">Vérifier</button><button class="skip" type="button" data-guide-modele>Voir un modèle</button></div><div class="guide-retour" aria-live="polite"></div></form></details>`).join('')}</section>`:'';
+ const lieGuide=(Q,g)=>{if(!g)return;$('ex').querySelector('[data-guide-aller]').addEventListener('click',()=>{$('guide-pratique').scrollIntoView({block:'start'});$('ex').querySelector('.guide-essai summary').focus({preventScroll:true})});for(const f of $('ex').querySelectorAll('[data-guide-essai]')){const q=g.essais[Number(f.dataset.guideEssai)],inp=f.querySelector('input'),ret=f.querySelector('.guide-retour');
+   const affiche=(rep,modele=false)=>{if(o.courant()!==Q)return;const z=modele?null:C.darija(rep,{...q,famille:famille(q)});
+    ret.innerHTML=`<div class="ret ${z?z.juste?'bon':'non':''}"><h4>${modele?'Un modèle du cours':z.juste?'Bien compris':'À comparer avec le modèle'}</h4>${!modele&&(z.note||!z.juste&&z.dit)?`<p class="dit">${esc(z.juste?z.note:z.dit||z.note)}</p>`:''}<p class="mod dz">${esc(q.ok[0])}</p><p class="ar" lang="ar">${esc(q.ar)}</p>${o.sonActif()?son(q.ar):''}<p class="rg">${esc(q.regle)}</p></div>`};
+   f.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(inp.value.trim())affiche(inp.value.trim())});
+   inp.addEventListener('input',()=>{ret.textContent=''});
+   f.querySelector('[data-guide-modele]').addEventListener('click',()=>affiche('',true));
+  }};
+ const lecon=(q,id)=>{const l=E.PAR[id],n=etatDe(id),x=W()['#'+id],g=E.guide?.(id);
   $('ex').innerHTML=`<button class="skip" data-retour>← Tous les cours</button><p class="eyebrow">${TYPES[l.type]}, étape ${l.e+1}</p><h2 class="tt" tabindex="-1">${esc(l.t)}</h2><p class="but">${esc(l.but)}</p>
+   ${guideComprendre(g)}
+   ${typeof WahGuidesPasse!=='undefined'?WahGuidesPasse.deroule(g,{esc,exemples}):''}
    ${(l.regle||[]).map(p=>`<p class="rg">${esc(p)}</p>`).join('')}${l.note?`<p class="rg">${esc(l.note)}</p>`:''}
    ${l.verbe?`<h3>${esc(L.maj(L.V[l.verbe].fr.inf))} ${l.temps=='pres'?'au présent':l.temps=='past'?'au passé':l.temps=='fut'?'au futur':l.temps=='impf'?'à l’imparfait':'en ce moment'}</h3>${tableau(l.verbe,l.temps)}${(l.verbes2||[]).map(v=>`<details><summary>${esc(L.maj(L.V[v].fr.inf))}</summary>${tableau(v,l.temps)}</details>`).join('')}`:''}
    ${l.table?tablePetite(l.table):''}${l.table2?`<details><summary>${l.table2.endsWith('neg')?'À la forme négative':'Un autre exemple'}</summary>${tablePetite(l.table2)}</details>`:''}
    ${l.modeles?`<table class="tb"><tbody>${l.modeles.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`:''}
    ${l.piege?`<div class="tip"><b>Le piège.</b> ${esc(l.piege)}</div>`:''}
    ${l.mots?`<h3>Les mots, dans une phrase</h3>${l.mots.map(m=>`<div class="li">${spk(m[4])}<div class="m"><span class="mt">${esc(m[0])}</span> <small>${esc(m[2])}</small><br><span class="dz">${esc(m[3])}</span> <span class="ar" lang="ar">${esc(m[4])}</span><p>${esc(m[5])}</p></div></div>`).join('')}`:`<h3>Dans des phrases</h3>${exemples(l.ex)}`}
+   ${guidePratique(g)}
    ${l.doute?`<p class="doute">À confirmer avec ta famille. ${esc(l.doute)}</p>`:''}
    ${x?.n?`<p class="jn">${K.ETATS[n]}. Réponses récentes : ${x.o||0} juste${x.o>1?'s':''} sur ${x.n}, réparties sur ${(x.j||[]).length} jour${(x.j||[]).length>1?'s':''}.</p>`:''}
    ${o.sonActif()&&(l.ex||l.mots.map(m=>[m[3],m[4],m[5]])).some(e=>can(e[1]))?`<button class="ghost large" data-ombre="${id}">Répéter avec la voix</button>`:''}`;
+  lieGuide(q,g);
   foot(`<button class="cta" data-entrainer="${id}">S’entraîner</button>`)};
 
  // ---- Poser une question
@@ -89,41 +104,22 @@ const creer=o=>{
   const z={juste:!!x.juste,exact:!!x.juste,dit:x.dit,code:x.code,modele:q.ok[0],choix:1},nie=/\bma\b/.test(q.ok[0]);Q.r={rep:x.dz,z};
   noter(Q,q,{juste:z.juste,genre:'choix',codes:[...new Set(l.map(y=>y.code))].filter(c=>c=='personne'||c=='temps'||c=='negation'&&nie)},z);retour(Q,z,x.dz)};
  // Une réponse s'écrit UNE fois dans le suivi, et ne change plus jamais : les autres appareils, et les anciennes versions de l'app, ne savent
- // que réunir des réponses. Elle porte le jour et l'heure où elle a été donnée, même si elle s'écrit après minuit.
- // Presque toujours, c'est tout de suite. Seule exception : quand la personne peut encore dire « J'avais le même sens », on attend sa décision.
- // Sans décision, solde() écrit l'échec : question suivante, séance quittée, changement de compte, app cachée ou fermée
- // En attendant, la réponse est notée sur l'appareil (WahMemoire.attente) avec ses lignes déjà prêtes : si l'app est tuée, l'ouverture suivante
- // les réunit au suivi, comme celles d'un autre appareil. Réunir deux fois les mêmes lignes ne change rien
- const jugeable=(q,z)=>!!q.libre&&!!z&&!z.juste&&z.code!='vide'&&!z.choix;
- const ecrire=T=>{const w=W();for(const k of T.cles)K.noter(w,k,k[0]=='#'?T.reponse:{...T.reponse,bilan:false},T.jour,T.t);if(T.erreur)K.erreur(w,T.erreur[0],T.erreur[1],T.t);else for(const c of T.apaise)K.apaise(w,c,T.t);o.garde()};
- const lignesDe=T=>{const f={};for(const k of T.cles)K.noter(f,k,k[0]=='#'?T.reponse:{...T.reponse,bilan:false},T.jour,T.t);if(T.erreur)K.erreur(f,T.erreur[0],T.erreur[1],T.t);return f};
- const reunit=f=>{const w=W();for(const k in f)w[k]=K.fusion(k,w[k],f[k]);o.garde()};
- const poseNote=T=>{T.f=lignesDe(T);T.note=!!o.attente?.poser(T.f)};
- const depose=(Q,q,z,T)=>{T={q,jour:auj(),t:Date.now(),...T};if(jugeable(q,z)){Q.attente=T;poseNote(T)}else ecrire(T);return T};
- // Note disparue : un autre onglet l'a déjà rangée. Sinon on écrit d'abord, on l'enlève ensuite
- const solde=(Q,garder)=>{const T=Q?.attente;if(!T)return 0;Q.attente=null;if(T.note&&!o.attente.la())return 1;reunit(T.f);if(!garder)o.attente?.oter();return 1};
+ // que réunir des réponses. Elle porte le jour et l'heure où elle a été donnée.
+ // Q.gen : la remise à zéro en vigueur au début de la séance. Une réponse d'avant ne s'écrit jamais dans la progression d'après
+ const gen=()=>o.etat().r||0;
+ const ecrire=(Q,T)=>{if((Q.gen??gen())!==gen())return;const w=W(),j=auj(),t=Date.now();for(const k of T.cles)K.noter(w,k,k[0]=='#'?T.reponse:{...T.reponse,bilan:false},j,t);if(T.erreur)K.erreur(w,T.erreur[0],T.erreur[1],t);else for(const c of T.apaise)K.apaise(w,c,t);o.garde()};
  const noter=(Q,q,r,z)=>{if(Q.moteur)return noterMoteur(Q,q,r,z);const w=W(),premiere=!q.encore;
   // Bilan réussi sur une leçon jamais ouverte : inutile de la refaire depuis le début
   // Une réussite n'apaise que les points que la question testait, et seulement si l'app a vérifié la réponse
-  const T=depose(Q,q,z,{cles:premiere?['#'+q.lecon,...(q.mot?[q.mot]:[])]:[],reponse:{...r,bilan:Q.bilan!=null&&r.genre!='choix'&&!w['#'+q.lecon]?.n},erreur:!r.juste&&z?[z.code,z.code=='personne'||z.code=='temps'||z.code=='genre'?(q.voisins||[]).find(v=>v.dit==z.dit)?.detail:'']:null,apaise:r.juste&&!r.oral?r.codes||E.points(q):[]});
+  ecrire(Q,{cles:premiere?['#'+q.lecon,...(q.mot?[q.mot]:[])]:[],reponse:{...r,bilan:Q.bilan!=null&&r.genre!='choix'&&!w['#'+q.lecon]?.n},erreur:!r.juste&&z?[z.code,z.code=='personne'||z.code=='temps'||z.code=='genre'?(q.voisins||[]).find(v=>v.dit==z.dit)?.detail:'']:null,apaise:r.juste&&!r.oral?r.codes||E.points(q):[]});
   if(premiere)Q.fait.push({q,juste:!!r.juste,presque:!!r.presque,z,soi:!!(r.juste&&r.oral),aide:!!z?.aide});
   // Raté : une question du même type revient plus loin, avec une autre phrase
-  if(!r.juste&&!r.presque&&Q.bilan==null&&(Q.rev=(Q.rev||0)+1)<=4){const n=E.question(q.lecon,Math.max(0,palier(q.lecon)-1),opts());if(n)Q.ex.splice(Math.min(Q.ex.length,Q.i+4),0,T.reprise={...n,encore:1})}};
+  if(!r.juste&&!r.presque&&Q.bilan==null&&(Q.rev=(Q.rev||0)+1)<=4){const n=E.question(q.lecon,Math.max(0,palier(q.lecon)-1),opts());if(n)Q.ex.splice(Math.min(Q.ex.length,Q.i+4),0,{...n,encore:1})}};
  // Séance adaptative : le moteur dit quoi noter, puis choisit la question suivante
  const noterMoteur=(Q,q,r,z)=>{const x=Q.moteur.repondre(q,z||{juste:r.juste,presque:r.presque},{aide:!!z?.aide,oral:!!r.oral,choix:r.genre=='choix',ecrit:r.genre!='choix'});if(x.perime)return;const s=x.suivi;
-  depose(Q,q,z,{cles:s.noter,reponse:s.reponse,erreur:s.erreur,apaise:s.apaise});
+  ecrire(Q,{cles:s.noter,reponse:s.reponse,erreur:s.erreur,apaise:s.apaise});
   if(s.noter.length)Q.fait.push({q,juste:!!s.reponse.juste,presque:!!s.reponse.presque,z,soi:!!(r.juste&&r.oral),aide:!!z?.aide});
   Q.x=x.explication;if(x.arret)Q.arret=x.arret;const n=Q.moteur.prochaine();if(n)Q.ex.push(n)};
- // « J'avais le même sens » : la réponse en attente devient un jugement de la personne, plafonné comme l'oral, puis s'écrit.
- // La même décision partout : suivi, bilan de la séance, moteur
- const memeSens=(Q,q)=>{const T=Q.attente;if(!T||T.q!==q)return 0;if(T.note&&!o.attente.la()){range(Q);return 0}
-  Object.assign(T,{reponse:{juste:true,genre:q.genre,oral:1},erreur:null});poseNote(T);solde(Q);
-  const x=Q.fait.at(-1);if(x?.q===q){x.juste=true;x.presque=false;x.soi=true}
-  if(Q.moteur){const y=Q.moteur.rejuger(q);if(!y.perime){Q.arret=y.arret;Q.ex.length=Q.i+1;const n=Q.moteur.prochaine();if(n)Q.ex.push(n)}}else if(T.reprise){const i=Q.ex.indexOf(T.reprise);if(i>Q.i)Q.ex.splice(i,1);Q.rev--}
-  Q.essai=0;return 1};
- // L'app est cachée ou se ferme : la réponse s'écrit telle quelle, et le bouton disparaît puisque c'est décidé.
- // La note reste jusqu'au retour, au cas où cette écriture-là serait jetée
- const range=Q=>{if(solde(Q,1))document.querySelector('[data-memesens]')?.remove()};
  // Son coupé pendant une séance : ce qui s'écoute sort, question affichée comprise, sans être noté. Rend 0 s'il ne reste rien à faire
  const sourd=q=>!!q.lu?.audio||['dictee','ecoute'].includes(q.genre);
  const sansSon=Q=>{if(!Q.ex)return 1;if(Q.moteur){Q.moteur.regler({son:false});if(Q.r)Q.ex.length=Q.i+1;else if(sourd(Q.ex[Q.i]))Q.ex.length=Q.i;else return 1;const n=Q.moteur.prochaine();if(n)Q.ex.push(n)}else Q.ex=Q.ex.filter((q,i)=>i<Q.i||i==Q.i&&Q.r||!sourd(q));
@@ -138,7 +134,7 @@ const creer=o=>{
    ${m.ar&&q.genre!='conj'?`<p class="ar" lang="ar">${esc(m.ar)}</p>`:''}${q.sens=='fr'&&(q.lu.audio)?`<p class="dz">${esc(m.dz)}</p>`:''}${q.genre=='dictee'?`<p>${esc(m.fr)}</p>`:''}${son(m.ar)}
    ${!bon&&q.regle?`<p class="rg">${esc(q.regle)}</p>`:''}${!bon&&rate&&!encore&&Q.x?`${Q.x.contraste.length?face(Q.x.contraste):''}${Q.x.truc&&Q.x.truc!=q.regle?`<p class="rg">${esc(Q.x.truc)}</p>`:''}`:''}${q.doute&&!bon&&q.o?'<p class="doute">Forme construite avec la règle de l’Ouest, à confirmer avec ta famille.</p>':''}
    ${!bon&&q.o?.v&&!['mot'].includes(q.genre)?`<details ${ix>=0?'open':''}><summary>${esc(L.maj(L.V[q.o.v].fr.inf))}, toutes les personnes</summary>${tableau(q.o.v,q.o.t,{bon:q.o.s!=null?L.SUJETS[q.o.s][3]:q.o.p,mal:ix})}</details>`:''}
-   ${!bon&&rate&&q.sens=='dz'&&!q.tuiles&&!z.choix&&Q.bilan==null&&!C.estArabe(rep)?`<button type="button" class="skip" data-chez>Chez nous, on le dit comme je l’ai écrit</button>`:''}${Q.attente?.q===q&&!bon&&rate?`<button type="button" class="skip" data-memesens>J’avais le même sens, dit autrement</button>`:''}`;
+   ${!bon&&rate&&q.sens=='dz'&&!q.tuiles&&!z.choix&&Q.bilan==null&&!C.estArabe(rep)?`<button type="button" class="skip" data-chez>Chez nous, on le dit comme je l’ai écrit</button>`:''}`;
   $('rep').append(div);
   foot(bon||z.choix||Q.bilan!=null?`<button class="cta" data-suite>${Q.i+1<Q.ex.length?'Continuer':'Voir le résultat'}</button>`:`<div class="duo"><button class="ghost" data-suite>Continuer</button><button class="cta" data-refaire>Réécrire la phrase</button></div>`,'');
   div.querySelector('h3').focus({preventScroll:true});div.scrollIntoView({block:'nearest'});if(m.ar&&q.genre!='dictee'&&q.genre!='ecoute')say(m.ar)};
@@ -148,16 +144,16 @@ const creer=o=>{
  const compare=Q=>{const q=Q.ex[Q.i],m=q.modele;micro.arreter();const pt=q.o?.v?`As-tu dit exactement « ${(q.attendu||q.ok[0])} » ?`:'As-tu dit la même chose ?';
   $('voixHaute').innerHTML=`<div class="ret"><p class="mod dz">${esc(m.dz)}</p>${m.ar?`<p class="ar" lang="ar">${esc(m.ar)}</p>`:''}${son(m.ar)}<button class="ghost" id="mine2" ${micro.url?'':'hidden'}>Me réécouter</button>${q.regle?`<p class="rg">${esc(q.regle)}</p>`:''}<p><b>${esc(pt)}</b></p></div>`;
   foot('<div class="trio"><button class="ghost" data-jug="0">Non</button><button class="ghost" data-jug="1">Presque</button><button class="cta" data-jug="2">Oui</button></div>');if(m.ar)say(m.ar)};
- const suite=Q=>{solde(Q);micro.jette();o.tais();if(++Q.i<Q.ex.length)return poser(Q);fin(Q)};
+ const suite=Q=>{micro.jette();o.tais();if(++Q.i<Q.ex.length)return poser(Q);fin(Q)};
 
  // ---- Bilan de la séance : ce qui tient, ce qui se confond, quand ça revient
- const fin=Q=>{solde(Q);const f=Q.fait,ok=f.filter(x=>x.juste).length,soi=f.filter(x=>x.soi).length,aide=f.filter(x=>x.aide).length,sur=ok-soi,pl=(n,a,b)=>n>1?b:a,ids=[...new Set(f.map(x=>x.q.lecon))],w=W();$('pbar').style.width='100%';$('body').scrollTop=0;
+ const fin=Q=>{const f=Q.fait,ok=f.filter(x=>x.juste).length,soi=f.filter(x=>x.soi).length,aide=f.filter(x=>x.aide).length,sur=ok-soi,pl=(n,a,b)=>n>1?b:a,ids=[...new Set(f.map(x=>x.q.lecon))],w=W();$('pbar').style.width='100%';$('body').scrollTop=0;
   if(!Q.compte){Q.compte=1;const pts=Math.min(20,5+ok);o.gagne(pts);Q.pts=pts}
   const err=f.filter(x=>!x.juste&&x.z?.dit).slice(0,4),fb=K.faibles(w,2);
   $('ex').innerHTML=`<p class="eyebrow">${Q.titre?esc(Q.titre):'Séance terminée'}</p><h2 class="tt" tabindex="-1">${ok} sur ${f.length} du premier coup</h2>
    ${soi||aide?`<ul class="dont">${soi?`<li><b>${sur}</b> vérifiée${pl(sur,'','s')} par l’app</li><li><b>${soi}</b> que tu as jugée${pl(soi,'','s')} juste${pl(soi,'','s')} toi-même</li>`:''}${aide?`<li><b>${aide}</b> de plus avec un indice, non comptée${pl(aide,'','s')}</li>`:''}</ul>`:''}
    ${Q.bilan!=null?`<p class="but">${sur/f.length>=.8?'Cette étape tient. Tu peux passer à la suivante, les révisions reviendront toutes seules.':sur/f.length>=.5?'La base est là. Reprends les leçons marquées ci-dessous avant de continuer.':'Trop tôt pour cette étape : commence par les leçons ci-dessous.'}</p>`:''}
-   <h3>Tes compétences</h3>${ids.filter(i=>E.PAR[i]).map(id=>{const x=w['#'+id],n=etatDe(id),j=Math.round((Date.parse(x.d)-Date.parse(auj()))/864e5);return`<button class="cours" data-lecon="${id}"><span class="t">${esc(E.PAR[id].t)}<small>${K.ETATS[n]}, ${j<=0?'à reprendre aujourd’hui':j==1?'à revoir demain':`à revoir dans ${j} jours`}</small></span>${jauge(n)}</button>`}).join('')}
+   <h3>Tes compétences</h3>${ids.filter(i=>E.PAR[i]&&w['#'+i]).map(id=>{const x=w['#'+id],n=etatDe(id),j=Math.round((Date.parse(x.d)-Date.parse(auj()))/864e5);return`<button class="cours" data-lecon="${id}"><span class="t">${esc(E.PAR[id].t)}<small>${K.ETATS[n]}, ${j<=0?'à reprendre aujourd’hui':j==1?'à revoir demain':`à revoir dans ${j} jours`}</small></span>${jauge(n)}</button>`}).join('')}
    ${err.length?`<h3>À retenir</h3>${err.map(x=>`<div class="li"><div class="m"><span class="dz">${esc(x.q.sens=='fr'?x.q.modele.fr:x.q.modele.dz)}</span><p>${esc(x.z.dit)}</p></div></div>`).join('')}`:''}
    ${fb.length?`<h3>Ce que tu confonds le plus</h3>${fb.map(b=>`<button class="cours" data-cible="${b.code}"><span class="t">${esc(b.nom)}<small>${b.c?'Surtout : '+esc(b.c):b.n+' fois'}</small></span><span aria-hidden="true">›</span></button>`).join('')}`:''}`;
   if(Q.arret&&E.PAR[Q.arret.lecon])$('ex').insertAdjacentHTML('beforeend',`<div class="tip"><p>${esc(K.NOMS[Q.arret.code]||'Cette règle')} : c’est revenu plusieurs fois, alors on l’a laissée de côté pour aujourd’hui. Relis la leçon, on y reviendra un autre jour.</p><button class="ghost" data-lecon="${Q.arret.lecon}">${esc(E.PAR[Q.arret.lecon].t)}</button></div>`);
@@ -224,7 +220,6 @@ const creer=o=>{
   if(d.tu!=null){Q.pris.push(+d.tu);etalT(Q);return 1}if(d.ot!=null){Q.pris.splice(+d.ot,1);etalT(Q);return 1}
   if(d.ecrire!=null){Q.ecrit=1;poser(Q);return 1}
   if(d.chez!=null){o.etat().mine['p:'+q.modele.dz]={v:Q.r.rep,t:Date.now()};o.garde();b.outerHTML='<p>Noté. Ta version sera acceptée la prochaine fois.</p>';return 1}
-  if(d.memesens!=null){if(memeSens(Q,q)){b.outerHTML='<p>D’accord : compté juste, d’après toi.</p>';foot(`<button class="cta" data-suite>${Q.i+1<Q.ex.length?'Continuer':'Voir le résultat'}</button>`)}return 1}
   if(d.tour!=null){Q.i++;conv(Q);return 1}if(d.ombresuite!=null){Q.i++;ombre(Q);return 1}
   if(d.tps){Q.t=d.tps;verbes(Q);return 1}
   return 0};
@@ -237,5 +232,5 @@ const creer=o=>{
   ${WahCarnet.rendu(w,esc)}
   ${o.sonActif()?`<div class="box"><h3 style="margin-top:0">L’oreille et la voix</h3><div class="row"><button class="ghost" data-dictees>Dictée et compréhension</button><button class="ghost" data-ombre="">Répéter avec la voix</button></div></div>`:''}`};
  const reviserDues=()=>{const ids=K.dues(W(),auj()).map(k=>k.slice(1)).filter(id=>E.PAR[id]).slice(0,10),l=[...ids,...(ids.length<5?ids:[])];lance(habille(E.serie(l,l.map(id=>Math.max(1,palier(id))),opts())),{titre:'Révision'})};
- return{sansSon,regleMuet,solde,range,dJour,dEp:EP.dAccueil,dScenes:EP.dScenes,jeux:EP.jeux,aRevoir:()=>K.dues(W(),auj()).filter(k=>E.PAR[k.slice(1)]).length,dCours,montre,clic:(d,b,Q)=>d.dues!=null?(reviserDues(),1):clic(d,b,Q),envoie,change,compte,revise,suite}};
+ return{sansSon,regleMuet,dJour,dEp:EP.dAccueil,dScenes:EP.dScenes,jeux:EP.jeux,aRevoir:()=>K.dues(W(),auj()).filter(k=>E.PAR[k.slice(1)]).length,dCours,montre,clic:(d,b,Q)=>d.dues!=null?(reviserDues(),1):clic(d,b,Q),envoie,change,compte,revise,suite}};
 return{creer}})();

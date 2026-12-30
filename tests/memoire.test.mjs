@@ -38,10 +38,3 @@ test('sans verrous, les emplacements ne s’accumulent pas et rien ne se perd',a
  const vieux=await ouvre();joue(vieux,1);for(let i=0;i<60;i++){h+=9e7;joue(await ouvre(),1);assert.ok(d.m.size<=13)}
  joue(vieux,5);assert.equal(E.merge((await ouvre()).m.tout(),null).xp,66); // l'onglet resté ouvert tout ce temps rejoue
 });
-
-// ---- Une réponse en attente de décision survit à un onglet tué, et n'est rangée qu'une fois
-test('en attente : rangée une seule fois par le premier autre onglet, jamais par celui qui l’a posée',()=>{const d=disque(),o=()=>M.attente({stockage:d}),a=o(),b=o(),c=o(),vus=[],prend=x=>x.reprendre(':u1',f=>{vus.push(f);return true});
- assert.ok(a.poser(':u1',{x:1}));prend(a);assert.deepEqual(vus,[]);assert.ok(a.la());prend(b);prend(c);assert.deepEqual(vus,[{x:1}]);assert.equal(a.la(),false);assert.equal(d.length,0);a.poser(':u1',{x:2});a.oter();prend(b);assert.equal(vus.length,1)});
-test('en attente : la note reste si elle n’a pas pu être rangée, et ne va jamais à une autre personne',()=>{const d=disque(),o=()=>M.attente({stockage:d}),a=o(),b=o();a.poser(':u1',{x:1});let n=0;const f=r=>()=>{n++;return r};
- b.reprendre('',f(true));b.reprendre(':u',f(true));assert.equal(n,0);b.reprendre(':u1',f(false));assert.equal(d.length,1);b.reprendre(':u1',f(true));assert.equal(d.length,0);assert.equal(n,2);a.poser(':u1',{x:2});b.poser(':u2',{x:3});b.effacer(':u1');assert.equal(d.length,1);assert.ok(b.la());b.oter();assert.equal(d.length,0)});
-test('en attente : une note abîmée ou un stockage plein ne bloquent rien',async()=>{const d=disque(),b=M.attente({stockage:d});d.setItem('wah-attente#z','{');let n=0;await b.reprendre('',()=>{n++;return true});assert.equal(n,0);const plein={...d,length:0,key:()=>null,getItem:()=>null,setItem(){throw Error('plein')}},p=M.attente({stockage:plein});assert.equal(p.poser('',{}),false);p.oter()});
