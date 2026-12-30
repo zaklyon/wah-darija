@@ -1,0 +1,18 @@
+// Wah Games : moteur autonome du jeu des familles. Aucun compte, réseau, UI ou point pédagogique.
+const WahFamilles=(()=>{
+ const FAMILLES=Object.freeze(['fermiers','pecheurs','boulangers','cuisiniers','artisans','commercants','jardiniers']);
+ const MEMBRES=Object.freeze(['pere','mere','fils','fille','grand-pere','grand-mere']);
+ const CARTES=Object.freeze(FAMILLES.flatMap(f=>MEMBRES.map(m=>f+':'+m)));
+ const rng=graine=>{let s=(graine>>>0)||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}};
+ const clone=p=>({tour:p.tour,mains:[p.mains[0].slice(),p.mains[1].slice()],pioche:p.pioche.slice(),gagnees:[p.gagnees[0].slice(),p.gagnees[1].slice()],termine:p.termine,gagnant:p.gagnant,dernier:p.dernier?{...p.dernier}:null});
+ const famille=c=>c.split(':')[0];
+ const complete=(mains,gagnees)=>{const done=[[],[]];for(let j=0;j<2;j++){const have=new Set(mains[j]);for(const f of FAMILLES){if(!gagnees[j].includes(f)&&MEMBRES.every(m=>have.has(f+':'+m))){done[j].push(f);for(const m of MEMBRES)mains[j]=mains[j].filter(c=>famille(c)!==f)}}}return done};
+ const refill=(p)=>{for(const j of [0,1])if(p.mains[j].length===0&&p.pioche.length)p.mains[j].push(p.pioche.shift());if(p.mains[p.tour].length===0&&p.mains[1-p.tour].length>0)p.tour=1-p.tour};
+ const fin=(p)=>{if(p.gagnees[0].length+p.gagnees[1].length===7){p.termine=true;p.gagnant=p.gagnees[0].length>p.gagnees[1].length?0:1;p.mains=[[],[]];p.pioche=[]}};
+ const nouvelle=graine=>{const r=rng(graine),deck=CARTES.slice();for(let i=deck.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}const mains=[[],[]];for(let i=0;i<12;i++)mains[i%2].push(deck.shift());const p={tour:0,mains,pioche:deck,gagnees:[[],[]],termine:false,gagnant:null,dernier:null};const done=complete(p.mains,p.gagnees);for(let j=0;j<2;j++)p.gagnees[j].push(...done[j]);refill(p);fin(p);return p};
+ const demande=(partie,joueur,carte)=>{if(partie.termine)return{ok:false,partie,raison:'terminee'};if(partie.tour!==joueur)return{ok:false,partie,raison:'tour'};if(!CARTES.includes(carte))return{ok:false,partie,raison:'carte'};if(partie.mains[joueur].includes(carte))return{ok:false,partie,raison:'deja'};if(!partie.mains[joueur].some(c=>famille(c)===famille(carte)))return{ok:false,partie,raison:'famille'};const p=clone(partie),opp=1-joueur;let resultat;if(p.mains[opp].includes(carte)){p.mains[opp]=p.mains[opp].filter(c=>c!==carte);p.mains[joueur].push(carte);resultat='recu'}else if(p.pioche.length){const d=p.pioche.shift();p.mains[joueur].push(d);resultat=d===carte?'pioche-cible':'pioche-autre';if(resultat==='pioche-autre')p.tour=opp}else{p.tour=opp;resultat='sans-pioche'}p.dernier={joueur,carte,resultat};const done=complete(p.mains,p.gagnees);for(let j=0;j<2;j++)p.gagnees[j].push(...done[j]);refill(p);fin(p);return{ok:true,partie:p}};
+ const vue=(partie,joueur)=>({joueur,main:partie.mains[joueur].slice(),adversaire:partie.mains[1-joueur].length,pioche:partie.pioche.length,gagnees:[partie.gagnees[0].slice(),partie.gagnees[1].slice()],tour:partie.tour,termine:partie.termine,gagnant:partie.gagnant,dernier:partie.dernier?{...partie.dernier}:null});
+ const choixIA=(v,hasard=Math.random)=>{if(v.termine||v.tour!==v.joueur||!v.main.length)return null;const cands=[];const seen=new Set();for(const c of v.main){const f=famille(c);if(!seen.has(f)){seen.add(f);for(const m of MEMBRES){const id=f+':'+m;if(!v.main.includes(id))cands.push(id)}}}if(!cands.length)return null;return cands[Math.floor(hasard()*cands.length)]};
+ return{FAMILLES,MEMBRES,CARTES,nouvelle,demande,vue,choixIA};
+})();
+if(typeof module!=='undefined')module.exports=WahFamilles;
