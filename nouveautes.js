@@ -5,6 +5,9 @@
 //   p : [ce que c'est, ce qu'on peut y faire]   ou : où retrouver ce qui a changé de place
 const WahNouveautes=(()=>{
 const LISTE=[
+ {v:6,t:'Prévoir et demander en darija',p:[
+  ['Neuf nouveaux cours','Futur, ordres, interdictions, envies, possession, émotions, santé et argent.'],
+  ['À toi de construire','36 phrases à construire avec des explications propres à chaque erreur, sans points.']]},
  {v:5,t:'Apprends à raconter hier',p:[
   ['Le passé et l’imparfait','Neuf nouveaux cours guidés pour raconter des faits et des habitudes.'],
   ['Construis tes phrases','36 phrases à écrire, avec les explications des erreurs, sans points.']]},
