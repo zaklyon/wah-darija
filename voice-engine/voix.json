@@ -1,0 +1,176 @@
+{
+ "_": "Distribution des voix. Les 12 premiers personnages après les voix des cours existent déjà dans l’application (PERSOS, epreuves-contenu.js) et gardent leur nom, car il fait partie de l’identifiant du son. « moteur » reste vide tant qu’une écoute par des locuteurs n’a pas validé le choix.",
+ "voix": [
+  {
+   "id": "cours",
+   "role": "La voix des cours",
+   "usage": [
+    "cours"
+   ],
+   "profil": "femme, trentaine, posée, articulation nette",
+   "repli": null
+  },
+  {
+   "id": "cours-h",
+   "role": "Deuxième voix des cours",
+   "usage": [
+    "cours"
+   ],
+   "profil": "homme, trentaine, calme, articulation nette",
+   "repli": "cours"
+  },
+  {
+   "id": "mami",
+   "role": "Ta grand-mère",
+   "usage": [
+    "conversations",
+    "histoires"
+   ],
+   "profil": "femme âgée, voix fragile, lente, tendre",
+   "repli": "yemma"
+  },
+  {
+   "id": "yemma",
+   "role": "Yemma",
+   "usage": [
+    "conversations",
+    "histoires"
+   ],
+   "profil": "femme, cinquantaine, chaleureuse, rapide",
+   "repli": "cours"
+  },
+  {
+   "id": "tante",
+   "role": "Ta tante",
+   "usage": [
+    "conversations",
+    "histoires"
+   ],
+   "profil": "femme, quarantaine, énergique, insiste à table",
+   "repli": "yemma"
+  },
+  {
+   "id": "oncle",
+   "role": "Ton oncle",
+   "usage": [
+    "conversations",
+    "histoires"
+   ],
+   "profil": "homme, cinquantaine, grave, blagueur",
+   "repli": "cours-h"
+  },
+  {
+   "id": "ami",
+   "role": "Ton ami",
+   "usage": [
+    "conversations",
+    "jeux"
+   ],
+   "profil": "homme, vingtaine, enthousiaste",
+   "repli": "cours-h"
+  },
+  {
+   "id": "marchand",
+   "role": "Le marchand",
+   "usage": [
+    "conversations",
+    "jeux"
+   ],
+   "profil": "homme, quarantaine, voix forte, rythme rapide",
+   "repli": "oncle"
+  },
+  {
+   "id": "chauffeur",
+   "role": "Le chauffeur",
+   "usage": [
+    "conversations"
+   ],
+   "profil": "homme, quarantaine, bavard, voix un peu rauque",
+   "repli": "oncle"
+  },
+  {
+   "id": "pharmacienne",
+   "role": "La pharmacienne",
+   "usage": [
+    "conversations"
+   ],
+   "profil": "femme, quarantaine, rassurante, mélange le français",
+   "repli": "cours"
+  },
+  {
+   "id": "serveur",
+   "role": "Le serveur",
+   "usage": [
+    "conversations"
+   ],
+   "profil": "homme, trentaine, poli, pressé",
+   "repli": "cours-h"
+  },
+  {
+   "id": "voisine",
+   "role": "La voisine",
+   "usage": [
+    "conversations",
+    "histoires"
+   ],
+   "profil": "femme, soixantaine, curieuse, voix qui porte",
+   "repli": "yemma"
+  },
+  {
+   "id": "invitee",
+   "role": "Une invitée",
+   "usage": [
+    "conversations"
+   ],
+   "profil": "femme, vingtaine, réservée, souriante",
+   "repli": "cours"
+  },
+  {
+   "id": "passante",
+   "role": "Une passante",
+   "usage": [
+    "conversations"
+   ],
+   "profil": "femme, trentaine, naturelle, un peu pressée",
+   "repli": "cours"
+  },
+  {
+   "id": "djeddi",
+   "role": "Ton grand-père",
+   "usage": [
+    "histoires"
+   ],
+   "profil": "homme âgé, grave, prend son temps",
+   "repli": "oncle"
+  },
+  {
+   "id": "khti",
+   "role": "Ta sœur",
+   "usage": [
+    "conversations",
+    "jeux"
+   ],
+   "profil": "femme, vingtaine, vive, moqueuse",
+   "repli": "cours"
+  },
+  {
+   "id": "khouya",
+   "role": "Ton frère",
+   "usage": [
+    "conversations",
+    "jeux"
+   ],
+   "profil": "homme, vingtaine, détendu",
+   "repli": "cours-h"
+  },
+  {
+   "id": "meneur",
+   "role": "L’animateur des jeux",
+   "usage": [
+    "jeux"
+   ],
+   "profil": "homme, trentaine, rythme de jeu télévisé",
+   "repli": "cours-h"
+  }
+ ]
+}

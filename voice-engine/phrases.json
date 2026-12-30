@@ -1,0 +1,273 @@
+[
+ {
+  "id": "G1",
+  "categorie": "grammaire",
+  "arabe": "شكون هادا اللي في التصويرة؟",
+  "latin": "Chkoun hada lli f et-teswira?",
+  "francais": "Qui est celui qui est sur la photo ?",
+  "ecouter": "« lli » bien relié ; la question s’entend",
+  "audio_wah": "v7gj08b"
+ },
+ {
+  "id": "G2",
+  "categorie": "grammaire",
+  "arabe": "ختي كانت تقرا في الليسي",
+  "latin": "Khti kanet teqra f el-lycée",
+  "francais": "Ma sœur étudiait au lycée",
+  "ecouter": "féminin : kanet teqra, pas kan yeqra",
+  "audio_wah": "vibftfm"
+ },
+ {
+  "id": "G3",
+  "categorie": "grammaire",
+  "arabe": "صحابي غادي يجو للدار",
+  "latin": "S7abi ghadi ydjou lel-dar",
+  "francais": "Mes amis vont venir à la maison",
+  "ecouter": "pluriel : le -ou final de ydjou",
+  "audio_wah": "v1gwuvtj"
+ },
+ {
+  "id": "G4",
+  "categorie": "grammaire",
+  "arabe": "اليوم خير من البارح",
+  "latin": "El-youm khir men el-bare7",
+  "francais": "Aujourd’hui est mieux qu’hier",
+  "ecouter": "le 7 final de el-bare7",
+  "audio_wah": "v1e4wzif"
+ },
+ {
+  "id": "G5",
+  "categorie": "grammaire",
+  "arabe": "هادي الدار اللي كنّا فيها بكري",
+  "latin": "Hadi ed-dar lli kounna fiha bekri",
+  "francais": "C’est la maison où nous étions avant",
+  "ecouter": "kounna : le n double",
+  "audio_wah": "v17zz6b5"
+ },
+ {
+  "id": "G6",
+  "categorie": "grammaire",
+  "arabe": "إيلا جيت، عيّط لي",
+  "latin": "Ila djit, 3ayyet li",
+  "francais": "Si tu viens, appelle-moi",
+  "ecouter": "la condition, puis l’ordre ; le 3 de 3ayyet",
+  "audio_wah": "v1qukr9u"
+ },
+ {
+  "id": "N1",
+  "categorie": "négation",
+  "arabe": "ما غاديش يخدم غدوة",
+  "latin": "Ma ghadich yekhdem ghedwa",
+  "francais": "Il ne va pas travailler demain",
+  "ecouter": "ma ET -ch audibles ; gh et kh distincts",
+  "audio_wah": "v1e4jccx"
+ },
+ {
+  "id": "N2",
+  "categorie": "négation",
+  "arabe": "ما تروحش للسوق!",
+  "latin": "Ma trou7ch lel-souk!",
+  "francais": "Ne va pas au marché !",
+  "ecouter": "le groupe 7ch ; ton de l’ordre",
+  "audio_wah": "vi0chp1"
+ },
+ {
+  "id": "N3",
+  "categorie": "négation",
+  "arabe": "ما على باليش، ما ڨالو لي والو",
+  "latin": "Ma 3labalich, ma galou li walou",
+  "francais": "Je ne sais pas, ils ne m’ont rien dit",
+  "ecouter": "deux négations ; le g de galou",
+  "audio_wah": "v1qtos06"
+ },
+ {
+  "id": "N4",
+  "categorie": "négation",
+  "arabe": "ما تخافيش من الكلب",
+  "latin": "Ma tkhafich men el-kelb",
+  "francais": "N’aie pas peur du chien (à une femme)",
+  "ecouter": "le -i du féminin ; k de kelb, pas g",
+  "audio_wah": "vy7sewk"
+ },
+ {
+  "id": "N5",
+  "categorie": "négation",
+  "arabe": "ما نقدرش نجي للدار",
+  "latin": "Ma neqderch ndji lel-dar",
+  "francais": "Je ne peux pas venir à la maison",
+  "ecouter": "« je » : n- au début des deux verbes",
+  "audio_wah": "vj59vkg"
+ },
+ {
+  "id": "C1",
+  "categorie": "nombre",
+  "arabe": "ختي كبر منّي بعامين",
+  "latin": "Khti kber menni b 3amin",
+  "francais": "Ma sœur a deux ans de plus que moi",
+  "ecouter": "3amin : deux ans, pas un",
+  "audio_wah": "vycryu"
+ },
+ {
+  "id": "C2",
+  "categorie": "nombre",
+  "arabe": "جدّي خرج من مستا و عمرَه عشرين عام",
+  "latin": "Djeddi khrej men Mosta w 3omrah 3echrin 3am",
+  "francais": "Mon grand-père a quitté Mosta à vingt ans",
+  "ecouter": "trois 3 dans la phrase ; « Mosta » reconnaissable",
+  "audio_wah": "vrp0vl"
+ },
+ {
+  "id": "C3",
+  "categorie": "nombre",
+  "arabe": "الصرف نتاع مية دينار",
+  "latin": "Es-serf nta3 mya dinar",
+  "francais": "La monnaie de cent dinars",
+  "ecouter": "mya : deux syllabes",
+  "audio_wah": "v11gqf0i"
+ },
+ {
+  "id": "C4",
+  "categorie": "nombre",
+  "arabe": "مية و عشرين الكيلو",
+  "latin": "Mya w 3echrin el-kilo",
+  "francais": "Cent vingt le kilo",
+  "ecouter": "le nombre composé",
+  "audio_wah": "v1any331"
+ },
+ {
+  "id": "C5",
+  "categorie": "nombre",
+  "arabe": "عندي تلت ولاد و بنت",
+  "latin": "3andi telt wlad w bent",
+  "francais": "J’ai trois garçons et une fille",
+  "ecouter": "telt, forme courte ; wlad au pluriel",
+  "audio_wah": "vh74isd"
+ },
+ {
+  "id": "E1",
+  "categorie": "expression",
+  "arabe": "توحّشتكم بزّاف!",
+  "latin": "Twa77echtkoum bezzaf!",
+  "francais": "Vous m’avez beaucoup manqué !",
+  "ecouter": "le 7 double ; l’émotion",
+  "audio_wah": "v6fz1yf"
+ },
+ {
+  "id": "E2",
+  "categorie": "expression",
+  "arabe": "بصحّتك. زيد شويّة!",
+  "latin": "Besse7tek. Zid chwiya!",
+  "francais": "À ta santé. Reprends-en un peu !",
+  "ecouter": "chaleur de l’invitation",
+  "audio_wah": "v1ww5m0r"
+ },
+ {
+  "id": "E3",
+  "categorie": "expression",
+  "arabe": "ياخي ما كليت والو!",
+  "latin": "Yakhi ma klit walou!",
+  "francais": "Mais tu n’as rien mangé !",
+  "ecouter": "l’étonnement de yakhi",
+  "audio_wah": "v7v07gr"
+ },
+ {
+  "id": "E4",
+  "categorie": "expression",
+  "arabe": "هيّا نحوّسو شويّة",
+  "latin": "Hayya n7awsou chwiya",
+  "francais": "Allez, on se promène un peu",
+  "ecouter": "l’élan ; w double",
+  "audio_wah": "v1jb5gvt"
+ },
+ {
+  "id": "E5",
+  "categorie": "expression",
+  "arabe": "ألو، وليدي! غادي ندير الطعام.",
+  "latin": "Allo, wlidi! Ghadi ndir et-t3am.",
+  "francais": "Allô, mon petit ! Je vais faire le couscous.",
+  "ecouter": "la voix d’une mère ; t3am sans voyelle au début",
+  "audio_wah": "vlwgq6f"
+ },
+ {
+  "id": "E6",
+  "categorie": "expression",
+  "arabe": "لا، صحّيت. ربّي يخلّيك.",
+  "latin": "La, sa77it. Rabbi ykhellik.",
+  "francais": "Non, merci. Que Dieu te garde.",
+  "ecouter": "la politesse ; kh et l double",
+  "audio_wah": "v45pcpe"
+ },
+ {
+  "id": "M1",
+  "categorie": "français mêlé",
+  "arabe": "الباطرون ڨال لي بلّي غدوة ما نخدموش",
+  "latin": "El-patron gal li belli ghedwa ma nekkhedmouch",
+  "francais": "Le patron m’a dit que demain on ne travaille pas",
+  "ecouter": "patron à l’algérienne ; g de gal",
+  "audio_wah": "vf5jd97"
+ },
+ {
+  "id": "M2",
+  "categorie": "français mêlé",
+  "arabe": "ناخدو طاكسي، الكار بعيد",
+  "latin": "Nakhdou taxi, el-kar b3id",
+  "francais": "On prend un taxi, le bus est loin",
+  "ecouter": "el-kar : un vrai k, pas un g",
+  "audio_wah": "v14qaj1l"
+ },
+ {
+  "id": "M3",
+  "categorie": "français mêlé",
+  "arabe": "عندي رونديفو غدوة مع الميدسان",
+  "latin": "3andi rendez-vous ghedwa m3a le médecin",
+  "francais": "J’ai rendez-vous demain avec le médecin",
+  "ecouter": "le passage au français, sans cassure",
+  "mixte": "عندي rendez-vous غدوة مع le médecin"
+ },
+ {
+  "id": "M4",
+  "categorie": "français mêlé",
+  "arabe": "بعت لي ميساج كي توصل",
+  "latin": "B3et li message ki tewsel",
+  "francais": "Envoie-moi un message quand tu arrives",
+  "ecouter": "message au milieu de la phrase",
+  "mixte": "بعت لي message كي توصل",
+  "audio_wah": "v17pbvdp"
+ },
+ {
+  "id": "M5",
+  "categorie": "français mêlé",
+  "arabe": "راني آن روطار، الكار راه عامر",
+  "latin": "Rani en retard, el-kar rah 3amer",
+  "francais": "Je suis en retard, le bus est plein",
+  "ecouter": "voyelles nasales françaises",
+  "mixte": "راني en retard، الكار راه عامر"
+ },
+ {
+  "id": "K1",
+  "categorie": "contraste",
+  "arabe": "كول الحوت!",
+  "latin": "Koul el-7out!",
+  "francais": "Mange le poisson !",
+  "ecouter": "k, pas g : « goul » voudrait dire « dis »",
+  "audio_wah": "vhzujev"
+ },
+ {
+  "id": "K2",
+  "categorie": "contraste",
+  "arabe": "ڨول لها!",
+  "latin": "Goul lha!",
+  "francais": "Dis-lui ! (à elle)",
+  "ecouter": "g, pas k ; lha, pas lah",
+  "audio_wah": "v96gzdw"
+ },
+ {
+  "id": "K3",
+  "categorie": "contraste",
+  "arabe": "ختي راها ڨاعدة مع يمّا",
+  "latin": "Khti raha ga3da m3a yemma",
+  "francais": "Ma sœur est assise avec ma mère",
+  "ecouter": "kh, g et 3 dans la même phrase",
+  "audio_wah": "v1g6239k"
+ }
+]
