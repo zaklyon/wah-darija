@@ -1,47 +1,64 @@
-# Mission Monstro : banc des voix sur RX 9070 XT
+# Mission Monstro : comparer trois moteurs sur la RX 9070 XT
 
-But : mesurer sur ton PC ce qui n'a pas pu l'être ici, avec les mêmes 30 phrases. **Aucune production pour l'application.**
+But : les mêmes 30 phrases avec Supertonic 3, VoxCPM2 et Habibi ALG, ce dernier avec deux voix **entièrement synthétiques**. Tout tient dans un script. **Aucune production pour l'application.**
+
+## Avant de commencer
+
+1. Montrer à Zakaria ce qui sera téléchargé, et attendre son accord :
+
+   ```
+   python voice-engine/mission/mission.py
+   ```
+
+   Cette commande ne télécharge rien.
+2. Python 3.11, 3.12 ou 3.13, Node, et 40 Go libres.
+3. Pilote AMD Adrenalin 26.11.2 ou plus récent, celui que cite AMD pour ROCm 10.2.
+
+## Lancer
+
+Choisir un dossier **hors du dépôt**, par exemple `D:\wah-banc`.
+
+```
+python voice-engine/mission/mission.py lancer --dossier D:\wah-banc --court
+python voice-engine/mission/mission.py lancer --dossier D:\wah-banc
+```
+
+La première fait 2 phrases, pour vérifier la carte. La seconde fait les 30. **Après un arrêt ou une erreur, relancer la même commande** : les sons déjà bons sont contrôlés et gardés, les autres sont refaits.
+
+## Ce que fait le script
+
+| Étape | Contenu |
+| --- | --- |
+| Environnements | Trois environnements Python séparés, dans le dossier choisi |
+| Carte | Cherche la RX 9070 XT par son nom et fait un vrai calcul. Sans elle, VoxCPM2 et Habibi sont bloqués : pas de repli silencieux sur le processeur |
+| Supertonic 3 | 10 voix intégrées, sur processeur |
+| VoxCPM2 | 4 voix décrites, plus deux graines de « mere » pour mesurer la stabilité |
+| Extraits | VoxCPM2 invente une femme et un homme, trois essais chacun. L'essai le plus fidèle au texte est gardé, avec sa fiche d'origine |
+| Habibi ALG | Les 30 phrases avec ces deux extraits |
+| Mesures | Écoute automatique, stabilité du timbre, vitesse, mémoire de la carte |
+| Écoute | `page/index.html`, à l'aveugle : 8 voix au plus, dans un ordre différent à chaque phrase |
+
+## Droits de Habibi
+
+L'auteur publie le modèle algérien en Apache 2.0. Il est pourtant affiné depuis F5-TTS, que le même auteur publie en CC-BY-NC 4.0. Le script l'autorise donc **pour ce banc seulement**, et le moteur refuse toute publication tant que l'auteur n'a pas répondu.
+
+## Ce qui a déjà été essayé
+
+Le 30 décembre, passage court sur processeur, sans carte : installations réelles, modèles téléchargés et contrôlés, sons de Supertonic, VoxCPM2 et Habibi, mesures et page d'écoute. L'essai a aussi été coupé plusieurs fois, faute de mémoire (8 Go) : il a repris sans perdre de son. Seul l'extrait de femme a pu être fabriqué ici.
+
+Les paquets existent pour Windows avec Python 3.11, 3.12 et 3.13 : la liste complète a été résolue, pas installée. **Rien n'a encore tourné sous Windows ni sur la RX 9070 XT.** C'est ce que le passage court doit vérifier.
 
 ## Interdits
 
-- Aucune dépense, aucun compte payant, aucune clé.
-- Aucun extrait de voix d'une personne, y compris les extraits de démonstration de Natiq, KasbahTTS ou 3arab-TTS.
-- Ne pas modifier `voix/`, ni aucun fichier de l'application.
-- OmniVoice et Natiq sont non commerciaux : ne rien publier de leurs sons.
-- Ne pas mettre de sons ni de modèles dans le dépôt.
-
-## Préparation
-
-1. Vérifier l'espace libre : 40 Go.
-2. Un dossier et un environnement Python séparés par moteur.
-3. Noter la version de Windows, du pilote, de ROCm et de PyTorch.
-4. Vérifier la carte : `python -c "import torch;print(torch.__version__,torch.cuda.is_available(),torch.cuda.get_device_name(0))"`. ROCm s'affiche aussi sous « cuda ».
-
-## Essais, dans cet ordre
-
-| # | Moteur | Commande depuis la racine du dépôt | Droit |
-| --- | --- | --- | --- |
-| 1 | Supertonic 3, processeur | `python voice-engine/adaptateurs/moteur_supertonic.py voice-engine/phrases.json sons` | publiable |
-| 2 | VoxCPM2, ROCm | `python voice-engine/adaptateurs/moteur_voxcpm2.py voice-engine/phrases.json sons` | publiable |
-| 3 | VoxCPM2, Vulkan | GGUF de [DennisHuang648](https://huggingface.co/DennisHuang648/VoxCPM2-GGUF) avec `llama.cpp-omni`, mêmes descriptions | publiable |
-| 4 | Chatterbox V3 | `python voice-engine/adaptateurs/moteur_chatterbox.py voice-engine/phrases.json sons` | origine de la voix à préciser |
-| 5 | 3arab-TTS VoiceDesign | Suivre le [dépôt](https://github.com/sherif1313/3arab-TTS), deux descriptions, une femme et un homme. Écrire l'adaptateur avec `commun.py` | à préciser |
-| 6 | OmniVoice | `USAGE=comparaison-non-commerciale` puis `moteur_omnivoice.py`. Adaptateur jamais exécuté : le corriger si besoin | comparaison |
-
-Chaque adaptateur reprend où il s'est arrêté. Un son existant n'est jamais refait. Si un moteur ne démarre pas en deux heures, noter l'erreur et passer au suivant.
-
-**En attente d'un accord écrit de Zakaria, ne pas lancer :** Habibi ALG et KasbahTTS avec un extrait conçu par VoxCPM2, et Azure S0.
-
-## Mesures
-
-```
-python voice-engine/ecoute_auto.py voice-engine/phrases.json sons
-python voice-engine/stabilite.py sons chemin/vers/ve.pt
-node voice-engine/bilan.mjs sons > resultats-monstro.json
-```
-
-Relever aussi la mémoire maximale de la carte et le temps du premier son. Relancer VoxCPM2 avec trois graines pour la voix « mere ».
+- Aucune dépense, aucun compte, aucune clé. Ni Azure, ni abonnement.
+- Aucun extrait d'une personne, d'une démonstration ou d'un autre fournisseur.
+- Ni OmniVoice, ni Natiq : leur licence non commerciale ne permet pas clairement ce test.
+- Ne pas toucher à `voix/` ni à l'application. Ni sons, ni modèles, ni journaux dans le dépôt.
+- Ne pas forcer un contrôle qui refuse un fichier. Noter le message et s'arrêter là.
 
 ## À rendre
 
-Une PR en brouillon vers `claude/voice-engine` avec `resultats-monstro.json`, les versions, les erreurs, et les adaptateurs corrigés. Garder les sons dans un dossier local, pour l'écoute à l'aveugle.
+1. Une PR en brouillon vers `claude/voice-engine`, avec seulement `resultats-monstro.json` et les corrections du script s'il y en a. Le relire avant : il ne contient ni nom ni chemin, mais décrit la machine.
+2. La page d'écoute reste sur le PC, pour Zakaria et sa famille. Leur avis copié passe avant les chiffres.
+
+Si une étape échoue deux fois, joindre les 30 dernières lignes de `journaux/<étape>.log`, sans chemin personnel, et passer à la suite.

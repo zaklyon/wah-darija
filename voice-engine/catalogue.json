@@ -7,11 +7,11 @@
   "parle": "algérien",
   "mode": "extrait",
   "licence_code": "MIT (F5-TTS)",
-  "licence_poids": "Apache 2.0 pour ALG, EGY, IRQ, MAR et MSA ; CC-BY-NC-SA pour unifié, SAU et UAE",
+  "licence_poids": "Apache 2.0 pour ALG, EGY, IRQ, MAR et MSA, selon l’auteur ; CC-BY-NC-SA pour unifié, SAU et UAE",
   "voix": "aucune voix intégrée",
   "taille": "1,35 Go",
   "verdict": "condition",
-  "note": "Moteur des 1 760 sons actuels. Libre, mais il lui faut un extrait autorisé."
+  "note": "Moteur des 1 760 sons actuels. Affiné depuis F5-TTS, que le même auteur publie en CC-BY-NC 4.0 : lui demander de confirmer l’Apache 2.0 avant de publier. Il lui faut un extrait."
  },
  {
   "id": "Voice213/KasbahTTS-V0",
@@ -24,7 +24,7 @@
   "voix": "aucune voix intégrée",
   "taille": "1,35 Go",
   "verdict": "condition",
-  "note": "Annoncé comme affiné depuis Habibi. Son vocabulaire est identique, octet pour octet, à celui du modèle ALG, ce qui va dans le sens d’une base Apache 2.0. Données d’entraînement non décrites. Pas de français, pas de chiffres. Les trois extraits de démonstration n’ont ni nom ni accord : ne pas les utiliser."
+  "note": "Annoncé comme affiné depuis Habibi. Son vocabulaire est identique, octet pour octet, à celui du modèle ALG, ce qui va dans le sens de cette base, avec la même question sur F5-TTS. Données d’entraînement non décrites. Pas de français, pas de chiffres. Les trois extraits de démonstration n’ont ni nom ni accord : ne pas les utiliser."
  },
  {
   "id": "algerian-nlp/EL-HARRACHI-Lite",
@@ -102,7 +102,7 @@
   "voix": "—",
   "taille": "0,14 Go, plus 9,3 Go de base",
   "verdict": "comparaison",
-  "note": "Adaptateur de Higgs TTS 3, lui aussi non commercial : deux accords seraient nécessaires. 303 heures de darija. Licence commerciale possible auprès de Natiq Studio."
+  "note": "Adaptateur de Higgs TTS 3, lui aussi non commercial : deux accords seraient nécessaires. 303 heures de darija. Licence commerciale possible auprès de Natiq Studio. Non lancé, même raison qu’OmniVoice."
  },
  {
   "id": "k2-fsa/OmniVoice",
@@ -116,7 +116,7 @@
   "voix": "voix aléatoire ou décrite",
   "taille": "3,27 Go",
   "verdict": "comparaison",
-  "note": "Seul modèle qui déclare l’algérien et parle sans extrait. La voix par description n’a été entraînée qu’en chinois et en anglais."
+  "note": "Seul modèle qui déclare l’algérien et parle sans extrait. La voix par description n’a été entraînée qu’en chinois et en anglais. Non lancé : l’évaluation pour un produit public n’est pas clairement permise."
  },
  {
   "id": "oddadmix/lahgtna-omnivoice-v2",
@@ -215,7 +215,7 @@
   "id": "Supertone/supertonic-3",
   "nom": "Supertonic 3",
   "lien": "https://huggingface.co/Supertone/supertonic-3",
-  "revision": "3cadd1ee",
+  "revision": "724fb5ab",
   "parle": "arabe standard, français, 31 langues",
   "mode": "voix intégrées",
   "licence_code": "MIT",
@@ -223,7 +223,7 @@
   "voix": "dix voix, F1 à F5 et M1 à M5",
   "taille": "0,41 Go",
   "verdict": "candidat",
-  "note": "Tourne sur processeur. L’éditeur ne réclame aucun droit sur les sons, sous réserve des usages interdits. Dépôt de code archivé : plus de corrections à attendre."
+  "note": "Tourne sur processeur. L’éditeur ne réclame aucun droit sur les sons, sous réserve des usages interdits. Dépôt de code archivé : plus de corrections à attendre. Candidat à tester : l’accent n’est pas validé."
  },
  {
   "id": "OpenMOSS-Team/MOSS-TTS-v1.5",
@@ -503,7 +503,7 @@
   "licence_poids": "Service",
   "voix": "deux voix algériennes sous contrat Microsoft",
   "verdict": "condition",
-  "note": "Référence de qualité. L’usage des sons n’est accordé qu’à l’offre payante. Les conditions interdisent de s’en servir pour créer un produit concurrent : ne pas les prendre comme extrait pour un autre moteur."
+  "note": "Référence de qualité. L’usage des sons n’est accordé qu’à l’offre payante. Les conditions interdisent de s’en servir pour créer un produit concurrent : ne pas les prendre comme extrait pour un autre moteur. Écarté pour l’instant par Zakaria : ni Azure, ni abonnement."
  },
  {
   "id": "edge-tts",

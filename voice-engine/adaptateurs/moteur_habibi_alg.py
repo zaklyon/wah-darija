@@ -1,20 +1,33 @@
-# Habibi-TTS, modèle algérien (Apache 2.0). Il lui faut un extrait de référence : il refuse de démarrer sans autorisation écrite.
-#   REFERENCE=voix.wav REFERENCE_TEXTE='…' AUTORISATION=autorisation.json python adaptateurs/moteur_habibi_alg.py demandes.json dossier
-# autorisation.json = {"titulaire","date","usages":["application publique"],"empreinte_sha256" de l'extrait}. Voir docs/voice-engine/voix-autorisees.md
-import hashlib,json,os,sys
-from commun import lancer,sans_voyelles
-R,T,A=(os.environ.get(x) for x in('REFERENCE','REFERENCE_TEXTE','AUTORISATION'))
-if not(R and T and A):sys.exit('Extrait, texte et autorisation obligatoires.')
-a=json.load(open(A,encoding='utf8'))
-if not isinstance(a,dict) or not a.get('titulaire') or not a.get('date') or 'application publique' not in a.get('usages',[]) or a.get('empreinte_sha256')!=hashlib.sha256(open(R,'rb').read()).hexdigest():sys.exit('Autorisation incomplète, ou qui ne correspond pas à cet extrait.')
-def charger():
-    import torch
-    from huggingface_hub import hf_hub_download as h
-    from f5_tts.infer.utils_infer import load_model,load_vocoder,preprocess_ref_audio_text
+# Habibi-TTS, modèle algérien. Il lui faut un extrait : ici, uniquement une voix synthétique, fabriquée par reference_synthetique.py. Banc seulement.
+#   python adaptateurs/moteur_habibi_alg.py demandes.json dossier dossier-des-references
+import glob,os,sys
+from commun import Refus,lancer,lire,sans_voyelles,sha
+def references(D):
+    o={}
+    for f in sorted(glob.glob(os.path.join(D,'*.autorisation.json'))):
+        w=f.replace('.autorisation.json','.wav')
+        try:o[os.path.basename(w)[:-4]]=(lire(f),sha(w),w)
+        except(OSError,ValueError):raise Refus('Extrait ou autorisation illisible : '+os.path.basename(f))
+    if not o:raise Refus('Aucun extrait synthétique autorisé dans ce dossier.')
+    return o
+def charger(d):
+    import torch,torchaudio,wave
+    import numpy as np
+    # Les extraits sont nos propres WAV 16 bits mono : les lire directement évite d'exiger FFmpeg sous Windows
+    def ouvrir(f,*a,**k):
+        with wave.open(f,'rb') as x:return torch.from_numpy(np.frombuffer(x.readframes(x.getnframes()),np.int16).astype(np.float32)/32768)[None],x.getframerate()
+    torchaudio.load=ouvrir
+    from f5_tts.infer.utils_infer import load_model,load_vocoder
     from f5_tts.model import DiT
-    n='SWivid/Habibi-TTS';rev='3ad11a152851245c002156526c5e1d0b12f2b9d5';d='cuda' if torch.cuda.is_available() else 'cpu'
-    return dict(voc=load_vocoder('vocos',device=d),m=load_model(DiT,dict(dim=1024,depth=22,heads=16,ff_mult=2,text_dim=512,conv_layers=4),h(n,'Specialized/ALG/model_100000.safetensors',revision=rev),vocab_file=h(n,'Specialized/ALG/vocab.txt',revision=rev),device=d),ref=preprocess_ref_audio_text(R,T),d=d)
-def dire(m,v,t):
-    from f5_tts.infer.utils_infer import infer_process
-    w,sr,_=infer_process(*m['ref'],t,m['m'],m['voc'],nfe_step=16,device=m['d']);return w,sr
-lancer('habibi-alg',charger,dire,{'autorisee':1},revision='3ad11a152851245c002156526c5e1d0b12f2b9d5',texte=lambda p:sans_voyelles(p['arabe']))
+    c='cuda' if torch.cuda.is_available() else 'cpu';h=os.path.join(d['habibi-alg'],'Specialized','ALG')
+    return dict(d=c,voc=load_vocoder('vocos',is_local=True,local_path=d['vocos'],device=c),m=load_model(DiT,dict(dim=1024,depth=22,heads=16,ff_mult=2,text_dim=512,conv_layers=4),os.path.join(h,'model_100000.safetensors'),vocab_file=os.path.join(h,'vocab.txt'),device=c))
+def preparer(R):
+    def dire(m,v,t):
+        import torch
+        from f5_tts.infer.utils_infer import infer_process
+        a,_,w=R[v['extrait']];torch.manual_seed(v['graine']);s,sr,_=infer_process(w,a['origine']['texte'].rstrip('. ')+'. ',t,m['m'],m['voc'],nfe_step=16,device=m['d']);return s,sr
+    return dire
+def texte(p):return sans_voyelles(p['arabe']),['voyelles brèves retirées']
+if __name__=='__main__':
+    if len(sys.argv)<4:raise Refus('Dossier des références obligatoire.')
+    R=references(sys.argv[3]);sys.exit(lancer('habibi-alg',charger,preparer(R),{v:dict(extrait=v,graine=7) for v in R},modeles=['habibi-alg','vocos'],reglages=dict(etapes=16),texte=texte,logiciels=['f5-tts','vocos','torch'],autorisations={v:x[:2] for v,x in R.items()},args=sys.argv[1:3]+sys.argv[4:]))

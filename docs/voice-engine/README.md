@@ -5,9 +5,9 @@ Trouver des voix gratuites et publiables pour Wah, puis pouvoir en changer sans 
 ## Ce qu'il faut retenir
 
 1. **Aucun modèle gratuit ne donne aujourd'hui, prêt à l'emploi, une voix algérienne aux droits clairs.** Les modèles algériens demandent un extrait de voix (Habibi ALG, KasbahTTS) ou reposent sur des enregistrements sans accord documenté (EL-HARRACHI, Hadra).
-2. **Supertonic 3 est le meilleur candidat gratuit immédiat** : dix voix intégrées, processeur seul, droits clairs. Mais il parle arabe standard. Son accent n'a pas été jugé.
-3. **La piste la plus prometteuse combine deux modèles Apache 2.0** : concevoir une voix qui n'appartient à personne avec VoxCPM2, puis s'en servir comme extrait pour Habibi ALG. Non testée : elle demande l'accord de Zakaria, puisque la consigne est de ne rien cloner sans autorisation.
-4. **Azure n'est pas gratuit pour nous, mais presque.** Les conditions n'accordent l'usage des sons qu'à l'offre payante. Tout le site fait 27 384 caractères : environ **0,41 $ par voix, une seule fois**, au tarif de 15 $ le million.
+2. **Supertonic 3 est le meilleur candidat gratuit immédiat** : dix voix intégrées, processeur seul, aucun droit réclamé sur les sons. Mais il parle arabe standard, et son accent n'a pas été jugé. Sur les mêmes phrases, il fait jeu égal avec la voix actuelle.
+3. **La piste algérienne la plus prometteuse combine deux modèles** : concevoir une voix qui n'appartient à personne avec VoxCPM2, puis s'en servir comme extrait pour Habibi ALG. Accord de Zakaria donné pour le banc. Publication bloquée : Habibi est affiné depuis F5-TTS, publié en CC-BY-NC 4.0 par le même auteur, qui devra confirmer.
+4. **Azure n'est pas gratuit pour nous, mais presque.** Les conditions n'accordent l'usage des sons qu'à l'offre payante. Tout le site fait 27 384 caractères : environ **0,41 $ par voix, une seule fois**, au tarif de 15 $ le million. Écarté pour l'instant, par décision de Zakaria.
 
 ## Licences : quatre questions, pas une
 
@@ -28,31 +28,36 @@ Les 40 solutions sont dans [recensement.md](recensement.md).
 
 ### Mesures du 30 décembre, processeur à 2 cœurs, sans carte graphique
 
-| Moteur, voix | Sons | Écart médian | Bien reconnues | Perdues | Timbre stable | Calcul / durée |
-| --- | --- | --- | --- | --- | --- | --- |
-| Supertonic 3, M5 | 30 | 0 % | 26 | 1 | 0,83 | 0,26 |
-| Supertonic 3, F3 | 30 | 4,8 % | 25 | 1 | 0,83 | 0,23 |
-| Supertonic 3, M1 | 30 | 5,0 % | 26 | 1 | 0,81 | 0,25 |
-| Supertonic 3, F1 | 30 | 5,3 % | 25 | 1 | 0,81 | 0,22 |
-| Supertonic 3, F5 | 30 | 5,9 % | 24 | 1 | 0,82 | 0,24 |
-| Supertonic 3, F4 | 30 | 6,7 % | 25 | 2 | 0,8 | 0,24 |
-| Supertonic 3, F2 | 30 | 7,1 % | 26 | 1 | 0,79 | 0,23 |
-| Supertonic 3, M4 | 30 | 8,0 % | 26 | 2 | 0,84 | 0,27 |
-| Supertonic 3, M3 | 30 | 8,0 % | 25 | 1 | 0,84 | 0,26 |
-| Supertonic 3, M2 | 30 | 8,3 % | 25 | 1 | 0,82 | 0,24 |
-| **Wah aujourd’hui**, kareem | 28 | 8,3 % | 23 | 1 | 0,79 | — |
-| Chatterbox V3, integree | 30 | 13,0 % | 18 | 0 | 0,79 | 7,61 |
-| VoxCPM2, mere | 30 | 17,6 % | 13 | 1 | 0,67 | 4,74 |
-| VoxCPM2, grand-pere | 30 | 25,0 % | 10 | 5 | 0,68 | 5,62 |
-| VoxCPM2, ami | 30 | 25,0 % | 7 | 5 | 0,68 | 4,83 |
-| VoxCPM2, prof | 5 | 53,3 % | 2 | 2 | 0,66 | 5,22 |
+Toutes les voix sont comparées sur les **mêmes 26 phrases**. C3, C4, M3, M5 sont écartées : Whisper y écrit des chiffres, ou Wah n'a pas encore le son. L'ordre du tableau n'est pas un classement.
 
-- **Écart** : différence entre le texte et ce que comprend Whisper large-v3-turbo. **Bien reconnues** : écart de 15 % au plus. **Perdues** : 60 % ou plus. C4 est souvent « perdue » à tort, parce que Whisper écrit « 120 » en chiffres.
+| Voix | Écart médian | Bien reconnues sur 26 | À réécouter | Timbre stable | Calcul / durée |
+| --- | --- | --- | --- | --- | --- |
+| Chatterbox V3, integree | 10,6 % | 16 | G6, N1, C3, E2 | 0,79 | 7,61 |
+| Supertonic 3, F1 | 5,1 % | 23 | — | 0,81 | 0,22 |
+| Supertonic 3, F2 | 7,4 % | 23 | — | 0,79 | 0,23 |
+| Supertonic 3, F3 | 4,2 % | 23 | — | 0,83 | 0,23 |
+| Supertonic 3, F4 | 6,5 % | 22 | N1, E3 | 0,8 | 0,24 |
+| Supertonic 3, F5 | 5,6 % | 22 | — | 0,82 | 0,24 |
+| Supertonic 3, M1 | 2,5 % | 24 | — | 0,81 | 0,25 |
+| Supertonic 3, M2 | 8,3 % | 23 | N1 | 0,82 | 0,24 |
+| Supertonic 3, M3 | 6,7 % | 23 | — | 0,84 | 0,26 |
+| Supertonic 3, M4 | 7,1 % | 23 | N5 | 0,84 | 0,27 |
+| Supertonic 3, M5 | 0,0 % | 23 | G6, K2 | 0,83 | 0,26 |
+| VoxCPM2, mere | 15,0 % | 13 | G5, E2, E5, M2, M3, M1 | 0,67 | 4,74 |
+| VoxCPM2, ami | 21,6 % | 7 | G3, N1, N5, C5, E5, M4, M5, K1, M1, K2 | 0,68 | 4,83 |
+| VoxCPM2, grand-pere | 23,2 % | 8 | G3, N2, C3, E2, M3, M4, K1, N3, M1, K2, K3 | 0,68 | 5,62 |
+| **Wah aujourd’hui**, kareem | 6,5 % | 22 | N2 | 0,79 | — |
+
+La voix « prof » de VoxCPM2 n'a que 5 sons, faute de mémoire ici : elle n'est pas comparée.
+
+- **Écart** : différence entre le texte et ce que comprend Whisper large-v3-turbo. **Bien reconnues** : écart de 15 % au plus. **À réécouter** : 30 % ou plus.
 - **Timbre stable** : ressemblance médiane entre les phrases d'une même voix, 1 étant identique.
 - **Calcul / durée** : 0,25 veut dire quatre fois plus vite que la parole.
-- Les sons actuels de Wah avaient été choisis parmi plusieurs essais, les autres sont des premiers jets. La comparaison leur est donc favorable.
+- Les sons actuels de Wah avaient été choisis parmi plusieurs essais, les autres sont des premiers jets.
 
-**Ces chiffres ne disent rien de l'accent.** Whisper comprend mieux l'arabe standard : un moteur peut gagner ici et sonner étranger à Mostaganem. Seule l'écoute tranche.
+**Sur les mêmes phrases, Supertonic et la voix actuelle sont à égalité.** Une première version de ce tableau donnait l'avantage à M5 : il venait des nombres et de phrases différentes. Ces chiffres repèrent des sons à réécouter, ils ne choisissent pas une voix. **L'accent, la négation, les consonnes et les nombres se jugent à l'oreille.**
+
+**Limite de ces mesures.** Elles datent d'avant les contrôles d'aujourd'hui. Le journal annonçait pour Supertonic la révision `3cadd1e`, alors que `724fb5a` était chargée. Les fichiers du modèle ont été comparés ensuite : ils sont identiques. Pour VoxCPM2, les poids ont la bonne empreinte, mais la mémoire réservée avait été réduite dans la configuration ; ce réglage est maintenant noté. Un nouvel essai part d'un dossier vide.
 
 ### Ce que la moyenne cachait
 
@@ -62,7 +67,7 @@ Les 40 solutions sont dans [recensement.md](recensement.md).
 
 ### Non testés ici
 
-OmniVoice, 3arab-TTS, Natiq et Azure. KasbahTTS et Habibi ALG attendent un extrait autorisé. La mission est prête : [MISSION-MONSTRO.md](MISSION-MONSTRO.md).
+3arab-TTS attend son tour. OmniVoice et Natiq ne sont pas lancés : leur licence non commerciale ne permet pas clairement ce test. La suite se fait sur la carte de Zakaria : [MISSION-MONSTRO.md](MISSION-MONSTRO.md).
 
 ## Carte RX 9070 XT
 
@@ -72,8 +77,7 @@ AMD la liste officiellement pour Windows dans le [HIP SDK](https://rocm.docs.amd
 | --- | --- |
 | Supertonic 3 | Processeur, la carte est inutile |
 | VoxCPM2 | GGUF avec Vulkan (`llama.cpp-omni`), sinon PyTorch ROCm. Environ 8 Go annoncés |
-| Chatterbox, OmniVoice, Habibi | PyTorch ROCm. À vérifier, les auteurs ne testent que CUDA |
-| Natiq avec Higgs | 16 Go au minimum annoncés : très juste |
+| Chatterbox, Habibi | PyTorch ROCm. À vérifier, les auteurs ne testent que CUDA |
 
 ## Architecture
 
@@ -85,26 +89,37 @@ phrases + personnage → voix.json (qui parle) → moteurs.json (avec quoi, quel
 ```
 
 - `voix.json` : 18 voix. Les 12 personnages déjà présents dans l’application gardent leur nom, qui fait partie de l’identifiant du son. S’y ajoutent deux voix de cours, un grand-père, une sœur, un frère et un animateur. Chacune a un profil, des usages et un repli. Aucun moteur n'est attribué tant qu'une écoute ne l'a pas validé.
-- `moteurs.json` : chaque moteur porte ses quatre droits. `moteur.mjs` refuse de choisir un moteur dont l'un n'est pas établi.
-- `adaptateurs/` : un petit fichier par moteur, tous avec les mêmes entrées et sorties. En ajouter un ne change rien ailleurs.
-- **Fiche de chaque son** : texte, voix, moteur, révision, réglages, empreinte. Si un droit tombe, `aRefaire()` donne la liste exacte des sons à refaire.
-- `ajouter()` refuse de remplacer un son existant.
-- Habibi refuse de démarrer sans [autorisation](voix-autorisees.md). Azure ne fait que chiffrer le coût tant que `ACCORD_DEPENSE=oui` n'est pas écrit.
+- `contrat.json` : les règles de droits, lues par le code JavaScript **et** par le code Python. Exactement quatre droits, chacun dans un état connu. **Tout ce qui est absent, inconnu ou mal écrit est refusé.** Ces contrôles vérifient que les pièces existent et concordent, pas leur valeur juridique.
+- `moteurs.json` : les droits de chaque moteur. Azure et OmniVoice sont désactivés et n'ont pas d'adaptateur.
+- `modeles.json` : révision et empreinte de chaque fichier de modèle. Un fichier différent arrête tout avant le premier son.
+- `adaptateurs/` : un petit fichier par moteur. En ajouter un ne change rien ailleurs.
+
+**Reprise.** Le son est écrit à part, relu, puis renommé, et seulement ensuite inscrit au journal. À la reprise, chaque son est comparé à son empreinte ; un fichier abîmé est mis de côté et refait. Un autre texte, un autre réglage, un autre modèle ou une autre version d'un logiciel dans le même dossier est refusé.
+
+**Traçabilité.** La fiche d'un son garde la voix demandée, la voix réellement produite en cas de repli, le modèle et son empreinte, le texte envoyé et ses transformations, les réglages, l'empreinte du son, la date, et l'accord pour l'extrait s'il y en a un. Ni nom, ni extrait privé.
+
+- `verifierExport()` contrôle tout cela avant une sortie publique, fichier par fichier.
+- `ajouter()` refuse de remplacer un son. Seule une `migration()` écrite, qui nomme ce son et son empreinte actuelle, le permet, une seule fois.
+- `sansFiche()` : un son sans fiche a des droits **inconnus**. C'est le cas des 1 760 sons d'aujourd'hui, qui ne bougent pas.
 
 ## Relancer
 
 ```
+python voice-engine/mission/mission.py                      # ce qui serait téléchargé, sans rien faire
 python voice-engine/adaptateurs/moteur_supertonic.py voice-engine/phrases.json sons
 python voice-engine/ecoute_auto.py voice-engine/phrases.json sons
-python voice-engine/stabilite.py sons ve.pt
+python voice-engine/stabilite.py sons
 node voice-engine/bilan.mjs sons
 ```
 
-Les sons du banc restent hors du dépôt. Tests : `npm test`.
+Les 30 phrases sont figées : un test refuse tout changement. D'autres formes iront dans un second banc. Les sons restent hors du dépôt. Tests : `npm test`, sans modèle, ni carte, ni réseau.
 
-## Décisions à prendre
+## Décisions
 
-1. Écoute à l'aveugle par Zakaria et sa famille : la page est prête (12 phrases, 6 voix anonymes mélangées), et lui a été remise en privé.
-2. Autoriser ou non une voix conçue par VoxCPM2 comme extrait pour Habibi ALG.
-3. Autoriser ou non environ 0,41 $ par voix chez Azure, comme solution de secours.
-4. Demander par écrit : les droits de Kareem, ceux de KasbahTTS et de Natiq, et l'origine de la voix intégrée de Chatterbox.
+**Prises par Zakaria le 30 décembre 2026** : solutions gratuites d'abord, ni Azure ni abonnement, aucun clonage de personne. Un essai de Habibi ALG avec une voix entièrement synthétique est accepté pour le banc, si les droits le permettent.
+
+**À prendre ensuite** :
+
+1. Le choix à l'oreille, par Zakaria et sa famille.
+2. Demander à l'auteur de Habibi si l'Apache 2.0 du modèle algérien tient malgré F5-TTS. Sans réponse, pas de publication. La question vaut aussi pour les 1 760 sons actuels.
+3. Demander les droits de Kareem, et l'origine de la voix intégrée de Chatterbox.
