@@ -3,7 +3,7 @@ const WahFamilles=(()=>{
  const FAMILLES=Object.freeze(['fermiers','pecheurs','boulangers','cuisiniers','artisans','commercants','jardiniers']);
  const MEMBRES=Object.freeze(['pere','mere','fils','fille','grand-pere','grand-mere']);
  const CARTES=Object.freeze(FAMILLES.flatMap(f=>MEMBRES.map(m=>f+':'+m)));
- const rng=graine=>{let s=(graine>>>0)||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}};
+ const rng=(graine=1)=>{let s=graine>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}};
  const clone=p=>({tour:p.tour,mains:[p.mains[0].slice(),p.mains[1].slice()],pioche:p.pioche.slice(),gagnees:[p.gagnees[0].slice(),p.gagnees[1].slice()],termine:p.termine,gagnant:p.gagnant,dernier:p.dernier?{...p.dernier}:null});
  const famille=c=>c.split(':')[0];
  const complete=(mains,gagnees)=>{const done=[[],[]];for(let j=0;j<2;j++){const have=new Set(mains[j]);for(const f of FAMILLES){if(!gagnees[j].includes(f)&&MEMBRES.every(m=>have.has(f+':'+m))){done[j].push(f);for(const m of MEMBRES)mains[j]=mains[j].filter(c=>famille(c)!==f)}}}return done};

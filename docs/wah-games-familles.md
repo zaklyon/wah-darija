@@ -1,9 +1,9 @@
 # Wah Games — première table
 
-Issue #18. Cette branche prépare l'interface sans fournir ni remplacer le moteur
-de Monstro (contrat `WahFamilles`, fichier racine `familles.js`). La page
+Issue #18. La branche de la PR #20 réunit l'interface et le moteur livré par
+Monstro (contrat `WahFamilles`, fichier racine `familles.js`). La page
 `games/familles.html` n'est pas reliée à l'accueil et n'est pas ajoutée au cache.
-Elle affiche un état d'attente et désactive les modes tant que ce moteur manque.
+Elle affiche un état d'attente et désactive les modes si ce moteur manque.
 Aucun compte, stockage, réseau, micro, écriture de progression, XP ou classement.
 
 ## Partie
@@ -71,13 +71,37 @@ Pour les plus avancés, demander aussi de répondre et de négocier en darija.
 
 ## Validation
 
-Après réception du moteur : copier le fichier validé `familles.js` à la racine.
-Depuis la racine : `node --test games/tests/table-familles.test.mjs`.
-Les tests acceptent aussi un moteur de référence par la variable
-`WAH_FAMILLES_MOTEUR` (uniquement pour le banc local).
+### Livraison Monstro et revue indépendante
 
-5 tests réussis localement avec le moteur de référence indépendant, y compris
-24 parties complètes, actions périmées, confidentialité, inexistance d'une
-demande hors tour et deux modes. Les scripts ont passé `node --check`. Tests
-navigateur Chromium/WebKit, véritable moteur Monstro, téléphone et relecture
-des formulations restent à faire. Ne pas fusionner cette branche seule.
+ZIP `MONSTRO-DEV-KIT-RESULTATS-20261230-005543.zip`, mission
+`wah-familles-moteur`, Qwen 3.8 27B sur El-Monstro. Selon son rapport, une
+tentative (1/18 à 18/18) en 2 min 16 au total ; 58/66 couches GPU, 13,936 Gio
+de VRAM. L'original de la mission et des tests a été comparé au ZIP ; les
+tests sont intacts et seul le moteur a changé. Les 18 tests ont été rejoués
+avec succès indépendamment, puis les cinq tests de la table avec le vrai moteur.
+Le commit d'import conserve le code de Monstro sans modification.
+
+Une subtilité de contrat a été corrigée dans le commit suivant : la graine
+explicite 0 était assimilée à 1 à cause de `||1`. Une nouvelle régression sur
+huit entrées rejoue exactement le Fisher–Yates de la spécification ; elle
+échoue sur le moteur original et passe après correction. La graine par
+défaut reste 1. Les tests de la mission sont inchangés.
+
+Depuis la racine :
+
+```sh
+node --test tests/familles.test.mjs tests/familles-revue.test.mjs games/tests/table-familles.test.mjs
+node games/tests/familles-navigateur.mjs
+NAVIGATEUR=webkit node games/tests/familles-navigateur.mjs
+```
+
+24/24 tests unitaires locaux (dont 60 parties du moteur et 24 parties de
+la table), avec le moteur Monstro relu. Le nouveau test navigateur vérifie
+les trois tailles d'écran, les deux modes, le rideau, une partie complète,
+l'annulation, les doubles appuis, l'IA et les stockages intacts. Le binaire
+de navigateur manque dans l'environnement local ; exécution demandée à
+GitHub Actions sur Chromium et WebKit dans un workflow indépendant.
+
+Le téléphone réel, les modèles linguistiques et la validation native restent
+à faire. La page est un prototype non intégré à l'accueil ; ne pas fusionner
+cette branche seule en tant qu'activité pédagogique définitive.
