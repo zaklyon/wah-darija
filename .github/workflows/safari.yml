@@ -32,6 +32,8 @@ jobs:
         env: {NAVIGATEUR: webkit}
       - run: npm run guides:demander
         env: {NAVIGATEUR: webkit}
+      - run: npm run guides:relier
+        env: {NAVIGATEUR: webkit}
   iphone:
     runs-on: macos-15
     timeout-minutes: 45
