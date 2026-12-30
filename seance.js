@@ -24,7 +24,7 @@ const creer=o=>{
    <button class="cta" id="seance">${r.neuf?'Commencer':'Continuer'}</button>${r.neuf?`<button class="skip" data-lecon="${r.n.id}">Lire d’abord la leçon</button>`:''}${o.muetB()}${(()=>{const p=r.plan;const d0=p.jours[0];const act=d0.activites;const btn=act.length?`<button class="ghost large" data-plan-lancer>Lancer la séance du planning</button>`:`<button class="ghost large" data-plan-lancer disabled>Lancer la séance du planning</button>`;const reste=p.reste>0?`<p data-plan-reste="${p.reste}">${p.reste} révisions en attente après ces sept jours</p>`:'';const jours=p.jours.map(j=>`<div class="box" data-plan-date="${j.date}"><h3>${new Date(j.date+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}</h3><p>${j.minutes} min estimées</p>${j.activites.length?j.activites.map(a=>`<p class="${a.type}">${a.type==='revision'?'Révision : ':'Nouvelle leçon : '}${esc(E.PAR[a.id]?.t||'')}</p>`).join(''):'<p>Repos</p>'}</div>`);return`<div class="box planning"><h3>Planning de la semaine</h3><p>Choisis ton temps par jour. Estimation indicative.</p><div class="seg" role="group" aria-label="Temps par jour">${[5,10,15].map(b=>`<button class="ghost" data-plan-budget="${b}" aria-pressed="${b===planBudget?'true':'false'}">${b} min</button>`).join('')}</div>${btn}${jours[0]}<details class="sem"><summary>Les six jours suivants</summary>${jours.slice(1).join('')}</details>${reste}</div>`})()}`};
 
  // ---- Onglet Cours
- const rang=l=>{const n=etatDe(l.id);return`<button class="cours" data-lecon="${l.id}"><span class="ty ty${l.type}" aria-hidden="true">${{C:'C',G:'G',V:'V'}[l.type]}</span><span class="t">${esc(l.t)}<small>${TYPES[l.type]}, ${K.ETATS[n].toLowerCase()}</small></span>${jauge(n)}</button>`};
+ const rang=l=>{const n=etatDe(l.id);return`<button class="cours" data-lecon="${l.id}"><span class="ty ty${l.type}" aria-hidden="true">${{C:'C',G:'G',V:'V'}[l.type]}</span><span class="t">${esc(l.t)}<small>${TYPES[l.type]}, ${K.ETATS[n].toLowerCase()}${METHODE.GUIDES?.[l.id]?' · cours guidé':''}</small></span>${jauge(n)}</button>`};
  const dCours=()=>{const conv=E.conversations;
   $('t-cours').innerHTML=`<h2>Cours</h2><p class="intro">Toutes les leçons sont ouvertes. Une leçon devient « solide » quand tu produis les bonnes formes, et « acquise » quand tu y arrives encore plusieurs jours plus tard.</p>
    <div class="seg fil" role="group" aria-label="Filtrer">${[['tout','Tout'],['C','Conjugaison'],['G','Grammaire'],['V','Mots'],['K','Dialogues']].map(([k,t])=>`<button data-filtre="${k}" aria-pressed="${filtre==k}">${t}</button>`).join('')}</div>
@@ -43,17 +43,32 @@ const creer=o=>{
   const fin=p==2&&/i$/.test(f)?'i':p>4?(/ou$/.test(f)?'ou':/aw$/.test(f)?'aw':''):'',c=f.slice(1,fin?-fin.length:undefined);return'<b>'+f[0]+'</b>'+esc(c)+(fin?'<b>'+fin+'</b>':'')};
  const tablePetite=n=>`<table class="tb"><tbody>${L.TABLES[n].map(x=>`<tr><th>${esc(x.fr)}</th><td>${esc(x.dz[0])}</td></tr>`).join('')}</tbody></table>`;
  const exemples=x=>x.map(([dz,ar,fr])=>`<div class="li">${spk(ar)}<div class="m"><span class="dz">${esc(dz)}</span> <span class="ar" lang="ar">${esc(ar)}</span><p>${esc(fr)}</p></div></div>`).join('');
- const lecon=(q,id)=>{const l=E.PAR[id],n=etatDe(id),x=W()['#'+id];
+ // Travail préparatoire : les réponses vivent uniquement dans le formulaire. Rien n'est ajouté au suivi ou aux points.
+ const guideComprendre=g=>g?`<section class="guide-comprendre" aria-labelledby="guide-comprendre"><h3 id="guide-comprendre">Comprendre en situation</h3><p>${esc(g.situation)}</p>${exemples(g.comparaison)}<p class="rg"><b>Ce qui change :</b> ${esc(g.repere)}</p><button class="ghost" type="button" data-guide-aller>Essayer les ${g.essais.length} phrases</button></section>`:'';
+ const guidePratique=g=>g?`<section class="guide-pratique" aria-labelledby="guide-pratique"><h3 id="guide-pratique">À toi de construire tes phrases</h3><p>Écris sans regarder le modèle. Tu peux te tromper et recommencer : ces essais ne changent ni tes points ni ton niveau.</p>
+   ${g.essais.map((q,i)=>`<details class="guide-essai" ${i===0?'open':''}><summary>Phrase ${i+1} : ${esc(q.lu.cue)}</summary><form data-guide-essai="${i}" autocomplete="off"><label class="fld" for="guide-rep-${i}">Ta réponse en darija</label><input id="guide-rep-${i}" class="inp" type="text" lang="ar-Latn" maxlength="160" required enterkeyhint="done" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="En lettres latines ou en arabe"><div class="row"><button class="ghost" type="submit">Vérifier</button><button class="skip" type="button" data-guide-modele>Voir un modèle</button></div><div class="guide-retour" aria-live="polite"></div></form></details>`).join('')}</section>`:'';
+ const lieGuide=(Q,g)=>{if(!g)return;$('ex').querySelector('[data-guide-aller]').addEventListener('click',()=>{$('guide-pratique').scrollIntoView({block:'start'});$('ex').querySelector('.guide-essai summary').focus({preventScroll:true})});for(const f of $('ex').querySelectorAll('[data-guide-essai]')){const q=g.essais[Number(f.dataset.guideEssai)],inp=f.querySelector('input'),ret=f.querySelector('.guide-retour');
+   const affiche=(rep,modele=false)=>{if(o.courant()!==Q)return;const z=modele?null:C.darija(rep,{...q,famille:famille(q)});
+    ret.innerHTML=`<div class="ret ${z?z.juste?'bon':'non':''}"><h4>${modele?'Un modèle du cours':z.juste?'Bien compris':'À comparer avec le modèle'}</h4>${!modele&&(z.note||!z.juste&&z.dit)?`<p class="dit">${esc(z.juste?z.note:z.dit||z.note)}</p>`:''}<p class="mod dz">${esc(q.ok[0])}</p><p class="ar" lang="ar">${esc(q.ar)}</p>${o.sonActif()?son(q.ar):''}<p class="rg">${esc(q.regle)}</p></div>`};
+   f.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(inp.value.trim())affiche(inp.value.trim())});
+   inp.addEventListener('input',()=>{ret.textContent=''});
+   f.querySelector('[data-guide-modele]').addEventListener('click',()=>affiche('',true));
+  }};
+ const lecon=(q,id)=>{const l=E.PAR[id],n=etatDe(id),x=W()['#'+id],g=E.guide?.(id);
   $('ex').innerHTML=`<button class="skip" data-retour>← Tous les cours</button><p class="eyebrow">${TYPES[l.type]}, étape ${l.e+1}</p><h2 class="tt" tabindex="-1">${esc(l.t)}</h2><p class="but">${esc(l.but)}</p>
+   ${guideComprendre(g)}
+   ${typeof WahGuidesPasse!=='undefined'?WahGuidesPasse.deroule(g,{esc,exemples}):''}
    ${(l.regle||[]).map(p=>`<p class="rg">${esc(p)}</p>`).join('')}${l.note?`<p class="rg">${esc(l.note)}</p>`:''}
    ${l.verbe?`<h3>${esc(L.maj(L.V[l.verbe].fr.inf))} ${l.temps=='pres'?'au présent':l.temps=='past'?'au passé':l.temps=='fut'?'au futur':l.temps=='impf'?'à l’imparfait':'en ce moment'}</h3>${tableau(l.verbe,l.temps)}${(l.verbes2||[]).map(v=>`<details><summary>${esc(L.maj(L.V[v].fr.inf))}</summary>${tableau(v,l.temps)}</details>`).join('')}`:''}
    ${l.table?tablePetite(l.table):''}${l.table2?`<details><summary>${l.table2.endsWith('neg')?'À la forme négative':'Un autre exemple'}</summary>${tablePetite(l.table2)}</details>`:''}
    ${l.modeles?`<table class="tb"><tbody>${l.modeles.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`:''}
    ${l.piege?`<div class="tip"><b>Le piège.</b> ${esc(l.piege)}</div>`:''}
    ${l.mots?`<h3>Les mots, dans une phrase</h3>${l.mots.map(m=>`<div class="li">${spk(m[4])}<div class="m"><span class="mt">${esc(m[0])}</span> <small>${esc(m[2])}</small><br><span class="dz">${esc(m[3])}</span> <span class="ar" lang="ar">${esc(m[4])}</span><p>${esc(m[5])}</p></div></div>`).join('')}`:`<h3>Dans des phrases</h3>${exemples(l.ex)}`}
+   ${guidePratique(g)}
    ${l.doute?`<p class="doute">À confirmer avec ta famille. ${esc(l.doute)}</p>`:''}
    ${x?.n?`<p class="jn">${K.ETATS[n]}. Réponses récentes : ${x.o||0} juste${x.o>1?'s':''} sur ${x.n}, réparties sur ${(x.j||[]).length} jour${(x.j||[]).length>1?'s':''}.</p>`:''}
    ${o.sonActif()&&(l.ex||l.mots.map(m=>[m[3],m[4],m[5]])).some(e=>can(e[1]))?`<button class="ghost large" data-ombre="${id}">Répéter avec la voix</button>`:''}`;
+  lieGuide(q,g);
   foot(`<button class="cta" data-entrainer="${id}">S’entraîner</button>`)};
 
  // ---- Poser une question

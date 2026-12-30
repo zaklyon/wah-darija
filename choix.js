@@ -82,6 +82,21 @@ const voisinsDeMot=(s,h)=>{const a=ARTICLE.test(s),moi=X.dz().filter(x=>nu(x.dz)
 const proposer=(q,{hasard=Math.random,autres=[],faux=[],n=4}={})=>{const s=q.ok[0],bons=[...q.ok,...q.aussi||[],...q.famille||[]],G=[];
  // Une mauvaise réponse doit être vraiment fausse : le correcteur la refuse, et elle diffère des autres
  const solide=l=>{const O=[];for(const x of l)if(x?.dz&&!C.darija(x.dz,{...q,ok:bons,ar:''}).juste&&!O.some(y=>nu(y.dz)==nu(x.dz)))O.push(x);return O};
+ // Dans une consigne contextualisée, reprendre les erreurs expliquées du cours.
+ // Un seul choix par piège : ses variantes sont des orthographes, pas d'autres erreurs.
+ const precis=[];
+ if(q.lu?.cue)for(const v of q.voisins||[]){
+  if(v?.code!=='precis'||typeof v.dit!=='string'||v.dit.trim().length<=8||!Array.isArray(v.dz))continue;
+  const candidats=solide(v.dz.filter(dz=>typeof dz==='string'&&dz.trim()).map(dz=>({dz,dit:v.dit,code:v.code})));
+  const x=candidats.find(x=>!precis.some(y=>nu(y.dz)===nu(x.dz)));
+  if(x)precis.push(x);
+ }
+ // Pour l'article/préposition, seuls les contrastes enseignés sont utiles.
+ if(q.lecon==='article'&&q.lu?.cue){
+  const fin=precis.slice(0,Math.max(0,n-1));
+  if(fin.length<2)return null;
+  return melange([{dz:s,juste:true,dit:'',code:''},...fin.map(x=>({dz:x.dz,juste:false,dit:x.dit,code:x.code}))],hasard);
+ }
  if(faux.length)G.push(faux);
  if(q.o?.v)G.push(...moteur(q,hasard));
  const P=places(s),un=(p,k=0)=>({...p,...p.r[Math.min(k,p.r.length-1)]}),deux=[];
@@ -91,6 +106,8 @@ const proposer=(q,{hasard=Math.random,autres=[],faux=[],n=4}={})=>{const s=q.ok[
  let choisi=[];for(const g of G){const l=solide(g);if(l.length>=n-1){choisi=l.slice(0,n-1);break}if(l.length>choisi.length)choisi=l}
  // On complète : autres échanges, formes voisines, puis phrases du même genre, les plus proches d'abord
  if(choisi.length<n-1)choisi=solide([...choisi,...G.flat(),...melange(q.voisins||[],hasard).flatMap(v=>v.dz.slice(0,1).map(dz=>({dz,dit:v.dit,code:v.code}))),...(s.includes(' ')?[]:voisinsDeMot(s,hasard)),...[...autres].filter(x=>x[0]&&nu(x[0])!=nu(s)).map(x=>({dz:x[0],dit:`« ${x[0]} » : ${x[2]||x[1]}.`,e:C.ecart(s,x[0])/Math.max(4,s.length)})).filter(x=>x.e<.3).sort((a,b)=>a.e-b.e)]).slice(0,n-1);
+ // Les erreurs contextuelles priment sur les substitutions génériques, même si un groupe générique est complet.
+ if(precis.length)choisi=solide([...faux,...precis,...choisi]).slice(0,Math.max(0,n-1));
  return choisi.length<2?null:melange([{dz:s,juste:true,dit:'',code:''},...choisi.map(x=>({dz:x.dz,juste:false,dit:x.dit,code:x.code||'mot'}))],hasard)};
 return{proposer,CHAMPS,places,remplace}})();
 if(typeof module!='undefined')module.exports=WahChoix;

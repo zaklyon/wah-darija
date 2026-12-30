@@ -291,3 +291,16 @@ select{font:inherit;color:inherit}
 #choix{margin-top:14px}.opt.dz{font-size:18px;line-height:1.35}.veut{margin:12px 0 0}.rfx.qr .cercle{width:88px;height:88px;margin:8px auto}
 /* Planning, dans la carte verte de l'accueil : aujourd'hui d'abord, la semaine repliée */
 .planning{border-color:rgba(255,255,255,.22);margin-top:18px;padding-bottom:0}.planning h3{margin:0 0 4px}.planning>p{color:#e4f2ee;font-size:15px}.planning .seg{margin:12px 0;background:rgba(255,255,255,.14)}.planning .seg button{color:#fff;border:0;background:none;min-height:44px}.planning .seg button[aria-pressed=true]{background:#fff;color:#142f32}.planning .box{border-color:rgba(255,255,255,.22);padding-block:14px}.planning .box h3{font-size:16px}.planning .box p{font-size:15px;color:#e4f2ee;margin:0}.planning>.box{border:0}.planning summary{color:#fff;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+
+/* Cours guidés : une comparaison puis un entraînement privé, sans changement de suivi. */
+.guide-comprendre{background:var(--soft);border-radius:14px;padding:14px 16px;margin:0 0 20px;overflow-wrap:anywhere}
+#ex .guide-comprendre h3{margin:0 0 10px}.guide-comprendre .li{margin:8px 0}.guide-comprendre .rg{margin:10px 0 0}
+.guide-pratique{margin:22px 0;overflow-wrap:anywhere}.guide-pratique>p{color:var(--mute);margin-bottom:12px}
+.guide-essai{padding:0 0 10px;border-bottom:1px solid var(--line)}.guide-essai summary{line-height:1.45}
+.guide-essai form{padding:4px 0 10px}.guide-essai .row{margin:10px 0}.guide-essai button{min-height:44px}
+.guide-essai .ret h4{font-size:18px;margin:0 0 6px}.guide-essai .ret.bon h4{color:var(--ok)}.guide-essai .ret.non h4{color:var(--no)}
+
+/* Comparaisons des guides : réserver la même place aux lignes sans voix. */
+.guide-comprendre .muet,.guide-etapes .muet{display:none}
+.snd .guide-comprendre .muet,.snd .guide-etapes .muet{display:block;width:44px;flex:none}
+.guide-etapes{overflow-wrap:anywhere;margin:16px 0 24px}
