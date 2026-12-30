@@ -59,5 +59,6 @@ Pour les verbes en -a, `langue.js` écrit « n'oublie pas » ما تنسىش. De
 
 - `tests/guides-demander.test.mjs`, lancé par `npm test`.
 - `node tests/guides-demander-navigateur.mjs` : dans la vraie page, à 320, 390 et 1440 px. Le script est ajouté à la volée tant qu'il n'est pas dans `index.html`.
+- Les lignes 1 et 2 ont été faites dans une copie, le 30 décembre 2026 : les cours passent sous Chromium et sous WebKit. Seul `guides-navigateur.mjs`, ligne 44, échoue (point 4).
 
 Ces tests ne disent rien du naturel des phrases.
