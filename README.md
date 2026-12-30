@@ -54,4 +54,4 @@ Avec un compte : prénom, e-mail et progression. Chacun ne peut lire que ses pro
 
 ## Crédits
 
-Voix de synthèse : [Habibi-TTS](https://github.com/SWivid/Habibi-TTS) (modèle algérien, Apache 2.0). Polices : Alexandria et Reem Kufi (OFL).
+Voix de synthèse : [Habibi-TTS](https://github.com/SWivid/Habibi-TTS) (modèle algérien, Apache 2.0) et [Vocos](https://huggingface.co/charactr/vocos-mel-24khz) (MIT), à partir d'un extrait de référence fabriqué avec la voix [Piper](https://huggingface.co/rhasspy/piper-voices) `ar_JO-kareem-medium`. Les droits sur les enregistrements d'origine de cette voix ne sont pas établis : voir `docs/provenance-voix.md`. Polices : Alexandria et Reem Kufi (OFL).
