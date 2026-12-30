@@ -25,9 +25,12 @@ try{
   p.setDefaultTimeout(20000);p.on('requestfailed',r=>console.log('requête échouée',new URL(r.url()).pathname,r.failure()?.errorText));p.on('framenavigated',f=>{if(f===p.mainFrame())console.log('navigation',f.url())});p.on('pageerror',e=>erreurs.push(String(e)));p.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))sorties.push(r.url())});
   await p.goto(url);await p.waitForSelector('#menus [data-tab=games]');await debord(p);
   // Attendre réellement le cache et son contrôle de la page, jamais seulement le téléchargement du script SW.
-  await p.waitForFunction(async()=>!!navigator.serviceWorker.controller&&(await caches.keys()).includes('wah-24'),null,{timeout:90000});
-  const fichiers=await p.evaluate(async()=>{const c=await caches.open('wah-24');return(await c.keys()).map(x=>new URL(x.url).pathname)});
-  for(const path of ['/games/familles.html','/games/mot-mystere.html','/dialogues/index.html','/index.html'])assert.ok(fichiers.includes(path),'cache absent : '+path);
+  // Ne pas retourner une promesse au prédicat Playwright : une promesse non
+  // résolue peut être considérée comme vraie avant l'activation réelle.
+  await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:90000});
+  const fichiers=await p.evaluate(async()=>{const noms=await caches.keys(),c=await caches.open('wah-24');return{noms,paths:(await c.keys()).map(x=>new URL(x.url).pathname),controle:navigator.serviceWorker.controller?.scriptURL}});
+  assert.ok(fichiers.noms.includes('wah-24'),JSON.stringify(fichiers));for(const path of ['/games/familles.html','/games/mot-mystere.html','/dialogues/index.html','/index.html'])assert.ok(fichiers.paths.includes(path),'cache absent : '+path+' '+JSON.stringify(fichiers));
+  console.log('cache actif :',fichiers.controle,fichiers.paths.length+' fichiers');
   // Le téléphone part en mode avion : activités jamais ouvertes auparavant.
   coupe=true;
   await gotoMenu(p,'games');await p.click('a[href="games/mot-mystere.html"]');await p.waitForSelector('#jouer').catch(async e=>{console.error('page au lieu de Mot mystère :',p.url(),(await p.locator('body').innerText().catch(()=>'?')).slice(0,500));throw e});await debord(p);
