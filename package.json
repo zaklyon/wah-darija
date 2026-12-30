@@ -9,6 +9,7 @@
   "guides": "node tests/guides-navigateur.mjs",
   "guides:passe": "node tests/guides-passe-navigateur.mjs",
   "guides:demander": "node tests/guides-demander-navigateur.mjs",
+  "guides:relier": "node tests/guides-relier-navigateur.mjs",
   "mise-a-jour": "node tests/mise-a-jour.mjs",
   "silencieux": "node tests/silencieux.mjs",
   "simule:adaptation": "node outils/simule-adaptation.mjs",

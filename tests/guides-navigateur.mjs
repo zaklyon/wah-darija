@@ -41,7 +41,8 @@ try{
    // L'entraînement habituel demeure accessible.
    await p.click('[data-entrainer]');await p.waitForSelector('#rep');await p.click('#quit');
   }
-  await p.click('#t-cours [data-lecon="objet"]');assert.equal(await p.locator('[data-guide-essai]').count(),0);await p.click('#quit');
+  // Depuis les étapes 5 et 6, toutes les leçons ont leur cours guidé
+  assert.equal(await p.locator('#t-cours [data-lecon]').count(),46);assert.equal(await p.locator('#t-cours [data-lecon] small',{hasText:'cours guidé'}).count(),46);
   assert.deepEqual(erreurs,[]);await c.close();console.log('OK : '+viewport.width+' px, '+ids.length+' cours guidés ; validation, modèle, réouverture et suivi intact.');
  }
 }finally{await nav?.close();srv.close()}
