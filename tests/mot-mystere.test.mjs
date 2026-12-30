@@ -36,3 +36,14 @@ test('la navigation, les ressources et les liens de retour sont tous dans le cac
 test('le jeu ne charge ni compte ni API ni microphone ni suivi',()=>{
  for(const f of ['games/mot-mystere.html','games/mot-mystere.js','games/mot-mystere-interface.js'])assert.doesNotMatch(lis(f),/localStorage|sessionStorage|indexedDB|fetch\(|WahEtat|WahSuivi|getUserMedia|supabase/);
 });
+test('service worker : les pages d’activité précachées s’ouvrent directement, sans réseau',async()=>{
+ const events={},requests=[],faux=new Map(),base='https://wah.example/';
+ const ctx=vm.createContext({URL,location:{origin:'https://wah.example'},registration:{scope:base},self:{addEventListener:(nom,f)=>{events[nom]=f}},caches:{open:async()=>({match:async u=>faux.get(u),put:async()=>{}})},fetch:async u=>{requests.push(u);throw Error('réseau coupé')},Response:{error:()=>({erreur:true})}});
+ vm.runInContext(lis('sw.js'),ctx);
+ const demande=async p=>{let rep;events.fetch({request:{method:'GET',url:base+p,mode:'navigate'},respondWith:x=>{rep=x},waitUntil:()=>{}});return rep};
+ for(const p of ['games/mot-mystere.html','games/familles.html','dialogues/index.html']){
+  const page={p};faux.set(base+p,page);assert.equal(await demande(p),page);
+ }
+ assert.deepEqual(requests,[],'pas de réseau pour les trois pages précachées');
+ const index={p:'index.html'};faux.set(base+'index.html',index);assert.equal(await demande('index.html'),index);assert.equal(requests.length,1,'le retour conserve la stratégie réseau d’abord');
+});

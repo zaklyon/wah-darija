@@ -12,6 +12,12 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   await skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('wah-')&&x!=C&&x!=V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET'||u.origin!=location.origin||!u.href.startsWith(registration.scope))return;
+  // Les activités sont intégralement précachées : les ouvrir directement depuis
+  // cette version évite un aller-retour réseau (notamment une navigation WebKit
+  // interrompue en mode avion). Les leçons et la racine gardent leur stratégie
+  // réseau d'abord. Une nouvelle version du SW remplace ce cache en bloc.
+  const rel=u.href.slice(registration.scope.length).split(/[?#]/)[0];
+  const activite=/^(games|dialogues)\//.test(rel)&&CODE.includes(rel);
   const L=lourd(u),boite=()=>caches.open(L?V:C),garde=()=>boite().then(c=>c.match(nu(u)));
-  const net=()=>fetch(r.url,{cache:L?'default':'no-cache'}).then(x=>{if(x.ok){const y=x.clone();e.waitUntil(boite().then(c=>c.put(nu(u),y)))}return x});
-  e.respondWith(L?garde().then(x=>x||net()):net().catch(()=>garde().then(x=>x||(r.mode=='navigate'?caches.open(C).then(c=>c.match('./')):Response.error()))))});
+  const net=()=>fetch(r.url,{cache:L?'default':'no-cache'}).then(x=>{if(x.ok){const y=x.clone();e.waitUntil(boite().then(c=>c.put(nu(u),y)))}else if(x.status>=500&&!L){return garde().then(y=>y||x)}return x});
+  e.respondWith(L||activite?garde().then(x=>x||net()):net().catch(()=>garde().then(x=>x||(r.mode=='navigate'?caches.open(C).then(c=>c.match('./')):Response.error()))))});

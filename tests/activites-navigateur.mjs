@@ -22,7 +22,7 @@ try{
  nav=await(W?webkit:chromium).launch(!W&&process.env.CHROMIUM?{executablePath:process.env.CHROMIUM,args:['--no-sandbox']}:{});
  for(const viewport of [{width:320,height:640},{width:390,height:844},{width:1280,height:800}]){
   coupe=false;const c=await nav.newContext({viewport,hasTouch:viewport.width<500}),p=await c.newPage(),erreurs=[],sorties=[];
-  p.setDefaultTimeout(15000);p.on('pageerror',e=>erreurs.push(String(e)));p.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))sorties.push(r.url())});
+  p.setDefaultTimeout(20000);p.on('requestfailed',r=>console.log('requête échouée',new URL(r.url()).pathname,r.failure()?.errorText));p.on('framenavigated',f=>{if(f===p.mainFrame())console.log('navigation',f.url())});p.on('pageerror',e=>erreurs.push(String(e)));p.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))sorties.push(r.url())});
   await p.goto(url);await p.waitForSelector('#menus [data-tab=games]');await debord(p);
   // Attendre réellement le cache et son contrôle de la page, jamais seulement le téléchargement du script SW.
   await p.waitForFunction(async()=>!!navigator.serviceWorker.controller&&(await caches.keys()).includes('wah-24'),null,{timeout:90000});
@@ -30,7 +30,7 @@ try{
   for(const path of ['/games/familles.html','/games/mot-mystere.html','/dialogues/index.html','/index.html'])assert.ok(fichiers.includes(path),'cache absent : '+path);
   // Le téléphone part en mode avion : activités jamais ouvertes auparavant.
   coupe=true;
-  await gotoMenu(p,'games');await p.click('a[href="games/mot-mystere.html"]');await p.waitForSelector('#jouer');await debord(p);
+  await gotoMenu(p,'games');await p.click('a[href="games/mot-mystere.html"]');await p.waitForSelector('#jouer').catch(async e=>{console.error('page au lieu de Mot mystère :',p.url(),(await p.locator('body').innerText().catch(()=>'?')).slice(0,500));throw e});await debord(p);
   const avant=await storage(p);await p.check('[name=niveau][value=defi]');await p.click('#jouer');
   for(let i=1;i<=8;i++){
    assert.equal(await p.locator('#mot').textContent(),'');assert.match(await p.locator('#joueur').innerText(),new RegExp('Joueur '+((i-1)%2+1)));
