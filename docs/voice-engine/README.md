@@ -79,6 +79,22 @@ La voix « prof » de VoxCPM2 n'a que 5 sons, faute de mémoire ici : elle n'est
 
 **Limite de ces mesures.** Les sons datent d'avant les contrôles actuels. Le journal annonçait pour Supertonic la révision `3cadd1e`, alors que `724fb5a` était chargée. Les fichiers du modèle ont été comparés ensuite : ils sont identiques. Pour VoxCPM2, les poids ont la bonne empreinte, mais la mémoire réservée avait été réduite dans la configuration ; ce réglage est maintenant noté. Un nouvel essai part d'un dossier vide.
 
+### Habibi ALG avec une voix inventée, 31 décembre
+
+Les 30 phrases, sur processeur, avec le code actuel et l'extrait de femme conçu par VoxCPM2. Premier jet, aucune erreur.
+
+| Écart médian, mêmes 26 phrases | Bien reconnues | Timbre stable | Calcul / durée |
+| --- | --- | --- | --- |
+| 17,5 % | 11 | 0,83 | 37,8 |
+
+- **Le timbre tient** d'une phrase à l'autre : 0,83, contre 0,67 pour VoxCPM2 seul. L'extrait fixe la voix.
+- **L'écart se lit avec prudence.** Sur plusieurs phrases, Whisper traduit en arabe classique : « ما تروحش للسوق » devient « لا تذهب للسوق ». Il a compris le sens, pas transcrit la forme. Cela ne prouve ni une bonne, ni une mauvaise prononciation.
+- **À réécouter en priorité** : G1, G2, G6, N2, E5, K2.
+- 37,8 veut dire une minute par phrase ici. La carte graphique est nécessaire pour travailler normalement.
+- L'extrait d'homme n'a pas pu être créé, faute de mémoire.
+
+Ces sons ne sont pas dans `resultats.json`, qui garde les voix mesurées ensemble le 30 décembre.
+
 ### Ce que la moyenne cachait
 
 - **Supertonic ne connaît pas `ڨ`.** Remplacé par `گ`, « goul lha » devient « oul lha » avec les dix voix. Un `g` latin au milieu de l'arabe règle le problème. Sur les deux voix mesurées, le son vibre bien avant l'attaque : c'est un « g », pas un « q ».
