@@ -5,8 +5,8 @@ Trouver des voix gratuites et publiables pour Wah, puis pouvoir en changer sans 
 ## Ce qu'il faut retenir
 
 1. **Aucun modèle gratuit ne donne aujourd'hui, prêt à l'emploi, une voix algérienne aux droits clairs.** Les modèles algériens demandent un extrait de voix (Habibi ALG, KasbahTTS) ou reposent sur des enregistrements sans accord documenté (EL-HARRACHI, Hadra).
-2. **Supertonic 3 est le meilleur candidat gratuit immédiat** : dix voix intégrées, processeur seul, aucun droit réclamé sur les sons. Mais il parle arabe standard, et son accent n'a pas été jugé. Sur les mêmes phrases, il fait jeu égal avec la voix actuelle.
-3. **La piste algérienne la plus prometteuse combine deux modèles** : concevoir une voix qui n'appartient à personne avec VoxCPM2, puis s'en servir comme extrait pour Habibi ALG. Accord de Zakaria donné pour le banc. Publication bloquée : Habibi est affiné depuis F5-TTS, publié en CC-BY-NC 4.0 par le même auteur, à qui la question est posée. Sur cinq phrases, Zakaria trouve l'accent bien algérien.
+2. **Supertonic 3 est le meilleur candidat gratuit immédiat** : dix voix intégrées, processeur seul, aucun droit réclamé sur les sons. Il parle arabe standard, mais on peut l'amener vers la darija en lui écrivant ses voyelles : [SUPERTONIC-DARIJA.md](SUPERTONIC-DARIJA.md). L'accent reste à juger à l'oreille.
+3. **La piste algérienne la plus prometteuse combine deux modèles** : concevoir une voix qui n'appartient à personne avec VoxCPM2, puis s'en servir comme extrait pour Habibi ALG. Accord de Zakaria donné pour le banc. L'auteur ne s'oppose pas à l'usage commercial des sons ; la publication attend la décision de Zakaria et de ChatGPT. Sur cinq phrases, Zakaria trouve l'accent bien algérien.
 4. **Azure n'est pas gratuit pour nous, mais presque.** Les conditions n'accordent l'usage des sons qu'à l'offre payante. Tout le site fait 27 384 caractères : environ **0,41 $ par voix, une seule fois**, au tarif de 15 $ le million. Écarté pour l'instant, par décision de Zakaria.
 
 ## Licences : quatre questions, pas une
@@ -38,16 +38,16 @@ Ce que l'auteur a déjà écrit, sur son dépôt GitHub `SWivid/Habibi-TTS` (rel
 - **Modèle égyptien** ([n° 14](https://github.com/SWivid/Habibi-TTS/issues/14)) : Apache 2.0 et pas d'objection, mais sous réserve des licences en amont.
 - **Modèle marocain** ([n° 12](https://github.com/SWivid/Habibi-TTS/issues/12)) : pas d'intention de restreindre un usage commercial légitime.
 
-**Modèle algérien** : notre question ([n° 21](https://github.com/SWivid/Habibi-TTS/issues/21)), posée le 31 décembre avec les quatre points demandés par Zakaria, a reçu une réponse dans l'heure.
+**Modèle algérien** : notre question ([n° 21](https://github.com/SWivid/Habibi-TTS/issues/21)), posée le 31 décembre avec les quatre points demandés par Zakaria, a reçu deux réponses le jour même.
 
 | Point | Réponse |
 | --- | --- |
-| 1. Application gratuite ou commerciale | Pas de réponse séparée |
-| 2. Diffusion des sons | Pas de réponse séparée |
+| 1. Application gratuite ou commerciale | **Aucune objection** à l'usage commercial des sons produits avec Specialized/ALG |
+| 2. Diffusion des sons | **Aucune objection** à leur diffusion |
 | 3. Apache 2.0 malgré F5-TTS | « Yes », mais en ne citant que « ALG is released under Apache 2.0 ». **La partie sur F5-TTS n'est pas reprise** |
 | 4. Extrait entièrement synthétique | **Oui** |
 
-L'Apache 2.0 autorise par elle-même l'usage commercial et la diffusion. Il reste donc un seul doute, le même que pour l'Égypte et l'Irak : la condition non commerciale des poids d'origine. L'auteur est aussi celui de F5-TTS, ce qui rend un litige peu probable, mais il ne l'a pas écrit. **Ce n'est pas un avis juridique : la décision revient à Zakaria et à ChatGPT.** Le contrat reste donc fermé pour la publication.
+La seconde réponse porte sur les sons, donc sur ce que Wah diffuserait. F5-TTS n'y est toujours pas nommé, mais c'est le même auteur qui publie les deux modèles. Il ajoute que cette version a sans doute peu entendu de français. **Ce n'est pas un avis juridique : ouvrir le contrat revient à Zakaria et à ChatGPT.** Il reste fermé d'ici là. Cette réponse ne dit rien du timbre Kareem. Sources et révisions exactes : `voice-engine/provenance/habibi-alg.json`.
 
 L'auteur conseille `f5-tts` 1.2.2, publiée le jour même. C'est la version de la mission. Vérifié sur les 30 phrases et l'extrait : le texte préparé est identique à celui de la 1.2.1, donc les sons déjà faits restent valables.
 
@@ -188,6 +188,6 @@ Les 30 phrases sont figées : un test refuse tout changement. D'autres formes ir
 
 **À prendre ensuite** :
 
-1. Le choix à l'oreille. Zakaria a répondu le 31 décembre ; il manque l'avis d'une personne de Mostaganem.
-2. Décider si la réponse de l'auteur de Habibi suffit pour publier, ou lui redemander une phrase nette sur F5-TTS.
+1. Le choix à l'oreille. Zakaria a répondu le 31 décembre, et une locutrice de Mostaganem a validé l'écoute, sans détail voix par voix. Une seconde page mesure séparément naturel, accent, prononciation et stabilité.
+2. Ouvrir ou non la publication pour Habibi ALG avec une voix inventée, au vu des deux réponses de l'auteur.
 3. Demander les droits du timbre Kareem : c'est une autre question, avec un autre interlocuteur. Demander aussi l'origine de la voix intégrée de Chatterbox.

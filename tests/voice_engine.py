@@ -226,4 +226,36 @@ class Mission(unittest.TestCase):
         try:self.assertFalse({'AZURE_CLE','MODELE_VOXCPM2'}&set(e(False)));self.assertEqual((e(False)['WAH_APPAREIL'],e(True)['WAH_APPAREIL']),('carte','processeur'))
         finally:del os.environ['AZURE_CLE'],os.environ['MODELE_VOXCPM2']
         t=lu(m.__file__,'r');self.assertNotIn('moteur_chatterbox',t);self.assertNotIn('omnivoice',t.lower())
+class Darija(unittest.TestCase):
+    # L'écriture préparée pour le moteur : les voyelles viennent du latin de Wah, les consonnes de l'arabe
+    P=c.lire(os.path.join(VE,'phrases.json'))
+    @classmethod
+    def setUpClass(k):
+        sys.path.insert(0,os.path.join(VE,'darija'));import vocalise as v;k.v=v
+    def test_formes_courtes(self):
+        f=lambda a,l:self.v.vocaliser(a,l)[0]
+        # Un soukoun là où la darija n'a pas de voyelle, et « ma » d'un seul élan avec le verbe
+        self.assertEqual(f('ما تخافش','Ma tkhafch'),'مَتْخَافْش');self.assertEqual(f('ختي','Khti'),'خْتِي');self.assertEqual(f('ما على باليش','Ma 3labalich'),'مَعْلَابَالِيش')
+        self.assertEqual(f('ڨول لها!','Goul lha!'),'gُول لْهَا!');self.assertEqual(f('كول الحوت!','Koul el-7out!'),'كُول الحُوت!')                 # g et k restent distincts ; pas de soukoun sur l'article
+        self.assertEqual(f('عطيني شويّة ما','3tini chwiya ma')[-3:],'مَا')                                                                     # « ma », l'eau, n'est pas une négation
+    def test_trente_phrases(self):
+        for p in self.P:
+            t,r=self.v.vocaliser(p['arabe'],p['latin']);self.assertEqual(r,[],p['id'])
+            if not any(k in p['latin'].lower().split() or ' ' in k and k in p['latin'].lower() for k in self.v.LEXIQUE):
+                n=lambda x:self.v.nu(x).replace(' ','').replace('ڨ','g').replace('ى','ا');self.assertEqual(n(t),n(__import__('re').sub('(^| )ما ','\\1م',p['arabe'])),p['id'])      # aucune consonne changée
+    def test_doute_jamais_devine(self):
+        t,r=self.v.vocaliser('كتاب كبير','loto kbir');self.assertEqual((r,t.split()[0]),(['loto'],'كتاب'))
+        for a,l in(('',''),('ما',''),('','ma'),('abc','3'),('ككك','zz zz zz')):self.v.vocaliser(a,l)
+    def test_distribution(self):
+        R=c.lire(os.path.join(VE,'darija','distribution.json'))['roles'];V=c.lire(os.path.join(VE,'voix.json'));V=V if isinstance(V,list) else V['voix'];self.assertEqual(sorted(R),sorted(v['id'] for v in V))
+        for i,r in R.items():
+            self.assertAlmostEqual(sum(r['melange'].values()),1,msg=i);self.assertTrue(all(x[0] in 'FM' and x[1:] in '12345' for x in r['melange']),i);self.assertTrue(.85<=r['taille']<=1.15 and .8<=r['debit']<=1.2,i)
+        self.assertEqual(len({json.dumps([r['melange'],r['taille']],sort_keys=True) for r in R.values()}),18)
+    def test_sons_attendus(self):
+        import sons_attendus as s
+        self.assertEqual(s.sons('Ma trou7ch'),list('matruħʃ'));court=s.mesure('Ma 3labalich','m ʕ l a b a l i ʃ');long=s.mesure('Ma 3labalich','m aː ʕ a l a b i l iː ʃ i')
+        self.assertLess(court['sons'],long['sons']);self.assertLess(court['voyelles_en_trop'],long['voyelles_en_trop'])
+    def test_prises(self):
+        import atelier as a
+        L=list(a.prises([dict(cle='N2',role='cours',arabe='ما تروحش!',latin='Ma trou7ch!')],a.lire(a.D+'/distribution.json')['roles']));self.assertEqual((len(L),len({x['fichier'] for x in L}),{x['ecriture'] for x in L}),(10,10,{'vocalisee','nue'}))
 if __name__=='__main__':unittest.main()
