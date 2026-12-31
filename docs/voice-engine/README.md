@@ -106,6 +106,24 @@ Les 30 phrases, sur processeur, avec le code actuel et l'extrait de femme conçu
 
 Ces sons ne sont pas dans `resultats.json`, qui garde les voix mesurées ensemble le 30 décembre.
 
+### Première écoute à l'aveugle, 31 décembre
+
+Douze phrases, six voix mélangées à chaque phrase, une seule question : « la plus naturelle ». **Une personne : Zakaria, qui apprend la darija.**
+
+| Voix | Choisie | Droits de publication |
+| --- | --- | --- |
+| Supertonic F3 | 4 | établis |
+| VoxCPM2 mère | 3 | établis |
+| Supertonic F1 | 2 | établis |
+| Supertonic M5 | 1 | établis |
+| Habibi ALG, voix inventée | 1 | doute sur F5-TTS |
+| Wah aujourd'hui | 0 | timbre Kareem sans licence trouvée |
+| Aucune (« Koul el-7out! ») | 1 | |
+
+- **Dix choix sur douze vont à des voix que le contrat laisse publier.** Le doute sur Habibi bloque donc moins que prévu.
+- **Ce n'est pas encore un classement.** En choisissant au hasard, F3 obtiendrait 4 voix ou plus une fois sur huit, et Wah aucune une fois sur neuf. Supertonic avait trois voix sur six.
+- « Naturelle » ne veut pas dire « de chez nous ». Supertonic parle arabe standard : l'accent et les mots restent à juger par une personne de Mostaganem.
+
 ### Ce que la moyenne cachait
 
 - **Supertonic ne connaît pas `ڨ`.** Remplacé par `گ`, « goul lha » devient « oul lha » avec les dix voix. Un `g` latin au milieu de l'arabe règle le problème. Sur les deux voix mesurées, le son vibre bien avant l'attaque : c'est un « g », pas un « q ».
@@ -170,6 +188,6 @@ Les 30 phrases sont figées : un test refuse tout changement. D'autres formes ir
 
 **À prendre ensuite** :
 
-1. Le choix à l'oreille, par Zakaria et sa famille.
+1. Le choix à l'oreille. Zakaria a répondu le 31 décembre ; il manque l'avis d'une personne de Mostaganem.
 2. Décider si la réponse de l'auteur de Habibi suffit pour publier, ou lui redemander une phrase nette sur F5-TTS.
 3. Demander les droits du timbre Kareem : c'est une autre question, avec un autre interlocuteur. Demander aussi l'origine de la voix intégrée de Chatterbox.
