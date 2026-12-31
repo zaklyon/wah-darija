@@ -131,7 +131,7 @@ const ATELIERS=(()=>{
  cours(G,'Choisir entre deux hypothèses','Dans ces modèles, ila introduit une éventualité qui reste ouverte. Loukan permet d’imaginer une autre situation. Apprends chaque condition avec sa conséquence.',
  [['Si tu viens, appelle-moi','ila djit, 3ayyetli'],['Si j’avais de l’argent','loukan 3andi ed-drahem'],['Pour réussir','bach tendje7']],
  ['Il est encore possible qu’il vienne. Dis-lui « si tu viens, appelle-moi ».','ila djit 3ayyetli','Ila laisse la possibilité ouverte.'],
- ['Imagine que tu as de l’argent. Commence « si j’avais de l’argent… ».','loukan 3andi ed-drahem|loukan 3andi drahem','Dans cet exemple, loukan introduit ce que tu imagines.'],1);
+ ['Imagine que tu as de l’argent. Commence « si j’avais de l’argent… ».','loukan 3andi ed-drahem|loukan 3andi drahem|koun 3andi ed-drahem|koun 3andi drahem','Dans cet exemple, loukan introduit ce que tu imagines.'],1);
  cours(C,'Conjuguer « travailler »','Lis le tableau par paires. Nekhdem et nekhdmou partagent le n-. Tekhdem peut désigner « tu » au masculin ou « elle ». Le contexte ou le pronom lève le doute.',
  COURSE[9].l[0].g,
  ['Tu t’adresses à une femme. Donne le verbe « tu travailles ».','tekhdmi|tekhedmi','Le t- et le -i encadrent la base du verbe.'],

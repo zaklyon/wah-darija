@@ -271,10 +271,11 @@ Aucune étude consultée ne confirme ces formes. Elles sont dans le cours, mais 
 | Avec moi, chez toi, sur lui | stenna, attendre | choix du cours, à comparer avec qare3 |  |
 | Avec moi, chez toi, sur lui | khemmem f, penser à | absent des études consultées, à confirmer |  |
 | Avec moi, chez toi, sur lui | khaf men | absent des études consultées, à confirmer |  |
-| Celui qui, ce que, où | martah, sa femme | l’étude relève « mertou », avec -ou, § 2.4.1 ; le cours garde -ah |  |
+| Celui qui, ce que, où | martah, sa femme | l’étude relève « mertou », avec -ou, § 2.4.1, attesté aussi par une locutrice ; le cours garde -ah |  |
 | Celui qui, ce que, où | 3andi khouya yekhdem, sans lli | règle à confirmer : lli s’entend peut-être aussi |  |
 | Celui qui, ce que, où | yeskon à côté de saken | variante acceptée, à confirmer |  |
 | Plus grand que, le meilleur | kber men, sgher men | absent des études consultées, à confirmer |  |
+| Plus grand que, le meilleur | kbir 3liya, plus âgé que moi | attesté par une locutrice, pour « khouya » ; les autres personnes et le féminin restent à confirmer |  |
 | Plus grand que, le meilleur | kther, sans a- au début | à comparer avec akther |  |
 | Parce que, mais, pour, si | loukan 3andi…, si j’avais | loukan est relevé, pas devant 3andi ; loukan kan 3andi est accepté |  |
 | Parce que, mais, pour, si | ma3lich | absent des études consultées, à confirmer |  |
@@ -286,11 +287,12 @@ Aucune étude consultée ne confirme ces formes. Elles sont dans le cours, mais 
 | Entre amis | 3adi, ma3lich | absent des études consultées, à confirmer |  |
 | Les mots qui font naturel | bark, seulement | l’étude donne « bark » au sens de « ça suffit », § 2.3.5 |  |
 | Les mots qui font naturel | aya, yakhi | absent des études consultées, à confirmer |  |
+| Les mots qui font naturel | yak, à la fin | attesté par une locutrice, à confirmer |  |
 | Les mots qui font naturel | khatrat, parfois | absent des études consultées, à confirmer |  |
 | Les mots qui font naturel | kima t7ebb | kima est relevé ; l’expression entière reste à confirmer |  |
 | Les mots qui font naturel | bla mziya, de rien | absent des études consultées, à confirmer |  |
 | Vivre au pays | meqtou3, mghellqa | modèle des participes relevé ; ces mots-ci sont absents |  |
-| Vivre au pays | es-saf, la file | l’étude relève « la kola », emprunt |  |
+| Vivre au pays | es-saf, la file | l’étude relève « la kola », emprunt ; une locutrice dit « la chaîne », accord de l’adjectif à confirmer |  |
 | Vivre au pays | el-baladiya, el-wraq, el-passeport | absent des études consultées, à confirmer |  |
 | Vivre au pays | nzourou, rendre visite | absent des études consultées, à confirmer |  |
 | Vivre au pays | sa7a 3idek | absent des études consultées, à confirmer |  |
@@ -510,7 +512,7 @@ Aucune étude consultée ne confirme ces formes. Elles sont dans le cours, mais 
 | el-blad lli kountou fiha | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, annexe, p. 21 |
 | lli ykhossek, ce qu’il te manque | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, annexe, p. 21 |
 | lli yekkhedmou, ceux qui travaillent | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.6 |
-| martah, sa femme | À valider | l’étude relève « mertou », avec -ou, § 2.4.1 ; le cours garde -ah |
+| martah, sa femme | À valider | l’étude relève « mertou », avec -ou, § 2.4.1, attesté aussi par une locutrice ; le cours garde -ah |
 | rah saken | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.4.3 |
 | el-mra lli djat, en-nas lli djaw | Construit avec la règle | lli et le passé du cours |
 | 3andi khouya yekhdem, sans lli | À valider | règle à confirmer : lli s’entend peut-être aussi |
@@ -556,6 +558,7 @@ Aucune étude consultée ne confirme ces formes. Elles sont dans le cours, mais 
 | kima, comme | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.3, dans « comme d’habitude » |
 | ghali, cher | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.4 |
 | kber men, sgher men | À valider | absent des études consultées, à confirmer |
+| kbir 3liya, plus âgé que moi | À valider | attesté par une locutrice, pour « khouya » ; les autres personnes et le féminin restent à confirmer |
 | ghalia, au féminin | Construit avec la règle | ghali relevé, féminin régulier |
 | kther, sans a- au début | À valider | à comparer avec akther |
 
@@ -785,6 +788,7 @@ Aucune étude consultée ne confirme ces formes. Elles sont dans le cours, mais 
 | ebqa 3la khir | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, annexe, p. 20 et 23 |
 | bark, seulement | À valider | l’étude donne « bark » au sens de « ça suffit », § 2.3.5 |
 | aya, yakhi | À valider | absent des études consultées, à confirmer |
+| yak, à la fin | À valider | attesté par une locutrice, à confirmer |
 | khatrat, parfois | À valider | absent des études consultées, à confirmer |
 | kima t7ebb | À valider | kima est relevé ; l’expression entière reste à confirmer |
 | bla mziya, de rien | À valider | absent des études consultées, à confirmer |
@@ -834,7 +838,7 @@ Aucune étude consultée ne confirme ces formes. Elles sont dans le cours, mais 
 | jebthoum | Construit avec la règle | jebt et -houm |
 | ya3erfou, ils connaissent | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, annexe, p. 20 |
 | meqtou3, mghellqa | À valider | modèle des participes relevé ; ces mots-ci sont absents |
-| es-saf, la file | À valider | l’étude relève « la kola », emprunt |
+| es-saf, la file | À valider | l’étude relève « la kola », emprunt ; une locutrice dit « la chaîne », accord de l’adjectif à confirmer |
 | el-baladiya, el-wraq, el-passeport | À valider | absent des études consultées, à confirmer |
 | nzourou, rendre visite | À valider | absent des études consultées, à confirmer |
 | sa7a 3idek | À valider | absent des études consultées, à confirmer |
@@ -845,11 +849,12 @@ Aucune étude consultée ne confirme ces formes. Elles sont dans le cours, mais 
 | --- | --- | --- | --- |
 | sobtah, sobtha | je l’ai trouvé(e) | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.2.1 et annexe, p. 21 |
 | qare3 | attendre | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, annexe, p. 23 |
-| qare3tek, qare3ni | je t’ai attendu, attends-moi | Construit avec la règle | qare3 et les pronoms du cours |
+| qare3tek, qare3ni | je t’ai attendu, attends-moi | Construit avec la règle | qare3 et les pronoms du cours ; qare3ni attesté par une locutrice |
 | mour, mouraya | derrière, derrière moi | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.3 |
 | 7dak | à côté de toi | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, annexe, p. 23 |
 | 7daya | à côté de moi | Construit avec la règle | même modèle que 7dak |
 | martah | sa femme (à lui) | À valider | l’étude de Mostaganem relève « mertou », avec -ou, § 2.4.1 |
+| mertou | sa femme (à lui) | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.4.1 ; attesté aussi par une locutrice |
 | heyya | allez | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.8 |
 | balek | peut-être | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, annexe, p. 19 |
 | waqila | peut-être | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.5 |
