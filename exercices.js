@@ -87,9 +87,10 @@ const deOreille=(x,genre)=>({genre,sens:genre=='dictee'?'dz':'fr',h:genre=='dict
 const sansVar=(m,ph)=>{const n=s=>s.toLowerCase().replace(/^(el|ed|es|et|er|en|ech|ej|ez)-/,'').replace(/[?!.,]/g,''),k=n(m).split(' '),w=ph.split(' ');for(let i=0;i+k.length<=w.length;i++)if(k.every((x,j)=>n(w[i+j])==x))return[...w.slice(0,i),'____',...w.slice(i+k.length)].join(' ');return null};
 // Le mot qui remplace le trou dans une autre forme de la phrase, seulement si tout le reste est identique
 const remplit=(t,a)=>{const g=t.split(' '),A=a.split(' '),i=g.indexOf('____'),n=A.length-(g.length-1-i);return i>=0&&n>i&&g.every((x,j)=>j==i||x==(j<i?A[j]:A[n+j-i-1]))?[A.slice(i,n).join(' ')]:[]};
-const deMot=(w,genre)=>{const[dz,ar,fr,p,pa,pf,autres,phrases]=w,mots=[dz,...(autres||'').split('|')].filter(Boolean),P=(phrases||'').split('|').filter(Boolean),ici=P.flatMap(a=>remplit(sansVar(dz,p)||'',a)),b={sens:'dz',voisins:[],mot:'='+dz,regle:'',modele:{dz:p,ar:pa,fr:pf}};
- if(genre=='mot')return{...b,genre,h:'Dis-le en darija',lu:{fr:Lg.maj(fr)},ok:[...new Set([...mots,...ici])],ar,fr:[fr],modele:{dz,ar,fr}};
- if(genre=='trou'){const t=sansVar(dz,p);if(t&&!pf.toLowerCase().includes(dz.toLowerCase()))return{...b,genre,h:'Complète la phrase',lu:{dz:t,fr:pf},ok:[...new Set([...mots,...ici,...[...mots,...ici].map(m=>m.replace(/^(el|ed|es|et|er|en|ech|ej|ez)-/,'')),p,...P])],ar,fr:[pf],attendu:dz}}
+// Dès que la dernière case est remplie, le trou n'accepte que ce qu'elle atteste : yak se dit en fin de phrase, jamais à la place du yakhi du début
+const deMot=(w,genre)=>{const[dz,ar,fr,p,pa,pf,autres,phrases]=w,mots=[dz,...(autres||'').split('|')].filter(Boolean),P=(phrases||'').split('|').filter(x=>x&&x!='-'),T=sansVar(dz,p)||'',entieres=P.filter(a=>remplit(T,a).length),ici=P.flatMap(a=>remplit(T,a)),trous=phrases?[dz,...ici]:mots,b={sens:'dz',voisins:[],mot:'='+dz,regle:'',modele:{dz:p,ar:pa,fr:pf}};
+ if(genre=='mot')return{...b,genre,h:'Dis-le en darija',lu:{fr:Lg.maj(fr)},ok:mots,ar,fr:[fr],modele:{dz,ar,fr}};
+ if(genre=='trou'){const t=sansVar(dz,p);if(t&&!pf.toLowerCase().includes(dz.toLowerCase()))return{...b,genre,h:'Complète la phrase',lu:{dz:t,fr:pf},ok:[...new Set([...trous,...trous.map(m=>m.replace(/^(el|ed|es|et|er|en|ech|ej|ez)-/,'')),p,...entieres])],ar,fr:[pf],attendu:dz}}
  return{...b,genre:'trad',h:'Dis-le en darija',lu:{fr:pf},ok:[p,...P],ar:pa,fr:[pf]}};
 
 // La réponse est-elle une forme d'un autre verbe ? Rend « il vient de « voir » » plutôt que « inconnu »

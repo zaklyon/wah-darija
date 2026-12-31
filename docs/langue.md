@@ -42,9 +42,9 @@ Attestées par **une seule personne**, le 30 décembre 2026. Elles sont accepté
 | --- | --- | --- | --- |
 | qare3ni | stennani | « Attends-moi » | les autres personnes, sauf qare3tek déjà accepté |
 | mertou | martah | expliquée dans le cours sur lli et au glossaire : aucun exercice ne demande « sa femme » | les autres possessifs gardent -ah |
-| el-7emma | es-sekhana | la fièvre | « il fait chaud » |
-| la chaîne | es-saf | la file d'attente. L'accord de l'adjectif n'est pas connu : twil et twila passent, aucun n'est enseigné | |
-| yak ? | yakhi ? | en fin de phrase, « …, non ? » | au début, pour s'étonner |
+| el-7emma | es-sekhana | la phrase « mon fils a de la fièvre » (à traduire ou à compléter), la pharmacie, le cours guidé | « il fait chaud », et le mot seul « la fièvre, la chaleur », qui demande les deux sens |
+| la chaîne | es-saf | le mot seul, « la file d'attente » | dans une phrase, tant qu'une phrase entière n'est pas confirmée : twil ou twila ? |
+| yak ? | yakhi ? | en fin de phrase, « …, non ? » | au début, pour s'étonner, y compris pour compléter « ____ golt lek ? » |
 | kbir 3liya | kber menni | expliquée dans le cours sur la comparaison : aucun exercice ne demande « mon frère est plus âgé que moi » | kbir mennek, kbira 3liya, kbir 3lik |
 | koun 3andi | loukan 3andi | « si j'avais… », imaginé | une condition possible, qui garde ila ; les autres personnes |
 
