@@ -38,7 +38,18 @@ Ce que l'auteur a déjà écrit, sur son dépôt GitHub `SWivid/Habibi-TTS` (rel
 - **Modèle égyptien** ([n° 14](https://github.com/SWivid/Habibi-TTS/issues/14)) : Apache 2.0 et pas d'objection, mais sous réserve des licences en amont.
 - **Modèle marocain** ([n° 12](https://github.com/SWivid/Habibi-TTS/issues/12)) : pas d'intention de restreindre un usage commercial légitime.
 
-C'est encourageant, mais **rien ne vise le modèle algérien, et F5-TTS n'est jamais tranché**. Notre question, posée le 31 décembre avec les quatre points demandés par Zakaria : [n° 21](https://github.com/SWivid/Habibi-TTS/issues/21). En attendant : banc oui, publication non.
+**Modèle algérien** : notre question ([n° 21](https://github.com/SWivid/Habibi-TTS/issues/21)), posée le 31 décembre avec les quatre points demandés par Zakaria, a reçu une réponse dans l'heure.
+
+| Point | Réponse |
+| --- | --- |
+| 1. Application gratuite ou commerciale | Pas de réponse séparée |
+| 2. Diffusion des sons | Pas de réponse séparée |
+| 3. Apache 2.0 malgré F5-TTS | « Yes », mais en ne citant que « ALG is released under Apache 2.0 ». **La partie sur F5-TTS n'est pas reprise** |
+| 4. Extrait entièrement synthétique | **Oui** |
+
+L'Apache 2.0 autorise par elle-même l'usage commercial et la diffusion. Il reste donc un seul doute, le même que pour l'Égypte et l'Irak : la condition non commerciale des poids d'origine. L'auteur est aussi celui de F5-TTS, ce qui rend un litige peu probable, mais il ne l'a pas écrit. **Ce n'est pas un avis juridique : la décision revient à Zakaria et à ChatGPT.** Le contrat reste donc fermé pour la publication.
+
+L'auteur conseille `f5-tts` 1.2.2, publiée le jour même. C'est la version de la mission. Vérifié sur les 30 phrases et l'extrait : le texte préparé est identique à celui de la 1.2.1, donc les sons déjà faits restent valables.
 
 ## Banc d'essai
 
@@ -160,5 +171,5 @@ Les 30 phrases sont figées : un test refuse tout changement. D'autres formes ir
 **À prendre ensuite** :
 
 1. Le choix à l'oreille, par Zakaria et sa famille.
-2. Suivre la réponse de l'auteur de Habibi. Sans réponse nette sur F5-TTS, pas de publication.
+2. Décider si la réponse de l'auteur de Habibi suffit pour publier, ou lui redemander une phrase nette sur F5-TTS.
 3. Demander les droits du timbre Kareem : c'est une autre question, avec un autre interlocuteur. Demander aussi l'origine de la voix intégrée de Chatterbox.

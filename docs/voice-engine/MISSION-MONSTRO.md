@@ -42,7 +42,7 @@ La première fait 2 phrases, pour vérifier la carte. La seconde fait les 30. **
 
 ## Droits de Habibi
 
-L'auteur publie le modèle algérien en Apache 2.0. Il est pourtant affiné depuis F5-TTS, que le même auteur publie en CC-BY-NC 4.0. Le script l'autorise donc **pour ce banc seulement**, et le moteur refuse toute publication tant que l'auteur n'a pas répondu à la [question n° 21](https://github.com/SWivid/Habibi-TTS/issues/21).
+L'auteur publie le modèle algérien en Apache 2.0. Il est pourtant affiné depuis F5-TTS, que le même auteur publie en CC-BY-NC 4.0. Le script l'autorise donc **pour ce banc seulement**, et le moteur refuse toute publication. L'auteur a confirmé l'Apache 2.0 et l'extrait synthétique ([n° 21](https://github.com/SWivid/Habibi-TTS/issues/21)), sans trancher sur F5-TTS.
 
 ## Ce qui a déjà été essayé
 

@@ -11,7 +11,7 @@
   "voix": "aucune voix intégrée",
   "taille": "1,35 Go",
   "verdict": "condition",
-  "note": "Moteur des 1 760 sons actuels. Affiné depuis F5-TTS, que le même auteur publie en CC-BY-NC 4.0. Il a accepté l’usage commercial des modèles irakien et égyptien, sans trancher sur F5-TTS. Question posée pour ALG le 31 décembre 2026 (n° 21). Il lui faut un extrait."
+  "note": "Moteur des 1 760 sons actuels. Affiné depuis F5-TTS, que le même auteur publie en CC-BY-NC 4.0. Le 31 décembre 2026 (n° 21), il a confirmé l’Apache 2.0 du modèle algérien et accepté un extrait synthétique, sans trancher sur F5-TTS. Il lui faut un extrait."
  },
  {
   "id": "Voice213/KasbahTTS-V0",
