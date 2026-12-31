@@ -6,7 +6,7 @@ Trouver des voix gratuites et publiables pour Wah, puis pouvoir en changer sans 
 
 1. **Aucun modèle gratuit ne donne aujourd'hui, prêt à l'emploi, une voix algérienne aux droits clairs.** Les modèles algériens demandent un extrait de voix (Habibi ALG, KasbahTTS) ou reposent sur des enregistrements sans accord documenté (EL-HARRACHI, Hadra).
 2. **Supertonic 3 est le meilleur candidat gratuit immédiat** : dix voix intégrées, processeur seul, aucun droit réclamé sur les sons. Mais il parle arabe standard, et son accent n'a pas été jugé. Sur les mêmes phrases, il fait jeu égal avec la voix actuelle.
-3. **La piste algérienne la plus prometteuse combine deux modèles** : concevoir une voix qui n'appartient à personne avec VoxCPM2, puis s'en servir comme extrait pour Habibi ALG. Accord de Zakaria donné pour le banc. Publication bloquée : Habibi est affiné depuis F5-TTS, publié en CC-BY-NC 4.0 par le même auteur, qui devra confirmer.
+3. **La piste algérienne la plus prometteuse combine deux modèles** : concevoir une voix qui n'appartient à personne avec VoxCPM2, puis s'en servir comme extrait pour Habibi ALG. Accord de Zakaria donné pour le banc. Publication bloquée : Habibi est affiné depuis F5-TTS, publié en CC-BY-NC 4.0 par le même auteur, à qui la question est posée. Sur cinq phrases, Zakaria trouve l'accent bien algérien.
 4. **Azure n'est pas gratuit pour nous, mais presque.** Les conditions n'accordent l'usage des sons qu'à l'offre payante. Tout le site fait 27 384 caractères : environ **0,41 $ par voix, une seule fois**, au tarif de 15 $ le million. Écarté pour l'instant, par décision de Zakaria.
 
 ## Licences : quatre questions, pas une
@@ -21,6 +21,24 @@ Le code, les poids, la voix et le son produit ont chacun leurs droits. Ce que la
 - **Azure** interdit aussi d'utiliser ses services pour créer un produit concurrent. Prudence : ne pas prendre Amina ou Ismael comme extrait pour un autre moteur.
 
 Les 40 solutions sont dans [recensement.md](recensement.md).
+
+### Trois questions à ne pas mélanger
+
+| Question | Où on en est | Qui peut y répondre |
+| --- | --- | --- |
+| **Les poids** de Habibi ALG peuvent-ils servir à une application publique ? | L'auteur les publie en Apache 2.0, mais ils partent de F5-TTS, en CC-BY-NC 4.0 | L'auteur de Habibi |
+| **Le timbre** Kareem, utilisé pour les 1 760 sons actuels, a-t-il été donné pour cela ? | Aucune licence trouvée pour les enregistrements | Les responsables du corpus Kareem |
+| **Les sons produits** peuvent-ils être diffusés ? | Seulement si les deux réponses précédentes sont « oui » | Les deux |
+
+Un « oui » de l'auteur de Habibi ne règle donc **pas** la question des sons actuels : il resterait celle du timbre.
+
+Ce que l'auteur a déjà écrit, sur son dépôt GitHub `SWivid/Habibi-TTS` (relevé le 31 décembre 2026) :
+
+- **Modèle irakien** ([n° 19](https://github.com/SWivid/Habibi-TTS/issues/19)) : oui à l'usage commercial du modèle et de ses sons. Pas de réponse à la seconde question, sur F5-TTS.
+- **Modèle égyptien** ([n° 14](https://github.com/SWivid/Habibi-TTS/issues/14)) : Apache 2.0 et pas d'objection, mais sous réserve des licences en amont.
+- **Modèle marocain** ([n° 12](https://github.com/SWivid/Habibi-TTS/issues/12)) : pas d'intention de restreindre un usage commercial légitime.
+
+C'est encourageant, mais **rien ne vise le modèle algérien, et F5-TTS n'est jamais tranché**. Notre question, posée le 31 décembre avec les quatre points demandés par Zakaria : [n° 21](https://github.com/SWivid/Habibi-TTS/issues/21). En attendant : banc oui, publication non.
 
 ## Banc d'essai
 
@@ -96,10 +114,13 @@ phrases + personnage → voix.json (qui parle) → moteurs.json (avec quoi, quel
 
 **Reprise.** Le son est écrit à part, relu, puis renommé, et seulement ensuite inscrit au journal. À la reprise, chaque son est comparé à son empreinte ; un fichier abîmé est mis de côté et refait. Un autre texte, un autre réglage, un autre modèle ou une autre version d'un logiciel dans le même dossier est refusé.
 
+**Appareil.** VoxCPM2, Habibi et Chatterbox refusent de démarrer sans choix écrit : `WAH_APPAREIL=carte` ou `WAH_APPAREIL=processeur`. Chaque processus cherche la carte par son nom, y fait un calcul, charge le modèle, puis vérifie que tous les poids y sont. Sinon, il s'arrête avant le premier son. Le journal garde l'appareil réel.
+
 **Traçabilité.** La fiche d'un son garde la voix demandée, la voix réellement produite en cas de repli, le modèle et son empreinte, le texte envoyé et ses transformations, les réglages, l'empreinte du son, la date, et l'accord pour l'extrait s'il y en a un. Ni nom, ni extrait privé.
 
-- `verifierExport()` contrôle tout cela avant une sortie publique, fichier par fichier.
-- `ajouter()` refuse de remplacer un son. Seule une `migration()` écrite, qui nomme ce son et son empreinte actuelle, le permet, une seule fois.
+- `verifierExport()` part de **la liste des fichiers réellement publiés**, pas du manifeste : un fichier sans fiche bloque la sortie. Chaque son est décodé, et son modèle doit être celui que `modeles.json` verrouille.
+- `ajouter()` refuse de remplacer un son. Seule une `migration()` complète (moteur, motif, date, sons et empreintes actuelles) le permet, une fois par son. La rejouer à l'identique ne change rien.
+- **Limite** : ces contrôles attrapent les oublis et les incohérences. Une fausse fiche écrite exprès, avec les bonnes empreintes, passerait. Ils ne prouvent pas l'origine d'un son.
 - `sansFiche()` : un son sans fiche a des droits **inconnus**. C'est le cas des 1 760 sons d'aujourd'hui, qui ne bougent pas.
 
 ## Relancer
@@ -121,5 +142,5 @@ Les 30 phrases sont figées : un test refuse tout changement. D'autres formes ir
 **À prendre ensuite** :
 
 1. Le choix à l'oreille, par Zakaria et sa famille.
-2. Demander à l'auteur de Habibi si l'Apache 2.0 du modèle algérien tient malgré F5-TTS. Sans réponse, pas de publication. La question vaut aussi pour les 1 760 sons actuels.
-3. Demander les droits de Kareem, et l'origine de la voix intégrée de Chatterbox.
+2. Suivre la réponse de l'auteur de Habibi. Sans réponse nette sur F5-TTS, pas de publication.
+3. Demander les droits du timbre Kareem : c'est une autre question, avec un autre interlocuteur. Demander aussi l'origine de la voix intégrée de Chatterbox.

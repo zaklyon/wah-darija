@@ -114,18 +114,40 @@ def relire(f,n=None,sr=None):
         if x.getnchannels()!=1 or x.getsampwidth()!=2 or lu!=2*m or not m or(n is not None and(m,r)!=(n,sr)):raise ValueError('fichier son incomplet')
         return m/r
 
+# ---- Carte graphique : chaque processus vérifie lui-même. Le contrôle fait par un autre processus ne garantit rien, et un repli silencieux sur le processeur fausserait tout.
+#   WAH_APPAREIL=carte (avec WAH_CARTE, un morceau du nom, « 9070 » par défaut) ou WAH_APPAREIL=processeur. Sans choix écrit : refus.
+def appareil(t=None):
+    mode=os.environ.get('WAH_APPAREIL')
+    if mode not in('carte','processeur'):raise Refus('Choisir WAH_APPAREIL=carte ou WAH_APPAREIL=processeur : rien n’est décidé à votre place.')
+    if t is None:import torch as t
+    if mode=='processeur':return dict(type='processeur',nom=platform.machine(),index=None,torch=t.__version__,hip=None)
+    voulu=os.environ.get('WAH_CARTE') or '9070';noms=[t.cuda.get_device_name(i) for i in range(t.cuda.device_count())] if t.cuda.is_available() else []
+    i=next((i for i,n in enumerate(noms) if voulu.lower() in n.lower()),None)
+    if i is None:raise Refus(f'Carte « {voulu} » non vue par PyTorch dans ce processus (vues : {", ".join(noms) or "aucune"}). Rien n’a été produit.')
+    # Un calcul dont on connaît le résultat, sur cette carte et pas une autre
+    try:
+        t.cuda.set_device(i);x=t.arange(4096,dtype=t.float32,device=f'cuda:{i}').reshape(64,64);y=(x@x.T).sum();ok=y.device.type=='cuda' and y.device.index==i and abs(float(y)/CALCUL-1)<1e-3
+    except Exception as e:raise Refus(f'Calcul impossible sur {noms[i]} : {propre(e)}. Rien n’a été produit.')
+    if not ok:raise Refus(f'Calcul faux sur {noms[i]}. Rien n’a été produit.')
+    return dict(type='carte',nom=noms[i],index=i,torch=t.__version__,hip=getattr(t.version,'hip',None))
+CALCUL=sum(sum(range(j,4096,64))**2 for j in range(64))
+def cible(a):return f"cuda:{a['index']}" if a['type']=='carte' else 'cpu'
+def controler(modules,a):
+    # Après le chargement : où sont vraiment les poids ? Un seul resté ailleurs, et on s'arrête avant le premier son
+    v=sorted({str(p.device) for m in modules for p in m.parameters()})
+    if v!=[cible(a)]:raise Refus(f'Le modèle est sur {", ".join(v) or "aucun appareil"} au lieu de {cible(a)}. Rien n’a été produit.')
+    return v[0]
+
 def machine():
-    d=dict(systeme=platform.system(),version=platform.version(),python=platform.python_version(),processeur=platform.machine(),coeurs=os.cpu_count(),carte=None)
-    t=sys.modules.get('torch')
-    if t is not None and t.cuda.is_available():d.update(carte=t.cuda.get_device_name(0),hip=getattr(t.version,'hip',None))  # ROCm se présente aussi sous « cuda »
-    return d
-def memoire():
-    t=sys.modules.get('torch');return round(t.cuda.max_memory_allocated()/2**30,2) if t is not None and t.cuda.is_available() else None
+    return dict(systeme=platform.system(),version=platform.version(),python=platform.python_version(),processeur=platform.machine(),coeurs=os.cpu_count())
+def memoire(a):
+    return round(sys.modules['torch'].cuda.max_memory_allocated(a['index'])/2**30,2) if a['type']=='carte' else None  # ROCm se présente aussi sous « cuda »
 def propre(x):  # ni nom d'utilisateur, ni chemin personnel dans un journal destiné à une PR
     return str(x).replace(os.path.expanduser('~'),'~').replace('\n',' ')[:200]
 
-def lancer(moteur,charger,dire,voix,modeles=(),reglages=None,texte=lambda p:(p['arabe'],[]),logiciels=(),autorisations=None,args=None,chercher=None):
-    """voix = {nom: réglages de cette voix} ; texte(p) = (texte envoyé, [transformations]) ; autorisations = {voix: (autorisation, empreinte de l'extrait)}"""
+def lancer(moteur,charger,dire,voix,modeles=(),reglages=None,texte=lambda p:(p['arabe'],[]),logiciels=(),autorisations=None,args=None,chercher=None,modules=None,choisir=appareil):
+    """voix = {nom: réglages de cette voix} ; texte(p) = (texte envoyé, [transformations]) ; autorisations = {voix: (autorisation, empreinte de l'extrait)}
+    modules(m) = les réseaux PyTorch chargés : leur présence veut dire que le moteur a besoin d'un appareil choisi et contrôlé"""
     args=sys.argv[1:] if args is None else args;P=lire(args[0]);D=args[1];os.makedirs(D,exist_ok=True);F=os.path.join(D,moteur+'.json');A=autorisations or {}
     if len(args)>2:
         inconnues=[v for v in args[2].split(',') if v not in voix]
@@ -136,13 +158,14 @@ def lancer(moteur,charger,dire,voix,modeles=(),reglages=None,texte=lambda p:(p['
     for v in voix:
         o=obstacles(m0,'banc',autorisation=A.get(v,(None,None))[0],reference=A.get(v,(None,None))[1])
         if o:raise Refus(f'{moteur}, voix {v} : '+' ; '.join(o))
-    # Tout ce qui change le son : modèles, réglages, versions des logiciels
-    C=dict(modeles={n:identite(n) for n in modeles},reglages=reglages or {},logiciels=paquets(logiciels))
+    a=choisir() if modules else dict(type='processeur',nom=platform.machine(),index=None)
+    # Tout ce qui change le son : modèles, réglages, versions des logiciels, appareil
+    C=dict(modeles={n:identite(n) for n in modeles},reglages=reglages or {},logiciels=paquets(logiciels),appareil=dict(type=a['type'],nom=a['nom']))
     if os.path.exists(F):
         try:B=lire(F)
         except ValueError:raise Refus(f'{moteur}.json est illisible. Choisir un autre dossier, sans effacer celui-ci.')
         if not isinstance(B,dict) or B.get('format')!=2:raise Refus(f'{moteur}.json vient d’un ancien format : utiliser un autre dossier.')
-        if B['configuration']!=C:raise Refus('Modèle, réglages ou logiciels différents de l’essai déjà commencé : utiliser un autre dossier.')
+        if B['configuration']!=C:raise Refus('Modèle, réglages, logiciels ou appareil différents de l’essai déjà commencé : utiliser un autre dossier.')
     else:B=dict(format=2,moteur=moteur,configuration=C,machine=None,essais=[])
     T={(v,p['id']):texte(p) for v in voix for p in P};K={}
     for(v,i),(t,_) in T.items():
@@ -165,7 +188,9 @@ def lancer(moteur,charger,dire,voix,modeles=(),reglages=None,texte=lambda p:(p['
         print('à refaire :',r['fichier'],'absent ou abîmé',flush=True)
     B['essais']=bons;faits={(r['voix'],r['phrase']) for r in bons};reste=[(v,p['id']) for v in voix for p in P if(v,p['id']) not in faits]
     if not reste:ecrire(F,B);print(len(bons),'sons, rien à refaire');return 0
-    limite=float(os.environ.get('LIMITE','1e9'));L={n:modele(n,chercher) for n in modeles};t=time.time();m=charger(L);B['chargement_s']=round(time.time()-t,1);B['machine']=machine();t0=time.time();rates=0
+    limite=float(os.environ.get('LIMITE','1e9'));L={n:modele(n,chercher) for n in modeles};t=time.time();m=charger(L,a) if modules else charger(L)
+    # L'appareil inscrit est celui où se trouvent les poids, pas celui qu'on espérait
+    B['appareil']=dict(a,poids=controler(modules(m),a) if modules else 'cpu');B['chargement_s']=round(time.time()-t,1);B['machine']=machine();t0=time.time();rates=0
     for v,i in reste:
         if time.time()-t0>limite:print('arrêt propre : relancer la même commande pour continuer');return 3
         r=dict(voix=v,phrase=i,envoye=T[v,i][0],transformations=T[v,i][1],parametres=voix[v],cle=K[v,i]);f=f'{moteur}_{v}_{i}.wav';p=os.path.join(D,f);t=time.time()
@@ -177,7 +202,7 @@ def lancer(moteur,charger,dire,voix,modeles=(),reglages=None,texte=lambda p:(p['
             rates+=1;r['erreur']=propre(f'{type(x).__name__}: {x}')
             try:os.remove(p+'.partiel')
             except OSError:pass
-        B['essais'].append(r);B['memoire_carte_go']=memoire();ecrire(F,B);print(v,i,r.get('erreur') or f"{r['calcul_s']} s pour {r['duree_s']} s",flush=True)
+        B['essais'].append(r);B['memoire_carte_go']=memoire(a);ecrire(F,B);print(v,i,r.get('erreur') or f"{r['calcul_s']} s pour {r['duree_s']} s",flush=True)
     o=[r for r in B['essais'] if 'fichier' in r]
     if o:print(len(o),'sons ; calcul / durée =',round(sum(r['calcul_s'] for r in o)/sum(r['duree_s'] for r in o),2))
     if rates:print(rates,'phrases en erreur : relancer la même commande pour les reprendre')

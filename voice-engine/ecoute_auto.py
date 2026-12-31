@@ -24,14 +24,20 @@ def son(f,sr=16000):
     import wave
     with wave.open(f,'rb') as x:w=np.frombuffer(x.readframes(x.getnframes()),np.int16).astype(np.float32)/32768;r=x.getframerate()
     n=round(len(w)*sr/r);S=np.fft.rfft(w);T=np.zeros(n//2+1,S.dtype);k=min(len(S),len(T));T[:k]=S[:k];return(np.fft.irfft(T,n)*n/len(w)).astype(np.float32)
+def recalculer(P,D,E,O):
+    # Seul le calcul de l'écart est refait. Une transcription sans empreinte, ou dont le son a changé depuis, est retirée : il faudra réécouter
+    n=x=0
+    for f in list(O):
+        p=os.path.join(D,f)
+        if f in E and O[f].get('sha256') and os.path.exists(p) and sha(p)==O[f]['sha256']:O[f]={**juger(P[E[f]],O[f]['entendu']),'sha256':O[f]['sha256']};n+=1
+        else:del O[f];x+=1
+    return n,x
 def journaux(D):return[f for f in sorted(glob.glob(os.path.join(D,'*.json'))) if os.path.basename(f) not in('ecoute.json','stabilite.json')]
 if __name__=='__main__':
     recalcul=sys.argv[1]=='--recalcul';a=sys.argv[2:] if recalcul else sys.argv[1:];P={p['id']:p for p in lire(a[0])};D=a[1];F=os.path.join(D,'ecoute.json');O=lire(F) if os.path.exists(F) else {};L=float(os.environ.get('LIMITE','1e9'))
     E={r['fichier']:r['phrase'] for j in(a[2:] or journaux(D)) for r in lire(j)['essais'] if r.get('fichier')}
     if recalcul:
-        for f,i in E.items():
-            if f in O:O[f]={**juger(P[i],O[f]['entendu']),'sha256':sha(os.path.join(D,f))}
-        ecrire(F,O);print('recalculés',len(O));sys.exit()
+        n,ecartees=recalculer(P,D,E,O);ecrire(F,O);print('recalculés',n,'; à réécouter',ecartees);sys.exit()
     # Un son refait a une autre empreinte : il est réécouté
     reste=[(f,i,h) for f,i in E.items() for h in[sha(os.path.join(D,f))] if O.get(f,{}).get('sha256')!=h]
     if not reste:print('rien à réécouter');sys.exit()

@@ -23,6 +23,8 @@ python voice-engine/mission/mission.py lancer --dossier D:\wah-banc --court
 python voice-engine/mission/mission.py lancer --dossier D:\wah-banc
 ```
 
+Pour comparer aussi avec la voix actuelle, ajouter `--voix-actuelle` et le dossier `voix` de la PR #29 (branche `claude/voix-completes`, qui contient les 28 sons du banc). Ces sons sont copiés dans le dossier de travail, **sur ce PC seulement** : leurs droits ne sont pas établis.
+
 La première fait 2 phrases, pour vérifier la carte. La seconde fait les 30. **Après un arrêt ou une erreur, relancer la même commande** : les sons déjà bons sont contrôlés et gardés, les autres sont refaits.
 
 ## Ce que fait le script
@@ -30,17 +32,17 @@ La première fait 2 phrases, pour vérifier la carte. La seconde fait les 30. **
 | Étape | Contenu |
 | --- | --- |
 | Environnements | Trois environnements Python séparés, dans le dossier choisi |
-| Carte | Cherche la RX 9070 XT par son nom et fait un vrai calcul. Sans elle, VoxCPM2 et Habibi sont bloqués : pas de repli silencieux sur le processeur |
+| Carte | Cherche la RX 9070 XT par son nom et fait un vrai calcul. **Chaque moteur refait ce contrôle dans son propre processus**, puis vérifie que ses poids sont sur la carte. Sinon, rien n'est produit |
 | Supertonic 3 | 10 voix intégrées, sur processeur |
 | VoxCPM2 | 4 voix décrites, plus deux graines de « mere » pour mesurer la stabilité |
 | Extraits | VoxCPM2 invente une femme et un homme, trois essais chacun. L'essai le plus fidèle au texte est gardé, avec sa fiche d'origine |
 | Habibi ALG | Les 30 phrases avec ces deux extraits |
 | Mesures | Écoute automatique, stabilité du timbre, vitesse, mémoire de la carte |
-| Écoute | `page/index.html`, à l'aveugle : 8 voix au plus, dans un ordre différent à chaque phrase |
+| Écoute | `page/index.html`, à l'aveugle, dans un ordre différent à chaque phrase, au même niveau sonore. 8 voix, plus la voix actuelle si elle est fournie. Le nombre de voix présentes est affiché, et les absentes sont nommées à la fin |
 
 ## Droits de Habibi
 
-L'auteur publie le modèle algérien en Apache 2.0. Il est pourtant affiné depuis F5-TTS, que le même auteur publie en CC-BY-NC 4.0. Le script l'autorise donc **pour ce banc seulement**, et le moteur refuse toute publication tant que l'auteur n'a pas répondu.
+L'auteur publie le modèle algérien en Apache 2.0. Il est pourtant affiné depuis F5-TTS, que le même auteur publie en CC-BY-NC 4.0. Le script l'autorise donc **pour ce banc seulement**, et le moteur refuse toute publication tant que l'auteur n'a pas répondu à la [question n° 21](https://github.com/SWivid/Habibi-TTS/issues/21).
 
 ## Ce qui a déjà été essayé
 
@@ -55,6 +57,14 @@ Les paquets existent pour Windows avec Python 3.11, 3.12 et 3.13 : la liste comp
 - Ni OmniVoice, ni Natiq : leur licence non commerciale ne permet pas clairement ce test.
 - Ne pas toucher à `voix/` ni à l'application. Ni sons, ni modèles, ni journaux dans le dépôt.
 - Ne pas forcer un contrôle qui refuse un fichier. Noter le message et s'arrêter là.
+
+## À vérifier dans le rapport
+
+- `appareils_effectifs` : la RX 9070 XT pour `voxcpm2` **et** `habibi-alg`, avec `cuda:` à la fin. `pretest` seul ne prouve rien.
+- `appareils_inattendus` : vide.
+- `ecoute` : nombre de voix présentes et attendues, voix manquantes et raison. Si l'extrait d'homme n'a pas pu être créé, il apparaît ici.
+
+Si PyTorch se bloque à cause de la puce graphique du processeur, la désactiver dans le BIOS n'est pas nécessaire : définir `HIP_VISIBLE_DEVICES` avec le numéro de la RX avant de lancer. Le contrôle par le nom reste fait.
 
 ## À rendre
 

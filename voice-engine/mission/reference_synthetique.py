@@ -27,4 +27,4 @@ if __name__=='__main__':
     if sys.argv[1]=='choisir':sys.exit(choisir(sys.argv[2]))
     import moteur_voxcpm2 as v
     from commun import lancer
-    sys.exit(lancer('voxcpm2',v.charger,v.dire,VOIX,modeles=['voxcpm2'],reglages=v.REGLAGES,texte=v.texte,logiciels=v.LOGICIELS,args=[os.path.join(ICI,'reference.json'),sys.argv[2]]))
+    sys.exit(lancer('voxcpm2',v.charger,v.dire,VOIX,modeles=['voxcpm2'],reglages=v.REGLAGES,texte=v.texte,logiciels=v.LOGICIELS,modules=v.modules,args=[os.path.join(ICI,'reference.json'),sys.argv[2]]))

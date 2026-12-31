@@ -90,6 +90,67 @@ class Banc(unittest.TestCase):
         for m in('azure','omnivoice','habibi-alg','wah-actuel','inconnu'):self.assertRaises(c.Refus,c.lancer,m,None,None,{'x':{}},args=[self.D+'/d.json',self.D+'/s'])
         self.assertRaises(c.Refus,c.lancer,'supertonic-3',None,None,{'F1':{}},args=[self.D+'/d.json',self.D+'/s','F9']);self.assertEqual(os.listdir(self.D+'/s'),[])
 
+class Carte(unittest.TestCase):
+    # Un faux PyTorch : la puce du processeur d'abord, la vraie carte ensuite, comme sur le PC de Zakaria
+    IGPU,RX='AMD Radeon(TM) Graphics','AMD Radeon RX 9070 XT'
+    def torch(self,noms,panne=None,faux=False):
+        T=self;self.choisie=[]
+        class Dev:
+            def __init__(d,i):d.type,d.index='cuda',i
+        class X:
+            def __init__(x,i):x.device=Dev(i)
+            def reshape(x,*a):return x
+            T_=None
+            def __matmul__(x,y):return x
+            def sum(x):return x
+            def __float__(x):return 1. if faux else float(c.CALCUL)
+        X.T=property(lambda x:x)
+        class Cuda:
+            is_available=staticmethod(lambda:bool(noms));device_count=staticmethod(lambda:len(noms));get_device_name=staticmethod(lambda i:noms[i]);set_device=staticmethod(lambda i:T.choisie.append(i));max_memory_allocated=staticmethod(lambda i=0:2**30)
+        class Torch:
+            __version__='2.15.0';cuda=Cuda;float32=0;version=type('v',(),dict(hip='7'))
+            @staticmethod
+            def arange(n,dtype=None,device=None):
+                if panne:raise RuntimeError(panne)
+                return X(int(device.split(':')[1]))
+        return Torch
+    def avec(self,mode,t,carte=None):
+        g={k:os.environ.pop(k,None) for k in('WAH_APPAREIL','WAH_CARTE')}
+        if mode:os.environ['WAH_APPAREIL']=mode
+        if carte:os.environ['WAH_CARTE']=carte
+        try:return c.appareil(t)
+        finally:
+            for k,v in g.items():
+                os.environ.pop(k,None)
+                if v is not None:os.environ[k]=v
+    def test_choix_de_la_carte(self):
+        a=self.avec('carte',self.torch([self.IGPU,self.RX]));self.assertEqual((a['type'],a['nom'],a['index'],c.cible(a)),('carte',self.RX,1,'cuda:1'));self.assertEqual(self.choisie,[1])
+        self.assertEqual(self.avec('processeur',self.torch([self.RX]))['type'],'processeur')
+        for mode,t in((None,self.torch([self.RX])),('auto',self.torch([self.RX])),('carte',self.torch([])),('carte',self.torch([self.IGPU])),('carte',self.torch([self.IGPU,self.RX],panne='HIP error')),('carte',self.torch([self.RX],faux=True))):
+            with self.assertRaises(c.Refus):self.avec(mode,t)
+    def modele(self,*ou):return[type('M',(),dict(parameters=lambda s:[type('P',(),dict(device=d)) for d in ou]))()]
+    def test_poids_au_bon_endroit(self):
+        a=dict(type='carte',index=1);self.assertEqual(c.controler(self.modele('cuda:1','cuda:1'),a),'cuda:1');self.assertEqual(c.controler(self.modele('cpu'),dict(type='processeur')),'cpu')
+        for ou in(('cpu',),('cuda:0',),('cuda:1','cpu'),()):self.assertRaises(c.Refus,c.controler,self.modele(*ou),a)
+    def lance(self,choisir,ou,D):
+        c.ecrire(D+'/d.json',Banc.P);self.vu=[]
+        def charger(L,a):self.vu.append(a);return'm'
+        def dire(m,v,t):self.vu.append(t);return[.3*math.sin(i/5) for i in range(8000)],16000
+        return c.lancer('voxcpm2',charger,dire,{'mere':dict(graine=7)},args=[D+'/d.json',D+'/s'],modules=lambda m:self.modele(ou),choisir=choisir)
+    def test_aucun_son_sur_le_mauvais_appareil(self):
+        D=tempfile.mkdtemp();self.addCleanup(shutil.rmtree,D,True);sys.modules.setdefault('torch',self.torch([self.RX]))
+        def absente():raise c.Refus('Carte non vue')
+        self.assertRaises(c.Refus,self.lance,absente,'cuda:1',D);self.assertEqual((self.vu,os.listdir(D+'/s')),([],[]),'refus avant de charger quoi que ce soit')
+        rx=lambda:dict(type='carte',nom=self.RX,index=1);self.assertRaises(c.Refus,self.lance,rx,'cpu',D);self.assertEqual((len(self.vu),os.listdir(D+'/s')),(1,[]),'chargé au mauvais endroit : aucun son')
+        self.assertEqual(self.lance(rx,'cuda:1',D),0);J=c.lire(D+'/s/voxcpm2.json');self.assertEqual((J['appareil']['nom'],J['appareil']['poids']),(self.RX,'cuda:1'))
+        # Reprendre sur un autre appareil mélangerait deux essais
+        self.assertRaises(c.Refus,self.lance,lambda:dict(type='processeur',nom='x',index=None),'cpu',D)
+    def test_aucun_choix_cache(self):
+        for f in('moteur_voxcpm2.py','moteur_habibi_alg.py','moteur_chatterbox.py'):
+            t=lu(os.path.join(VE,'adaptateurs',f),'r');self.assertNotIn('is_available',t,f);self.assertIn('modules=modules',t,f);self.assertIn('cible(a)',t,f)
+        self.assertIn('modules=v.modules',lu(os.path.join(VE,'mission','reference_synthetique.py'),'r'))
+    def test_meme_identite_qu_en_javascript(self):self.assertEqual(c.identite('supertonic-3')['empreinte'],'784aaebbd70408a959bf143deab9fe80b16ff5b03b76d7c4a008334ead51311b')
+
 class Mission(unittest.TestCase):
     def setUp(self):self.D=tempfile.mkdtemp();self.addCleanup(shutil.rmtree,self.D,True)
     def test_ecart(self):
@@ -107,29 +168,62 @@ class Mission(unittest.TestCase):
         R=h.references(self.D+'/retenues');self.assertFalse(c.obstacles(next(x for x in c.MOTEURS if x['id']=='habibi-alg'),'banc',autorisation=R['synth-femme'][0],reference=R['synth-femme'][1]))
         ecris(self.D+'/retenues/synth-femme.wav',b'x','ab');R=h.references(self.D+'/retenues');self.assertRaises(c.Refus,c.lancer,'habibi-alg',None,None,{'synth-femme':{}},args=[os.path.join(VE,'mission','reference.json'),self.D+'/h'],autorisations={k:x[:2] for k,x in R.items()})
         for d in(r.FEMME,r.HOMME,*[x['description'] for x in v.VOIX.values()]):self.assertNotRegex(d,r'(?i)like |famous|celebrity|singer|actor|amina|ismael')
+    def test_recalcul_sans_fausse_empreinte(self):
+        from ecoute_auto import recalculer
+        P={'A':dict(arabe='نروح')};s=self.D;E={}
+        for f in'abcd':ecris(f'{s}/{f}.wav',f.encode());E[f+'.wav']='A'
+        h=lambda f:c.sha(f'{s}/{f}.wav');O={'a.wav':dict(entendu='نروح',ecart=1,sha256=h('a')),'b.wav':dict(entendu='نروح',sha256=h('b')),'c.wav':dict(entendu='نروح'),'d.wav':dict(entendu='نروح',sha256=h('d')),'z.wav':dict(entendu='x',sha256=AZ)}
+        ecris(s+'/b.wav',b'autre son');os.remove(s+'/d.wav');avant=O['a.wav']['sha256'];self.assertEqual(recalculer(P,s,E,O),(1,4));self.assertEqual(list(O),['a.wav']);self.assertEqual((O['a.wav']['ecart'],O['a.wav']['sha256']),(0,avant))
+    def sons(self,D,m,v,ids,modifie=()):
+        os.makedirs(D,exist_ok=True);E=[]
+        for i in ids:
+            f=f'{m}_{i}.wav';c.wav(f'{D}/{f}',[.2*math.sin(k/7) for k in range(4000)]+[ord(m[0])/999],8000);E.append(dict(voix=v,phrase=i,fichier=f,sha256=c.sha(f'{D}/{f}')))
+            if i in modifie:ecris(f'{D}/{f}',b'x','ab')
+        c.ecrire(f'{D}/{m}.json',dict(essais=E))
     def test_page_aveugle(self):
         from page_ecoute import page
-        P=[dict(id=i,arabe='نروح',latin='nrou7 <b>',francais='je vais',ecouter='le 7') for i in('A','B')];s=self.D+'/s';os.makedirs(s)
-        for m in('un','deux'):
-            for i in'AB':ecris(f'{s}/{m}_{i}.wav',(m+i).encode(),'wb')
-        c.ecrire(s+'/un.json',dict(essais=[dict(voix='x',phrase=i,fichier=f'un_{i}.wav') for i in'AB']));c.ecrire(s+'/deux.json',dict(essais=[dict(voix='y',phrase='A',fichier='deux_A.wav'),dict(voix='y',phrase='B',erreur='x')]))
-        self.assertEqual(page(P,s,self.D+'/p',['un/x','deux/y','absent/z']),1,'une phrase sans toutes les voix est écartée');h=lu(self.D+'/p/index.html','r');self.assertNotIn('<b>',h);self.assertEqual(len(os.listdir(self.D+'/p/sons')),2);self.assertFalse(any('un' in f or 'deux' in f for f in os.listdir(self.D+'/p/sons')))
-    def deroule(self,echecs=(),carte=True,**k):
+        P=[dict(id=i,arabe='نروح',latin='nrou7 <b>',francais='je vais',ecouter='le 7') for i in'ABCDE'];s=self.D+'/sons';S=self.D+'/page';self.sons(s,'un','x','ABCDE');self.sons(s,'deux','y','ABCD');self.sons(s,'trois','z','AB');self.sons(s,'quatre','w','ABCDE',modifie='CD');self.sons(self.D+'/temoin','temoin','wah-actuel','ABCDE')
+        o=page(P,s,S,['un/x','deux/y','trois/z','quatre/w','cinq/v','temoin/wah-actuel']);self.assertEqual((o['attendues'],o['presentes'],o['phrases'],o['phrases_ecartees']),(6,3,4,['E']));R={m['voix']:m['raison'] for m in o['manquantes']};self.assertEqual(R['cinq/v'],'aucun son');self.assertEqual(R['trois/z'],'2 sons sur 5');self.assertIn('2 absents ou modifiés',R['quatre/w'])
+        h=lu(S+'/index.html','r');self.assertNotIn('<b>',h);self.assertIn('Wah aujourd’hui (témoin interne)',h);self.assertIn('trois/z : 2 sons sur 5',h);F=os.listdir(S+'/sons');self.assertEqual(len(F),12);self.assertFalse(any(m in f for f in F for m in('un','deux','temoin')))
+        # Une seule voix ne se compare à rien : pas de page, et surtout pas l'ancienne
+        o=page(P,s,S,['un/x','cinq/v']);self.assertEqual((o['presentes'],o['phrases']),(1,0));self.assertFalse(os.path.exists(S+'/index.html'));self.assertEqual(os.listdir(S+'/sons'),[])
+    def test_temoin(self):
+        import base64
+        from temoin import temoin
+        V=self.D+'/voix';os.makedirs(V);c.ecrire(V+'/0.json',[dict(id='v1',a=base64.b64encode(b'son un').decode()),dict(id='v9',a='')]);c.ecrire(V+'/x.json',{});avant=lu(V+'/0.json');n,m=temoin([dict(id='A',audio_wah='v1'),dict(id='B',audio_wah='v2'),dict(id='C')],V,self.D+'/t');self.assertEqual((n,m),(1,['B']));J=c.lire(self.D+'/t/temoin.json');self.assertEqual((J['usage'],J['essais'][0]['phrase']),('interne','A'));self.assertEqual(lu(self.D+'/t/'+J['essais'][0]['fichier']),b'son un');self.assertEqual(lu(V+'/0.json'),avant,'les sons d’origine ne bougent pas')
+    def deroule(self,echecs=(),carte=True,appareil='carte',**k):
         import mission as m
-        faits=[];g=(m.installer,m.verifier,m.courir,m.shutil.disk_usage,m.python_convient);m.python_convient=lambda v:True
-        m.installer=lambda o,e:(faits.append('env-'+e),(1,'réseau') if 'env-'+e in echecs else (0,'prêt'))[1];m.verifier=lambda o:(0,'RX',dict(choisie=1)) if carte else (1,'carte non vue',None);m.courir=lambda cmd,D,n,d,q=None:(faits.append((n,q)),(1 if n in echecs else 0,''))[1];m.shutil.disk_usage=lambda d:type('x',(),dict(free=99*2**30))
-        try:c_=m.main(['lancer','--dossier',self.D+'/m',*k.get('plus',[])])
+        faits=self.faits=[];g=(m.installer,m.verifier,m.courir,m.shutil.disk_usage,m.python_convient);m.python_convient=lambda v:True;D=self.D+'/m'
+        def courir(cmd,o,n,d):
+            faits.append((n,cmd));code=echecs.get(n,0) if isinstance(echecs,dict) else 1 if n in echecs else 0
+            if n in('voxcpm2','habibi') and not code:
+                f=os.path.join(D,'sons');os.makedirs(f,exist_ok=True);i='voxcpm2' if n=='voxcpm2' else 'habibi-alg';c.ecrire(f'{f}/{i}.json',dict(machine={},appareil=dict(type=appareil,nom='RX 9070 XT',poids='cuda:1' if appareil=='carte' else 'cpu'),configuration={},essais=[]))
+            if n=='page' and code<2:
+                os.makedirs(D+'/page',exist_ok=True);ecris(D+'/page/index.html','x','w');c.ecrire(D+'/ecoute-etat.json',dict(attendues=9,presentes=9-code,phrases=30,manquantes=[dict(voix='habibi-alg/synth-homme',raison='aucun son')]*code))
+            return code,''
+        m.installer=lambda o,e:(faits.append(('env-'+e,None)),(1,'réseau') if 'env-'+e in echecs else (0,'prêt'))[1];m.verifier=lambda o:(0,'RX',dict(type='carte',nom='RX 9070 XT')) if carte else (1,'carte non vue',None);m.courir=courir;m.shutil.disk_usage=lambda d:type('x',(),dict(free=99*2**30))
+        try:c_=m.main(['lancer','--dossier',D,*k.get('plus',[])])
         finally:m.installer,m.verifier,m.courir,m.shutil.disk_usage,m.python_convient=g
-        return c_,faits,c.lire(self.D+'/m/resultats-monstro.json')['etapes']
+        self.R=c.lire(D+'/resultats-monstro.json');return c_,faits,self.R['etapes']
     def test_mission_complete_puis_pannes(self):
-        r,f,E=self.deroule();self.assertEqual(r,0);self.assertIn(('voxcpm2',1),f,'la vraie carte, pas la puce du processeur');self.assertTrue(all(x['etat']=='fait' for x in E.values()))
+        r,f,E=self.deroule();self.assertEqual(r,0);self.assertTrue(all(x['etat']=='fait' for x in E.values()));self.assertEqual(self.R['appareils_effectifs'],{'voxcpm2':'carte RX 9070 XT cuda:1','habibi-alg':'carte RX 9070 XT cuda:1'});self.assertEqual((self.R['ecoute']['presentes'],self.R['appareils_inattendus']),(9,[]))
         self.D=tempfile.mkdtemp();r,f,E=self.deroule(carte=False);self.assertEqual(r,1);self.assertEqual((E['voxcpm2']['etat'],E['habibi']['etat'],E['supertonic']['etat'],E['ecoute']['etat'],E['page']['etat']),('bloque','bloque','fait','fait','fait'),'sans carte, pas de repli silencieux, et le reste continue')
         self.D=tempfile.mkdtemp();r,f,E=self.deroule(echecs=['choix-references']);self.assertEqual((E['habibi']['etat'],E['voxcpm2']['etat']),('bloque','fait'))
+    def test_rapport_dit_l_appareil_reel(self):
+        # Le prétest a vu la RX, mais un moteur a tourné sur le processeur : le rapport le dit et la mission échoue
+        r,f,E=self.deroule(appareil='processeur');self.assertEqual(r,1);self.assertEqual(self.R['pretest']['nom'],'RX 9070 XT');self.assertEqual(self.R['appareils_inattendus'],['voxcpm2','habibi-alg'])
+    def test_page_incomplete_ou_perimee(self):
+        r,f,E=self.deroule(echecs={'page':1});self.assertEqual((r,E['page']['etat'],self.R['ecoute']['presentes'],self.R['ecoute']['manquantes'][0]['voix']),(1,'partiel',8,'habibi-alg/synth-homme'));p=self.D+'/m/page/index.html';self.assertTrue(os.path.exists(p))
+        # Page impossible, puis étape bloquée : l'ancienne page a disparu et le rapport n'en parle plus
+        r,f,E=self.deroule(echecs={'page':2});self.assertEqual((r,E['page']['etat'],self.R['ecoute'],os.path.exists(p)),(1,'erreur',None,False));self.deroule();r,f,E=self.deroule(echecs={'supertonic':2});self.assertEqual((E['page']['etat'],self.R['ecoute'],os.path.exists(p)),('bloque',None,False))
+    def test_temoin_sur_demande(self):
+        r,f,E=self.deroule();self.assertNotIn('temoin',E);os.makedirs(self.D+'/voix');r,f,E=self.deroule(plus=['--voix-actuelle',self.D+'/voix']);self.assertEqual(E['temoin']['etat'],'fait');self.assertEqual(dict(f)['page'][-1],'temoin/wah-actuel');self.assertEqual(self.R['etapes']['page']['etat'],'fait')
     def test_mission_prudente(self):
         import mission as m
         self.assertEqual([v for v in range(9,16) if m.python_convient((3,v,0))],[11,12,13]);self.assertRaises(SystemExit,m.main,['lancer']);self.assertRaises(SystemExit,m.main,['lancer','--dossier',os.path.join(m.RACINE,'sons')])
         os.environ.update(AZURE_CLE='x',MODELE_VOXCPM2='x')
-        try:self.assertFalse({'AZURE_CLE','MODELE_VOXCPM2'}&set(m.environnement(self.D,0)))
+        e=lambda p:m.environnement(self.D,type('o',(),dict(processeur=p)))
+        try:self.assertFalse({'AZURE_CLE','MODELE_VOXCPM2'}&set(e(False)));self.assertEqual((e(False)['WAH_APPAREIL'],e(True)['WAH_APPAREIL']),('carte','processeur'))
         finally:del os.environ['AZURE_CLE'],os.environ['MODELE_VOXCPM2']
         t=lu(m.__file__,'r');self.assertNotIn('moteur_chatterbox',t);self.assertNotIn('omnivoice',t.lower())
 if __name__=='__main__':unittest.main()
