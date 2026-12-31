@@ -43,22 +43,21 @@
    "sons": 30,
    "erreurs": 0,
    "phrases_mesurees": 26,
-   "ecart_median": 0.106,
+   "ecart_median": 0.117,
    "bien_reconnues": 16,
    "a_reecouter": [
-    "G6",
     "N1",
-    "C3",
-    "E2"
+    "E2",
+    "K1"
    ],
    "non_mesurables": [],
    "par_categorie": {
     "grammaire": 0.115,
     "négation": 0.214,
     "nombre": 0.08,
-    "expression": 0.086,
-    "français mêlé": 0.062,
-    "contraste": 0.25
+    "expression": 0.084,
+    "français mêlé": 0.105,
+    "contraste": 0.294
    },
    "calcul_sur_duree": 7.61,
    "stabilite_timbre": 0.786,
@@ -72,7 +71,7 @@
    "sons": 30,
    "erreurs": 0,
    "phrases_mesurees": 26,
-   "ecart_median": 0.051,
+   "ecart_median": 0.06,
    "bien_reconnues": 23,
    "a_reecouter": [],
    "non_mesurables": [
@@ -84,8 +83,8 @@
     "négation": 0,
     "nombre": 0.067,
     "expression": 0.024,
-    "français mêlé": 0,
-    "contraste": 0
+    "français mêlé": 0.053,
+    "contraste": 0.125
    },
    "calcul_sur_duree": 0.22,
    "stabilite_timbre": 0.814,
@@ -99,7 +98,7 @@
    "sons": 30,
    "erreurs": 0,
    "phrases_mesurees": 26,
-   "ecart_median": 0.074,
+   "ecart_median": 0.069,
    "bien_reconnues": 23,
    "a_reecouter": [],
    "non_mesurables": [
@@ -107,8 +106,8 @@
    ],
    "par_categorie": {
     "grammaire": 0.093,
-    "négation": 0.071,
-    "nombre": 0.04,
+    "négation": 0.067,
+    "nombre": 0,
     "expression": 0.08,
     "français mêlé": 0.053,
     "contraste": 0.118
@@ -125,19 +124,19 @@
    "sons": 30,
    "erreurs": 0,
    "phrases_mesurees": 26,
-   "ecart_median": 0.042,
-   "bien_reconnues": 23,
+   "ecart_median": 0.024,
+   "bien_reconnues": 24,
    "a_reecouter": [],
    "non_mesurables": [
     "C3",
     "C4"
    ],
    "par_categorie": {
-    "grammaire": 0.05,
+    "grammaire": 0.093,
     "négation": 0.071,
     "nombre": 0,
     "expression": 0.024,
-    "français mêlé": 0.053,
+    "français mêlé": 0,
     "contraste": 0.118
    },
    "calcul_sur_duree": 0.23,
@@ -153,9 +152,8 @@
    "erreurs": 0,
    "phrases_mesurees": 26,
    "ecart_median": 0.065,
-   "bien_reconnues": 22,
+   "bien_reconnues": 23,
    "a_reecouter": [
-    "N1",
     "E3"
    ],
    "non_mesurables": [
@@ -165,8 +163,8 @@
     "grammaire": 0.065,
     "négation": 0,
     "nombre": 0,
-    "expression": 0.08,
-    "français mêlé": 0.053,
+    "expression": 0.063,
+    "français mêlé": 0.074,
     "contraste": 0.118
    },
    "calcul_sur_duree": 0.24,
@@ -182,7 +180,7 @@
    "erreurs": 0,
    "phrases_mesurees": 26,
    "ecart_median": 0.056,
-   "bien_reconnues": 22,
+   "bien_reconnues": 23,
    "a_reecouter": [],
    "non_mesurables": [
     "C3",
@@ -194,7 +192,7 @@
     "nombre": 0,
     "expression": 0.035,
     "français mêlé": 0,
-    "contraste": 0.176
+    "contraste": 0.125
    },
    "calcul_sur_duree": 0.24,
    "stabilite_timbre": 0.82,
@@ -216,7 +214,7 @@
     "C4"
    ],
    "par_categorie": {
-    "grammaire": 0.067,
+    "grammaire": 0.069,
     "négation": 0,
     "nombre": 0,
     "expression": 0.042,
@@ -264,9 +262,11 @@
    "sons": 30,
    "erreurs": 0,
    "phrases_mesurees": 26,
-   "ecart_median": 0.067,
+   "ecart_median": 0.06,
    "bien_reconnues": 23,
-   "a_reecouter": [],
+   "a_reecouter": [
+    "K2"
+   ],
    "non_mesurables": [
     "C3",
     "C4"
@@ -274,7 +274,7 @@
    "par_categorie": {
     "grammaire": 0.085,
     "négation": 0,
-    "nombre": 0.067,
+    "nombre": 0,
     "expression": 0.066,
     "français mêlé": 0.053,
     "contraste": 0.125
@@ -291,7 +291,7 @@
    "sons": 30,
    "erreurs": 0,
    "phrases_mesurees": 26,
-   "ecart_median": 0.071,
+   "ecart_median": 0.059,
    "bien_reconnues": 23,
    "a_reecouter": [
     "N5"
@@ -304,8 +304,8 @@
     "négation": 0.091,
     "nombre": 0,
     "expression": 0.066,
-    "français mêlé": 0.105,
-    "contraste": 0
+    "français mêlé": 0.053,
+    "contraste": 0.059
    },
    "calcul_sur_duree": 0.27,
    "stabilite_timbre": 0.842,
@@ -325,9 +325,7 @@
     "G6",
     "K2"
    ],
-   "non_mesurables": [
-    "C4"
-   ],
+   "non_mesurables": [],
    "par_categorie": {
     "grammaire": 0.093,
     "négation": 0,
@@ -348,24 +346,26 @@
    "sons": 30,
    "erreurs": 0,
    "phrases_mesurees": 26,
-   "ecart_median": 0.15,
-   "bien_reconnues": 13,
+   "ecart_median": 0.133,
+   "bien_reconnues": 14,
    "a_reecouter": [
     "G5",
+    "E1",
     "E2",
     "E5",
     "M2",
     "M3",
-    "M1"
+    "M1",
+    "K2"
    ],
    "non_mesurables": [],
    "par_categorie": {
-    "grammaire": 0.15,
+    "grammaire": 0.117,
     "négation": 0,
     "nombre": 0.133,
-    "expression": 0.279,
+    "expression": 0.309,
     "français mêlé": 0.333,
-    "contraste": 0.2
+    "contraste": 0.176
    },
    "calcul_sur_duree": 4.74,
    "stabilite_timbre": 0.665,
@@ -379,14 +379,16 @@
    "sons": 30,
    "erreurs": 0,
    "phrases_mesurees": 26,
-   "ecart_median": 0.216,
-   "bien_reconnues": 7,
+   "ecart_median": 0.24,
+   "bien_reconnues": 6,
    "a_reecouter": [
     "G3",
     "N1",
     "N5",
     "C5",
+    "E1",
     "E5",
+    "M3",
     "M4",
     "M5",
     "K1",
@@ -397,11 +399,11 @@
     "C4"
    ],
    "par_categorie": {
-    "grammaire": 0.194,
+    "grammaire": 0.225,
     "négation": 0.273,
     "nombre": 0.133,
-    "expression": 0.174,
-    "français mêlé": 0.593,
+    "expression": 0.199,
+    "français mêlé": 0.815,
     "contraste": 0.375
    },
    "calcul_sur_duree": 4.83,
@@ -416,7 +418,7 @@
    "sons": 30,
    "erreurs": 0,
    "phrases_mesurees": 26,
-   "ecart_median": 0.232,
+   "ecart_median": 0.207,
    "bien_reconnues": 8,
    "a_reecouter": [
     "G3",
@@ -433,11 +435,11 @@
    ],
    "non_mesurables": [],
    "par_categorie": {
-    "grammaire": 0.219,
+    "grammaire": 0.194,
     "négation": 0.267,
-    "nombre": 0.2,
+    "nombre": 0.067,
     "expression": 0.141,
-    "français mêlé": 0.688,
+    "français mêlé": 0.75,
     "contraste": 0.471
    },
    "calcul_sur_duree": 5.62,

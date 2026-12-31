@@ -50,20 +50,20 @@ Toutes les voix sont comparées sur les **mêmes 26 phrases**. C3, C4, M3, M5 so
 
 | Voix | Écart médian | Bien reconnues sur 26 | À réécouter | Timbre stable | Calcul / durée |
 | --- | --- | --- | --- | --- | --- |
-| Chatterbox V3, integree | 10,6 % | 16 | G6, N1, C3, E2 | 0,79 | 7,61 |
-| Supertonic 3, F1 | 5,1 % | 23 | — | 0,81 | 0,22 |
-| Supertonic 3, F2 | 7,4 % | 23 | — | 0,79 | 0,23 |
-| Supertonic 3, F3 | 4,2 % | 23 | — | 0,83 | 0,23 |
-| Supertonic 3, F4 | 6,5 % | 22 | N1, E3 | 0,8 | 0,24 |
-| Supertonic 3, F5 | 5,6 % | 22 | — | 0,82 | 0,24 |
+| Chatterbox V3, integree | 11,7 % | 16 | N1, E2, K1 | 0,79 | 7,61 |
+| Supertonic 3, F1 | 6,0 % | 23 | — | 0,81 | 0,22 |
+| Supertonic 3, F2 | 6,9 % | 23 | — | 0,79 | 0,23 |
+| Supertonic 3, F3 | 2,4 % | 24 | — | 0,83 | 0,23 |
+| Supertonic 3, F4 | 6,5 % | 23 | E3 | 0,8 | 0,24 |
+| Supertonic 3, F5 | 5,6 % | 23 | — | 0,82 | 0,24 |
 | Supertonic 3, M1 | 2,5 % | 24 | — | 0,81 | 0,25 |
 | Supertonic 3, M2 | 8,3 % | 23 | N1 | 0,82 | 0,24 |
-| Supertonic 3, M3 | 6,7 % | 23 | — | 0,84 | 0,26 |
-| Supertonic 3, M4 | 7,1 % | 23 | N5 | 0,84 | 0,27 |
+| Supertonic 3, M3 | 6,0 % | 23 | K2 | 0,84 | 0,26 |
+| Supertonic 3, M4 | 5,9 % | 23 | N5 | 0,84 | 0,27 |
 | Supertonic 3, M5 | 0,0 % | 23 | G6, K2 | 0,83 | 0,26 |
-| VoxCPM2, mere | 15,0 % | 13 | G5, E2, E5, M2, M3, M1 | 0,67 | 4,74 |
-| VoxCPM2, ami | 21,6 % | 7 | G3, N1, N5, C5, E5, M4, M5, K1, M1, K2 | 0,68 | 4,83 |
-| VoxCPM2, grand-pere | 23,2 % | 8 | G3, N2, C3, E2, M3, M4, K1, N3, M1, K2, K3 | 0,68 | 5,62 |
+| VoxCPM2, mere | 13,3 % | 14 | G5, E1, E2, E5, M2, M3, M1, K2 | 0,67 | 4,74 |
+| VoxCPM2, ami | 24,0 % | 6 | G3, N1, N5, C5, E1, E5, M3, M4, M5, K1, M1, K2 | 0,68 | 4,83 |
+| VoxCPM2, grand-pere | 20,7 % | 8 | G3, N2, C3, E2, M3, M4, K1, N3, M1, K2, K3 | 0,68 | 5,62 |
 | **Wah aujourd’hui**, kareem | 6,5 % | 22 | N2 | 0,79 | — |
 
 La voix « prof » de VoxCPM2 n'a que 5 sons, faute de mémoire ici : elle n'est pas comparée.
@@ -75,7 +75,9 @@ La voix « prof » de VoxCPM2 n'a que 5 sons, faute de mémoire ici : elle n'est
 
 **Sur les mêmes phrases, Supertonic et la voix actuelle sont à égalité.** Une première version de ce tableau donnait l'avantage à M5 : il venait des nombres et de phrases différentes. Ces chiffres repèrent des sons à réécouter, ils ne choisissent pas une voix. **L'accent, la négation, les consonnes et les nombres se jugent à l'oreille.**
 
-**Limite de ces mesures.** Elles datent d'avant les contrôles d'aujourd'hui. Le journal annonçait pour Supertonic la révision `3cadd1e`, alors que `724fb5a` était chargée. Les fichiers du modèle ont été comparés ensuite : ils sont identiques. Pour VoxCPM2, les poids ont la bonne empreinte, mais la mémoire réservée avait été réduite dans la configuration ; ce réglage est maintenant noté. Un nouvel essai part d'un dossier vide.
+**Marge d'erreur.** Les 453 sons ont été réécoutés le 31 décembre, chacun lié à son empreinte. 80 transcriptions ont changé par rapport à la veille, sur des sons identiques, parce que la lecture du fichier ne passe plus par FFmpeg. Un écart de quelques points entre deux voix ne veut donc rien dire.
+
+**Limite de ces mesures.** Les sons datent d'avant les contrôles actuels. Le journal annonçait pour Supertonic la révision `3cadd1e`, alors que `724fb5a` était chargée. Les fichiers du modèle ont été comparés ensuite : ils sont identiques. Pour VoxCPM2, les poids ont la bonne empreinte, mais la mémoire réservée avait été réduite dans la configuration ; ce réglage est maintenant noté. Un nouvel essai part d'un dossier vide.
 
 ### Ce que la moyenne cachait
 
