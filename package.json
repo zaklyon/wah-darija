@@ -18,7 +18,10 @@
   "relecture": "node outils/relecture.mjs",
   "relecture:methode": "node outils/relecture-methode.mjs",
   "identifiants": "node outils/identifiants.mjs",
-  "positionnement": "node tests/positionnement-navigateur.mjs"
+  "positionnement": "node tests/positionnement-navigateur.mjs",
+  "essai": "node outils/essai-prive.mjs",
+  "essai:verifier": "node outils/essai-prive.mjs verifier",
+  "essai:navigateur": "node tests/essai-navigateur.mjs"
  },
  "devDependencies": {
   "@electric-sql/pglite": "^0.6.4",

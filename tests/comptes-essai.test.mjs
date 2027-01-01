@@ -1,5 +1,6 @@
 // Quatre comptes inventés, douze appareils, une vraie base embarquée : coupures, réponses perdues et envois croisés tirés au hasard (graine fixe).
 // Rien ne sort de l'ordinateur : aucune adresse Supabase n'est utilisée.
+// Portée : la base et la synchronisation, avec un auth.uid() simulé. Les sessions et les refus par HTTP sont testés dans serveur-essai.test.mjs.
 import test from 'node:test';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {creerBase,transport} from './base.mjs';
 const E=createRequire(import.meta.url)('../etat.js'),Y=createRequire(import.meta.url)('../synchro.js'),S=createRequire(import.meta.url)('../suivi.js');
 const hasard=g=>()=>(g=Math.imul(g^g>>>15,g|1),g^=g+Math.imul(g^g>>>7,g|61),((g^g>>>14)>>>0)/4294967296);
