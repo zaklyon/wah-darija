@@ -24,14 +24,14 @@ test('aucune carte incomplète ni état modifié par une partie',()=>{
  const p=J.partie(deck,()=>0);p.revele();assert.equal(p.decide('oui',1),false);assert.equal(p.decide(false,1),true);assert.equal(JSON.stringify(deck),original);
 });
 test('la navigation, les ressources et les liens de retour sont tous dans le cache de la même version',()=>{
- const sw=lis('sw.js'),index=lis('index.html'),app=lis('app.js');const pages=['games/familles.html','games/mot-mystere.html','dialogues/index.html'];const cache=vm.runInNewContext(sw.split('const LOURD=')[0]+';CODE');
+ const sw=lis('sw.js'),index=lis('index.html'),app=lis('app.js');const pages=['games/familles.html','games/mot-mystere.html','dialogues/index.html','labo-reference/index.html'];const cache=vm.runInNewContext(sw.split('const LOURD=')[0]+';CODE');
  assert.ok(cache.includes('index.html'));
  for(const f of pages){assert.ok(cache.includes(f),f);assert.ok(index.includes('href="'+f+'"'),f);
-  const html=lis(f);assert.match(html,/href="\.\.\/index\.html#(jeux|conversations)"/);for(const [,res] of html.matchAll(/(?:src|href)="([^"]+\.(?:css|js))"/g)){
+  const html=lis(f);assert.match(html,/href="\.\.\/index\.html#(jeux|conversations|lexique)"/);for(const [,res] of html.matchAll(/(?:src|href)="([^"]+\.(?:css|js))"/g)){
    const path=new URL(res,'https://wah.example/'+f).pathname.slice(1);assert.ok(cache.includes(path),path);assert.ok(lis(path).length,path)}
  }
  for(const t of ['games','dialogues']){assert.ok(index.includes('id="t-'+t+'"'));assert.ok(app.includes(t+':()=>{}'));assert.ok(app.includes("['"+t+"',"))}
- assert.match(sw,/const C='wah-24'/);
+ assert.match(sw,/const C='wah-25'/);
 });
 test('le jeu ne charge ni compte ni API ni microphone ni suivi',()=>{
  for(const f of ['games/mot-mystere.html','games/mot-mystere.js','games/mot-mystere-interface.js'])assert.doesNotMatch(lis(f),/localStorage|sessionStorage|indexedDB|fetch\(|WahEtat|WahSuivi|getUserMedia|supabase/);

@@ -8,8 +8,8 @@ const LISTE=[
  {v:7,t:'Parle, apprends et joue en darija',p:[
   ['46 cours guidés','Apprends à relier tes phrases, comparer et raconter ; écoute 526 nouvelles phrases.'],
   ['Conversations libres','Au café, au marché ou entre amis : réponds en darija et la situation change.'],
-  ['Les 7 familles','Demande tes cartes en darija, à deux ou contre l’IA.'],
-  ['Mot mystère','Décris des mots à un proche sans les prononcer. Retrouvez les jeux dans S’entraîner.']]},
+  ['Deux jeux','Les 7 familles, à deux ou contre l’IA, et Mot mystère. Ils sont dans S’entraîner.'],
+  ['Un dictionnaire','Et un conjugueur : cherche en français, en darija ou en arabe. Il est dans Cours, puis Lexique.']]},
  {v:6,t:'Prévoir et demander en darija',p:[
   ['Neuf nouveaux cours','Futur, ordres, interdictions, envies, possession, émotions, santé et argent.'],
   ['À toi de construire','36 phrases à construire avec des explications propres à chaque erreur, sans points.']]},

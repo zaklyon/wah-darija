@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import {chromium,webkit} from 'playwright';
-const valid = new Set(['/labo-reference/index.html','/labo-reference/reference.js','/labo-reference/interface.js','/cours.js','/themes.js','/langue.js']);
+const valid = new Set(['/labo-reference/index.html','/labo-reference/reference.js','/labo-reference/interface.js','/labo-reference/reference.css','/cours.js','/themes.js','/langue.js']);
 const server = http.createServer(async(req,res)=>{
   const path = req.url;
   if(!valid.has(path)){res.writeHead(404);res.end();return;}
   try{const b=await fs.readFile(new URL('..'+path,import.meta.url));
-    res.writeHead(200,{'content-type':path.endsWith('.html')?'text/html; charset=utf-8':'text/javascript; charset=utf-8'});res.end(b);
+    res.writeHead(200,{'content-type':path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8'});res.end(b);
   }catch{res.writeHead(500);res.end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -19,7 +19,8 @@ try {
     const context=await browser.newContext({viewport:{width,height:800},serviceWorkers:'block'});
     const p=await context.newPage(),errors=[],requests=[];
     p.on('pageerror',e=>errors.push(String(e)));
-    p.on('request',r=>requests.push(r.url()));
+    // Les polices sont dans le cache de l'application ; ici, hors connexion, celle du téléphone prend le relais
+    p.on('request',r=>{if(!r.url().endsWith('.woff2'))requests.push(r.url())});
     await p.goto('http://127.0.0.1:'+server.address().port+'/labo-reference/index.html');
     assert.equal(await p.locator('#forms tr').count(),8);
     await context.setOffline(true);
