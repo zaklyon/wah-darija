@@ -17,6 +17,8 @@ const srv=http.createServer(async(q,r)=>{
 });
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+srv.address().port+'/',W=process.env.NAVIGATEUR==='webkit';
+const version=(await fs.readFile(new URL('index.html',root),'utf8')).match(/app\.js\?v=(\d+)/)?.[1];
+assert.ok(version,'version du code dans index.html');const cacheCode='wah-'+version;
 let nav;
 const debord=async(p)=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'débordement horizontal : '+p.url());
 const depart=M.nouvelle(413),rate=M.CARTES.find(c=>depart.mains[0].some(x=>x.split(':')[0]===c.split(':')[0])&&!depart.mains[0].includes(c)&&!depart.mains[1].includes(c)&&depart.pioche[0]!==c);
@@ -43,8 +45,8 @@ try{
   // Ne pas retourner une promesse au prédicat Playwright : une promesse non
   // résolue peut être considérée comme vraie avant l'activation réelle.
   await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:90000});
-  const fichiers=await p.evaluate(async()=>{const noms=await caches.keys(),c=await caches.open('wah-25'),v=await caches.open('wah-lourd-1');return{noms,voix:(await v.keys()).map(x=>new URL(x.url).pathname),paths:(await c.keys()).map(x=>new URL(x.url).pathname),controle:navigator.serviceWorker.controller?.scriptURL}});
-  assert.ok(fichiers.noms.includes('wah-25'),JSON.stringify(fichiers));for(const path of ['/games/familles.html','/games/mot-mystere.html','/dialogues/index.html','/labo-reference/index.html','/index.html'])assert.ok(fichiers.paths.includes(path),'cache absent : '+path+' '+JSON.stringify(fichiers));
+  const fichiers=await p.evaluate(async cacheCode=>{const noms=await caches.keys(),c=await caches.open(cacheCode),v=await caches.open('wah-lourd-1');return{noms,voix:(await v.keys()).map(x=>new URL(x.url).pathname),paths:(await c.keys()).map(x=>new URL(x.url).pathname),controle:navigator.serviceWorker.controller?.scriptURL}},cacheCode);
+  assert.ok(fichiers.noms.includes(cacheCode),JSON.stringify(fichiers));for(const path of ['/games/familles.html','/games/mot-mystere.html','/dialogues/index.html','/labo-reference/index.html','/index.html'])assert.ok(fichiers.paths.includes(path),'cache absent : '+path+' '+JSON.stringify(fichiers));
   for(let i=0;i<5;i++)assert.ok(fichiers.voix.includes('/voix/g'+i+'.json'),'paquet de voix absent du cache : g'+i);
   console.log('cache actif :',fichiers.controle,fichiers.paths.length+' fichiers');
   // Le téléphone part en mode avion : activités jamais ouvertes auparavant.
@@ -99,3 +101,4 @@ try{
   assert.deepEqual(erreurs,[]);assert.deepEqual(sorties,[]);console.log('ok '+viewport.width+' px : trois activités, retour, mode avion, scores isolés');await c.close();
  }
 }finally{await nav?.close();srv.close()}
+

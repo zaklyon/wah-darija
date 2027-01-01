@@ -31,7 +31,8 @@ test('la navigation, les ressources et les liens de retour sont tous dans le cac
    const path=new URL(res,'https://wah.example/'+f).pathname.slice(1);assert.ok(cache.includes(path),path);assert.ok(lis(path).length,path)}
  }
  for(const t of ['games','dialogues']){assert.ok(index.includes('id="t-'+t+'"'));assert.ok(app.includes(t+':()=>{}'));assert.ok(app.includes("['"+t+"',"))}
- assert.match(sw,/const C='wah-25'/);
+ const version=sw.match(/const C='wah-(\d+)'/)?.[1];assert.ok(version,'version du cache');
+ const scripts=[...index.matchAll(/<script src="[\w-]+\.js\?v=(\d+)"/g)];assert.ok(scripts.length>0);assert.ok(scripts.every(m=>m[1]===version),'même version que le cache');
 });
 test('le jeu ne charge ni compte ni API ni microphone ni suivi',()=>{
  for(const f of ['games/mot-mystere.html','games/mot-mystere.js','games/mot-mystere-interface.js'])assert.doesNotMatch(lis(f),/localStorage|sessionStorage|indexedDB|fetch\(|WahEtat|WahSuivi|getUserMedia|supabase/);
@@ -47,3 +48,4 @@ test('service worker : les pages d’activité précachées s’ouvrent directem
  assert.deepEqual(requests,[],'pas de réseau pour les trois pages précachées');
  const index={p:'index.html'};faux.set(base+'index.html',index);assert.equal(await demande('index.html'),index);assert.equal(requests.length,1,'le retour conserve la stratégie réseau d’abord');
 });
+
