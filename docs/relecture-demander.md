@@ -488,7 +488,7 @@ Aucune étude consultée ne confirme ces formes. Elles sont dans le cours, mais 
 | Forme | Niveau | Source ou raison |
 | --- | --- | --- |
 | rak mrid ; raki mrida | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.4.3 |
-| 7emma, fièvre | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.1.2 |
+| 7emma, fièvre | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.1.2 ; attesté aussi par une locutrice |
 | es-sbitar, l’hôpital | Relevé à Mostaganem | Moscoso García 2021, Mostaganem, § 2.3.4 |
 | kount mrid | Construit avec la règle | kan à la place de ra- |
 | rassi youja3ni, snani youja3ouni, yeddi touja3ni | À valider | absent des études consultées, à confirmer |
