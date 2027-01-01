@@ -2,12 +2,13 @@
 import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs';
 const R=new URL('../supabase/',import.meta.url);
 export const migrations=()=>fs.readdirSync(new URL('migrations/',R)).filter(f=>f.endsWith('.sql')).sort().map(f=>fs.readFileSync(new URL('migrations/'+f,R),'utf8'));
-export async function creerBase({jusqua='tout'}={}){
- const db=new PGlite();
- await db.exec(`create schema auth;create role anon;create role authenticated;create table auth.users(id uuid primary key default gen_random_uuid(),email text unique,pw text,raw_user_meta_data jsonb);
+// dossier : garder la base sur le disque (serveur d'essai) ; sinon elle disparaît avec le test
+export async function creerBase({jusqua='tout',dossier}={}){
+ const db=new PGlite(dossier),deja=(await db.query("select 1 from information_schema.tables where table_schema='public' and table_name='progress'")).rows.length>0;
+ if(!deja){await db.exec(`create schema auth;create role anon;create role authenticated;create table auth.users(id uuid primary key default gen_random_uuid(),email text unique,pw text,raw_user_meta_data jsonb);
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('app.uid',true),'')::uuid$$;grant usage on schema auth,public to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;
  alter default privileges in schema public grant all on tables to anon,authenticated;alter default privileges in schema public grant execute on functions to anon,authenticated;`);
- await db.exec(fs.readFileSync(new URL('schema.sql',R),'utf8'));if(jusqua=='tout')for(const m of migrations())await db.exec(m);
+ await db.exec(fs.readFileSync(new URL('schema.sql',R),'utf8'));if(jusqua=='tout')for(const m of migrations())await db.exec(m)}
  const admin=(q,p)=>db.query(q,p).then(r=>r.rows);
  // Exécute comme le ferait l'API : rôle « authenticated » (ou « anon ») et identité de la personne
  const comme=(uid,q,p=[])=>db.transaction(async t=>{await t.query("select set_config('app.uid',$1,true)",[uid||'']);await t.exec('set local role '+(uid?'authenticated':'anon'));return(await t.query(q,p)).rows});
