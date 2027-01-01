@@ -1,0 +1,39 @@
+name: Wah Référence
+on:
+  pull_request:
+    paths:
+      - 'labo-reference/**'
+      - 'tests/reference*'
+      - 'cours.js'
+      - 'themes.js'
+      - 'langue.js'
+      - '.github/workflows/wah-reference.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'labo-reference/**'
+      - 'tests/reference*'
+      - 'cours.js'
+      - 'themes.js'
+      - 'langue.js'
+      - '.github/workflows/wah-reference.yml'
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        navigateur: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: node --test tests/reference.test.mjs
+      - run: npx playwright install --with-deps ${{ matrix.navigateur }}
+      - run: node tests/reference-navigateur.mjs
+        env:
+          NAVIGATEUR: ${{ matrix.navigateur }}
