@@ -1,0 +1,24 @@
+{
+ "note": "Proposition à écouter, pas un choix. Voix intégrées de Supertonic 3 et mélanges de ces voix : aucune personne imitée. « melange » : part de chaque voix. « taille » : au-dessus de 1, voix plus petite et plus aiguë. « debit » : vitesse finale.",
+ "moteur": "supertonic-3",
+ "roles": {
+  "cours": {"melange": {"F3": 1}, "taille": 1, "debit": 1.0},
+  "cours-h": {"melange": {"M5": 1}, "taille": 1, "debit": 1.0},
+  "pharmacienne": {"melange": {"F1": 1}, "taille": 1, "debit": 1.02},
+  "tante": {"melange": {"F2": 1}, "taille": 0.9, "debit": 1.08},
+  "yemma": {"melange": {"F4": 0.65, "M3": 0.35}, "taille": 1, "debit": 1.06},
+  "mami": {"melange": {"F5": 1}, "taille": 0.9, "debit": 0.88},
+  "voisine": {"melange": {"F4": 0.65, "M2": 0.35}, "taille": 0.9, "debit": 1.0},
+  "khti": {"melange": {"F4": 1}, "taille": 1.1, "debit": 1.12},
+  "invitee": {"melange": {"F1": 0.5, "F2": 0.5}, "taille": 1.1, "debit": 1.0},
+  "passante": {"melange": {"F2": 0.65, "M1": 0.35}, "taille": 1.1, "debit": 1.1},
+  "djeddi": {"melange": {"M5": 1}, "taille": 0.9, "debit": 0.86},
+  "oncle": {"melange": {"M3": 0.65, "F2": 0.35}, "taille": 0.9, "debit": 1.0},
+  "marchand": {"melange": {"M3": 1}, "taille": 1.1, "debit": 1.14},
+  "chauffeur": {"melange": {"M2": 1}, "taille": 1, "debit": 1.06},
+  "serveur": {"melange": {"M1": 1}, "taille": 0.9, "debit": 1.08},
+  "ami": {"melange": {"M5": 0.65, "F5": 0.35}, "taille": 1.1, "debit": 1.1},
+  "khouya": {"melange": {"M4": 1}, "taille": 1, "debit": 1.06},
+  "meneur": {"melange": {"M1": 1}, "taille": 1.1, "debit": 1.12}
+ }
+}

@@ -1,0 +1,13 @@
+// Rassemble les mesures d'un dossier de sons : node voice-engine/bilan.mjs dossier > resultats.json
+// Aucune note globale et aucun classement : l'écart automatique, la vitesse et les droits ne se mélangent pas, et aucun ne remplace l'écoute.
+// Les voix complètes sont comparées sur les mêmes phrases, celles que Whisper a pu mesurer pour toutes. Une voix incomplète est mise à part.
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+const lit=f=>JSON.parse(fs.readFileSync(f,'utf8')),med=l=>{const s=[...l].sort((a,b)=>a-b);return s.length?s.length%2?s[s.length>>1]:(s[s.length/2-1]+s[s.length/2])/2:null},r=(x,n=3)=>x==null?null:+x.toFixed(n);
+export const bilan=(D,P=lit(new URL('phrases.json',import.meta.url)),minimum=Math.min(28,P.length))=>{const opt=f=>fs.existsSync(D+'/'+f)?lit(D+'/'+f):{},E=opt('ecoute.json'),S=opt('stabilite.json'),cat=new Map(P.map(p=>[p.id,p.categorie])),L=[];
+ for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.json')&&!['ecoute.json','stabilite.json'].includes(f)).sort()){const j=lit(D+'/'+f),V=new Map();for(const e of j.essais){if(!V.has(e.voix))V.set(e.voix,[]);V.get(e.voix).push(e)}for(const[v,l]of V){const ok=l.filter(e=>e.fichier&&cat.has(e.phrase));L.push({f:f.replace('.json',''),v,l,ok,j,m:new Map(ok.map(e=>[e.phrase,E[e.fichier]]).filter(x=>typeof x[1]?.ecart=='number'))})}}
+ const C=L.filter(x=>x.ok.length>=minimum),communes=C.length?P.map(p=>p.id).filter(i=>C.every(x=>x.m.has(i))):[];
+ const ligne=x=>{const plein=C.includes(x),ids=plein?communes:[...x.m.keys()],ec=ids.map(i=>[i,x.m.get(i).ecart]),c=x.ok.filter(e=>e.calcul_s!=null),s=S[x.f+'/'+x.v]||{};
+  return{moteur:x.f,voix:x.v,comparable:plein,sons:x.ok.length,erreurs:x.l.length-x.ok.length,phrases_mesurees:ec.length,ecart_median:r(med(ec.map(e=>e[1]))),bien_reconnues:ec.filter(e=>e[1]<=.15).length,a_reecouter:[...x.m].filter(e=>e[1].ecart>=.3).map(e=>e[0]),non_mesurables:x.ok.filter(e=>E[e.fichier]?.non_mesurable).map(e=>e.phrase),par_categorie:Object.fromEntries([...new Set(cat.values())].map(k=>[k,r(med(ec.filter(e=>cat.get(e[0])==k).map(e=>e[1])))])),calcul_sur_duree:c.length?r(c.reduce((n,e)=>n+e.calcul_s,0)/c.reduce((n,e)=>n+e.duree_s,0),2):null,stabilite_timbre:s.stabilite??null,stabilite_pire:s.pire??null,revisions:x.j.format==2?Object.fromEntries(Object.entries(x.j.configuration.modeles).map(([n,m])=>[n,m.revision])):null}};
+ return{format:2,banc:createHash('sha256').update(JSON.stringify(P.map(p=>[p.id,p.arabe,p.mixte||'']))).digest('hex').slice(0,16),phrases_communes:communes,ecartees:P.map(p=>p.id).filter(i=>!communes.includes(i)),voix:L.map(ligne)}};
+if(process.argv[2]&&process.argv[1]?.endsWith('bilan.mjs'))console.log(JSON.stringify(bilan(process.argv[2]),null,1));

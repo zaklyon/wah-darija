@@ -1,0 +1,19 @@
+{
+ "_": "Contrat unique, lu par moteur.mjs et par adaptateurs/commun.py. Tout ce qui n'est pas écrit ici est refusé. Il vérifie que les pièces existent et concordent : ce n'est pas un avis juridique.",
+ "champs": ["code", "poids", "voix", "sortie"],
+ "usages": ["banc", "application publique"],
+ "etats": {
+  "ok": {"usages": ["banc", "application publique"]},
+  "a-preciser": {"usages": ["banc"]},
+  "a-confirmer": {"usages": ["banc"]},
+  "autorisation-requise": {"usages": ["banc", "application publique"], "champs": ["voix", "sortie"], "si": "autorisation"},
+  "service": {"usages": ["banc", "application publique"], "champs": ["poids"], "si": "distant"},
+  "offre-payante-seulement": {"usages": ["banc", "application publique"], "champs": ["sortie"], "si": "payant"},
+  "non-commercial": {"usages": []},
+  "non-etabli": {"usages": []}
+ },
+ "personne": "clonage d'une personne exclu, décision de Zakaria du 30 décembre 2026",
+ "accords": {
+  "synthetique-banc-2026-12-30": {"objet": "Habibi ALG avec une voix entièrement synthétique conçue par VoxCPM2", "moteur": "habibi-alg", "origine": "voxcpm2", "usages": ["banc"], "par": "Zakaria", "date": "2026-12-30"}
+ }
+}

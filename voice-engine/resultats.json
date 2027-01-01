@@ -1,0 +1,507 @@
+{
+ "format": 2,
+ "banc": "16a2c5f3ada1a249",
+ "phrases_communes": [
+  "G1",
+  "G2",
+  "G3",
+  "G4",
+  "G5",
+  "G6",
+  "N1",
+  "N2",
+  "N3",
+  "N4",
+  "N5",
+  "C1",
+  "C2",
+  "C5",
+  "E1",
+  "E2",
+  "E3",
+  "E4",
+  "E5",
+  "E6",
+  "M1",
+  "M2",
+  "M4",
+  "K1",
+  "K2",
+  "K3"
+ ],
+ "ecartees": [
+  "C3",
+  "C4",
+  "M3",
+  "M5"
+ ],
+ "voix": [
+  {
+   "moteur": "chatterbox-v3",
+   "voix": "integree",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.117,
+   "bien_reconnues": 16,
+   "a_reecouter": [
+    "N1",
+    "E2",
+    "K1"
+   ],
+   "non_mesurables": [],
+   "par_categorie": {
+    "grammaire": 0.115,
+    "négation": 0.214,
+    "nombre": 0.08,
+    "expression": 0.084,
+    "français mêlé": 0.105,
+    "contraste": 0.294
+   },
+   "calcul_sur_duree": 7.61,
+   "stabilite_timbre": 0.786,
+   "stabilite_pire": 0.701,
+   "revisions": null
+  },
+  {
+   "moteur": "supertonic-3",
+   "voix": "F1",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.06,
+   "bien_reconnues": 23,
+   "a_reecouter": [],
+   "non_mesurables": [
+    "C3",
+    "C4"
+   ],
+   "par_categorie": {
+    "grammaire": 0.093,
+    "négation": 0,
+    "nombre": 0.067,
+    "expression": 0.024,
+    "français mêlé": 0.053,
+    "contraste": 0.125
+   },
+   "calcul_sur_duree": 0.22,
+   "stabilite_timbre": 0.814,
+   "stabilite_pire": 0.704,
+   "revisions": null
+  },
+  {
+   "moteur": "supertonic-3",
+   "voix": "F2",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.069,
+   "bien_reconnues": 23,
+   "a_reecouter": [],
+   "non_mesurables": [
+    "C4"
+   ],
+   "par_categorie": {
+    "grammaire": 0.093,
+    "négation": 0.067,
+    "nombre": 0,
+    "expression": 0.08,
+    "français mêlé": 0.053,
+    "contraste": 0.118
+   },
+   "calcul_sur_duree": 0.23,
+   "stabilite_timbre": 0.792,
+   "stabilite_pire": 0.636,
+   "revisions": null
+  },
+  {
+   "moteur": "supertonic-3",
+   "voix": "F3",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.024,
+   "bien_reconnues": 24,
+   "a_reecouter": [],
+   "non_mesurables": [
+    "C3",
+    "C4"
+   ],
+   "par_categorie": {
+    "grammaire": 0.093,
+    "négation": 0.071,
+    "nombre": 0,
+    "expression": 0.024,
+    "français mêlé": 0,
+    "contraste": 0.118
+   },
+   "calcul_sur_duree": 0.23,
+   "stabilite_timbre": 0.831,
+   "stabilite_pire": 0.683,
+   "revisions": null
+  },
+  {
+   "moteur": "supertonic-3",
+   "voix": "F4",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.065,
+   "bien_reconnues": 23,
+   "a_reecouter": [
+    "E3"
+   ],
+   "non_mesurables": [
+    "C4"
+   ],
+   "par_categorie": {
+    "grammaire": 0.065,
+    "négation": 0,
+    "nombre": 0,
+    "expression": 0.063,
+    "français mêlé": 0.074,
+    "contraste": 0.118
+   },
+   "calcul_sur_duree": 0.24,
+   "stabilite_timbre": 0.8,
+   "stabilite_pire": 0.667,
+   "revisions": null
+  },
+  {
+   "moteur": "supertonic-3",
+   "voix": "F5",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.056,
+   "bien_reconnues": 23,
+   "a_reecouter": [],
+   "non_mesurables": [
+    "C3",
+    "C4"
+   ],
+   "par_categorie": {
+    "grammaire": 0.093,
+    "négation": 0,
+    "nombre": 0,
+    "expression": 0.035,
+    "français mêlé": 0,
+    "contraste": 0.125
+   },
+   "calcul_sur_duree": 0.24,
+   "stabilite_timbre": 0.82,
+   "stabilite_pire": 0.703,
+   "revisions": null
+  },
+  {
+   "moteur": "supertonic-3",
+   "voix": "M1",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.025,
+   "bien_reconnues": 24,
+   "a_reecouter": [],
+   "non_mesurables": [
+    "C3",
+    "C4"
+   ],
+   "par_categorie": {
+    "grammaire": 0.069,
+    "négation": 0,
+    "nombre": 0,
+    "expression": 0.042,
+    "français mêlé": 0.053,
+    "contraste": 0.118
+   },
+   "calcul_sur_duree": 0.25,
+   "stabilite_timbre": 0.812,
+   "stabilite_pire": 0.688,
+   "revisions": null
+  },
+  {
+   "moteur": "supertonic-3",
+   "voix": "M2",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.083,
+   "bien_reconnues": 23,
+   "a_reecouter": [
+    "N1"
+   ],
+   "non_mesurables": [
+    "C3",
+    "C4"
+   ],
+   "par_categorie": {
+    "grammaire": 0.093,
+    "négation": 0,
+    "nombre": 0,
+    "expression": 0.042,
+    "français mêlé": 0.105,
+    "contraste": 0.125
+   },
+   "calcul_sur_duree": 0.24,
+   "stabilite_timbre": 0.821,
+   "stabilite_pire": 0.691,
+   "revisions": null
+  },
+  {
+   "moteur": "supertonic-3",
+   "voix": "M3",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.06,
+   "bien_reconnues": 23,
+   "a_reecouter": [
+    "K2"
+   ],
+   "non_mesurables": [
+    "C3",
+    "C4"
+   ],
+   "par_categorie": {
+    "grammaire": 0.085,
+    "négation": 0,
+    "nombre": 0,
+    "expression": 0.066,
+    "français mêlé": 0.053,
+    "contraste": 0.125
+   },
+   "calcul_sur_duree": 0.26,
+   "stabilite_timbre": 0.839,
+   "stabilite_pire": 0.712,
+   "revisions": null
+  },
+  {
+   "moteur": "supertonic-3",
+   "voix": "M4",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.059,
+   "bien_reconnues": 23,
+   "a_reecouter": [
+    "N5"
+   ],
+   "non_mesurables": [
+    "C4"
+   ],
+   "par_categorie": {
+    "grammaire": 0.093,
+    "négation": 0.091,
+    "nombre": 0,
+    "expression": 0.066,
+    "français mêlé": 0.053,
+    "contraste": 0.059
+   },
+   "calcul_sur_duree": 0.27,
+   "stabilite_timbre": 0.842,
+   "stabilite_pire": 0.717,
+   "revisions": null
+  },
+  {
+   "moteur": "supertonic-3",
+   "voix": "M5",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0,
+   "bien_reconnues": 23,
+   "a_reecouter": [
+    "G6",
+    "K2"
+   ],
+   "non_mesurables": [],
+   "par_categorie": {
+    "grammaire": 0.093,
+    "négation": 0,
+    "nombre": 0,
+    "expression": 0,
+    "français mêlé": 0.037,
+    "contraste": 0.125
+   },
+   "calcul_sur_duree": 0.26,
+   "stabilite_timbre": 0.83,
+   "stabilite_pire": 0.702,
+   "revisions": null
+  },
+  {
+   "moteur": "voxcpm2",
+   "voix": "mere",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.133,
+   "bien_reconnues": 14,
+   "a_reecouter": [
+    "G5",
+    "E1",
+    "E2",
+    "E5",
+    "M2",
+    "M3",
+    "M1",
+    "K2"
+   ],
+   "non_mesurables": [],
+   "par_categorie": {
+    "grammaire": 0.117,
+    "négation": 0,
+    "nombre": 0.133,
+    "expression": 0.309,
+    "français mêlé": 0.333,
+    "contraste": 0.176
+   },
+   "calcul_sur_duree": 4.74,
+   "stabilite_timbre": 0.665,
+   "stabilite_pire": 0.522,
+   "revisions": null
+  },
+  {
+   "moteur": "voxcpm2",
+   "voix": "ami",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.24,
+   "bien_reconnues": 6,
+   "a_reecouter": [
+    "G3",
+    "N1",
+    "N5",
+    "C5",
+    "E1",
+    "E5",
+    "M3",
+    "M4",
+    "M5",
+    "K1",
+    "M1",
+    "K2"
+   ],
+   "non_mesurables": [
+    "C4"
+   ],
+   "par_categorie": {
+    "grammaire": 0.225,
+    "négation": 0.273,
+    "nombre": 0.133,
+    "expression": 0.199,
+    "français mêlé": 0.815,
+    "contraste": 0.375
+   },
+   "calcul_sur_duree": 4.83,
+   "stabilite_timbre": 0.677,
+   "stabilite_pire": 0.556,
+   "revisions": null
+  },
+  {
+   "moteur": "voxcpm2",
+   "voix": "grand-pere",
+   "comparable": true,
+   "sons": 30,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.207,
+   "bien_reconnues": 8,
+   "a_reecouter": [
+    "G3",
+    "N2",
+    "C3",
+    "E2",
+    "M3",
+    "M4",
+    "K1",
+    "N3",
+    "M1",
+    "K2",
+    "K3"
+   ],
+   "non_mesurables": [],
+   "par_categorie": {
+    "grammaire": 0.194,
+    "négation": 0.267,
+    "nombre": 0.067,
+    "expression": 0.141,
+    "français mêlé": 0.75,
+    "contraste": 0.471
+   },
+   "calcul_sur_duree": 5.62,
+   "stabilite_timbre": 0.683,
+   "stabilite_pire": 0.561,
+   "revisions": null
+  },
+  {
+   "moteur": "voxcpm2",
+   "voix": "prof",
+   "comparable": false,
+   "sons": 5,
+   "erreurs": 0,
+   "phrases_mesurees": 5,
+   "ecart_median": 0.533,
+   "bien_reconnues": 2,
+   "a_reecouter": [
+    "G2",
+    "G3",
+    "G5"
+   ],
+   "non_mesurables": [],
+   "par_categorie": {
+    "grammaire": 0.533,
+    "négation": null,
+    "nombre": null,
+    "expression": null,
+    "français mêlé": null,
+    "contraste": null
+   },
+   "calcul_sur_duree": 5.22,
+   "stabilite_timbre": 0.664,
+   "stabilite_pire": 0.597,
+   "revisions": null
+  },
+  {
+   "moteur": "wah-actuel",
+   "voix": "kareem",
+   "comparable": true,
+   "sons": 28,
+   "erreurs": 0,
+   "phrases_mesurees": 26,
+   "ecart_median": 0.065,
+   "bien_reconnues": 22,
+   "a_reecouter": [
+    "N2"
+   ],
+   "non_mesurables": [
+    "C4"
+   ],
+   "par_categorie": {
+    "grammaire": 0.05,
+    "négation": 0,
+    "nombre": 0.067,
+    "expression": 0.083,
+    "français mêlé": 0.053,
+    "contraste": 0.125
+   },
+   "calcul_sur_duree": null,
+   "stabilite_timbre": 0.793,
+   "stabilite_pire": 0.51,
+   "revisions": null
+  }
+ ]
+}
