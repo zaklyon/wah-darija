@@ -45,7 +45,7 @@ test('heure exacte du bilan : réponses avant/après le même jour ; date seule 
  // lireSauve ajoute l’horodatage déjà existant, sans changer l’archive.
  const s=P.cree({audio:()=>false});
  for(let a;(a=P.suivant(s));)P.repond(s,a.id,a.q.sens==='fr'?a.q.fr[0]:a.q.ok[0]);
- const archive=P.archive({},P.bilan(s),J,T);assert.ok(archive);assert.equal(P.lireSauve({[P.CLE]:archive}).horodatage,T);assert.equal(archive.bilan.horodatage,undefined);
+ const archive=P.archive({},P.bilan(s),J,T);assert.ok(archive);assert.equal(P.lireSauve({[P.CLE]:archive},{avecHeure:true}).horodatage,T);assert.deepEqual(P.lireSauve({[P.CLE]:archive}),archive.bilan);assert.equal(archive.bilan.horodatage,undefined);
 });
 test('fusion entre appareils : types des échecs conservés, ordre et réapplication sans doublon',()=>{
  const a={},b={};note(a,'nie','ecoute',false,T-1000);note(b,'nie','trad',false,T+1000);

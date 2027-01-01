@@ -142,3 +142,5 @@ Une question sur cinq environ se dit à voix haute, dès la première séance, s
 
 
 Pour le banc longitudinal de six profils et les limites de la calibration, voir [calibration-pedagogique.md](calibration-pedagogique.md).
+
+Dans une séance réelle, lire le même bilan avec `WahPositionnement.lireSauve(S.w, {avecHeure:true})` pour distinguer les réponses avant et après le test du même jour. Le résumé lu par défaut reste inchangé.

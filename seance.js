@@ -14,7 +14,7 @@ const creer=o=>{
 
  // ---- Le moteur adaptatif (adaptation.js) choisit les questions une par une, d'après les réponses, le test de niveau, le planning et le carnet d'erreurs.
  // Il ne fait que lire : c'est noter(), plus bas, qui écrit dans le suivi, une seule fois par question
- const A=WahAdaptation,niveau=()=>WahPositionnement.lireSauve(W()),semaine=()=>K.planSemaine(W(),A.ordre(W(),auj(),{niveau:niveau()}),auj(),planBudget),QUESTIONS={5:6,10:12,15:18};
+ const A=WahAdaptation,niveau=()=>WahPositionnement.lireSauve(W(),{avecHeure:true}),semaine=()=>K.planSemaine(W(),A.ordre(W(),auj(),{niveau:niveau()}),auj(),planBudget),QUESTIONS={5:6,10:12,15:18};
  const adapte=(x,y)=>{const m=A.ouvrir({w:W(),auj:auj(),niveau:niveau(),audio,muet:o.muet(),...x}),q=m.prochaine();return q?(o.ouvre({kind:'meth',moteur:m,ex:[q],fait:[],...y}),1):0};
  // ---- Accueil : la séance du jour, composée pour cette personne
  const resume=()=>{const plan=semaine(),a=A.apercu(W(),auj(),{niveau:niveau(),plan}),n=E.PAR[a.lecon],l=[];if(a.reprise)l.push('on réveille ce que tu savais');else if(a.revoir)l.push(a.revoir>1?`${a.revoir} points à revoir`:'1 point à revoir');if(a.regle)l.push('une règle à éclaircir');if(!a.reprise)l.push(`${a.neuf?'nouvelle leçon':'suite de la leçon'} « ${n.t} »`);const ls=E.LECONS.filter(x=>x.e==n.e);return{l,n,neuf:a.neuf&&!a.reprise,plan,etape:{n:n.e,t:METHODE.ETAPES[n.e].t,ok:ls.filter(x=>etatDe(x.id)>=3).length,sur:ls.length}}};
@@ -234,3 +234,4 @@ const creer=o=>{
  const reviserDues=()=>{const ids=K.dues(W(),auj()).map(k=>k.slice(1)).filter(id=>E.PAR[id]).slice(0,10),l=[...ids,...(ids.length<5?ids:[])];lance(habille(E.serie(l,l.map(id=>Math.max(1,palier(id))),opts())),{titre:'Révision'})};
  return{sansSon,regleMuet,dJour,dEp:EP.dAccueil,dScenes:EP.dScenes,jeux:EP.jeux,aRevoir:()=>K.dues(W(),auj()).filter(k=>E.PAR[k.slice(1)]).length,dCours,montre,clic:(d,b,Q)=>d.dues!=null?(reviserDues(),1):clic(d,b,Q),envoie,change,compte,revise,suite}};
 return{creer}})();
+
