@@ -141,4 +141,4 @@ Une question sur cinq environ se dit à voix haute, dès la première séance, s
 - **Rythme des leçons nouvelles** : trois leçons en cours au plus par domaine. Un débutant en rencontre une dizaine en deux semaines, à ajuster après de vrais essais.
 
 
-Pour le banc longitudinal de six profils et les limites de la calibration, voir [audit-pedagogique.md](audit-pedagogique.md).
+Pour le banc longitudinal de six profils et les limites de la calibration, voir [calibration-pedagogique.md](calibration-pedagogique.md).
