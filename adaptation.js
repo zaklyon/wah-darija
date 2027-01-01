@@ -24,11 +24,11 @@ const AVANT={ra:['pers'],accord:['ra'],poss:['pers'],'pr-reg':['pers'],'pr-creux
 const PORTE={personne:'pr-reg',temps:'pa-reg',negation:'nie',genre:'accord',article:'article',ordre:'question',precis:null,mot:null,forme:null,manque:null,sens:null,ailleurs:null};
 
 // ---- Lire le journal
-// Un échec ne dit pas dans quelle sorte d'exercice il a eu lieu, mais il porte la même heure que la confusion notée avec lui : on les relie.
+// Les anciens échecs n'ont pas de sorte ; les nouveaux la conservent. La confusion est reliée par son heure.
 const LIT=/^([0-9a-z]+)(?:\.[0-9a-z]*)?([+^~*-])(.*)$/;
 const journal=w=>{const fautes=new Map(),J=[];
  for(const k in w)if(k[0]=='!')for(const x of w[k]?.e||[]){const m=x.match(/^([0-9a-z]+)(?:\.[0-9a-z]*)?([+-])(.*)$/);if(!m||m[2]!='+')continue;const t=parseInt(m[1],36);if(!fautes.has(t))fautes.set(t,[]);fautes.get(t).push({code:k.slice(1),detail:m[3]})}
- for(const k in w)if(k[0]=='#'&&w[k]?.e)for(const jour in w[k].e)for(const x of w[k].e[jour]){const m=x.match(LIT);if(!m)continue;const t=parseInt(m[1],36),r=m[2];J.push({t,jour,id:k.slice(1),r,genre:m[3]||'',juste:'+^*'.includes(r),presque:r=='~',oral:r=='^',bilan:r=='*',fautes:'+^*'.includes(r)?[]:fautes.get(t)||[]})}
+ for(const k in w)if(k[0]=='#'&&w[k]?.e)for(const jour in w[k].e)for(const x of w[k].e[jour]){const m=x.match(LIT);if(!m)continue;const t=parseInt(m[1],36),r=m[2];J.push({t,jour,id:k.slice(1),r,genre:m[3]||'',juste:'+^*'.includes(r),presque:r=='~',oral:r=='^'||m[3]=='oral',bilan:r=='*',fautes:'+^*'.includes(r)?[]:fautes.get(t)||[]})}
  // Deux échecs à la même milliseconde : impossible de savoir à qui est l'erreur. Elle reste comptée dans les confusions, mais n'accuse aucune leçon
  const rates={};for(const a of J)if(!a.juste)rates[a.t]=(rates[a.t]||0)+1;for(const a of J)if(rates[a.t]>1)a.fautes=[];
  return J.sort((a,b)=>a.jour<b.jour?-1:a.jour>b.jour?1:a.t-b.t)};
@@ -45,8 +45,8 @@ const chance=(th,d,hasard=0)=>hasard+(1-hasard)/(1+Math.exp(-1.2*(th-d)));
 const bouge=(x,y,d,poids,plafond=5,hasard=0)=>{const pas=poids*(.35+.75/(1+x.n/6)),n=x.th+pas*(y-chance(x.th,d,hasard));x.n+=poids;x.th=entre(n>x.th?Math.max(x.th,Math.min(n,plafond)):n,0,5)};
 // Pour une compétence, une phrase d'une étape avancée est plus difficile qu'une phrase du début
 const compte=(P,type,lec,a,e=1)=>{const y=a.juste?1:a.presque?.5:0,g=a.genre,bon=y==1;
- // Échec de compréhension : la leçon n'y est pour rien
- const cible=g?PROUVE[g]||GUIDE:!bon&&a.fautes.some(f=>f.code=='sens')?[['comprehension',1]]:[['contenu',1],['expression',.4]];
+ // Ancien échec sans sorte : ne pas inventer une épreuve d'expression. Un contresens reste une indication de compréhension.
+ const cible=g?PROUVE[g]||GUIDE:!bon&&a.fautes.some(f=>f.code=='sens')?[['comprehension',1]]:bon?[['contenu',1],['expression',.4]]:[['contenu',1]];
  for(const[c,poids,plaf]of cible)for(const x of c=='contenu'?[P[DE[type]],lec]:[P[c]])if(x)bouge(x,y,g?(DUR[g]??2.5)+(x==lec?0:(e-1)*.25):x.th,a.oral&&g!='oral'?poids*.5:poids,Math.min(plaf??PLAFOND[g]??5,a.oral?3:5),g=='choix'?.25:0);
  // Un bilan réussi d'emblée vaut une production
  if(a.bilan&&lec)lec.th=Math.max(3,lec.th)};
@@ -56,8 +56,8 @@ const reste=(b,jours)=>jours<=1?1:Math.exp(-(jours-1)/(2.5*Math.max(1.5,K.PAS[en
 // ---- Positionnement et planning : ce qu'on accepte de recevoir. Tout ce qui est absent ou bizarre est ignoré, jamais bloquant
 const nombre=x=>typeof x=='number'&&isFinite(x)?entre(x,0,5):null;
 // Le bilan du test de niveau (positionnement.js, version 1) : quatre repères, de 0 à 3, par domaine. Une leçon ratée pendant le test n'est pas supposée connue
-const REPERE=[.5,1.5,2.8,4],lireBilan=x=>{const c={},l={};for(const d of x.domaines){if(!d||typeof d!='object')continue;const i=d.id=='ecoute'?'comprehension':d.id;if(IDS.includes(i)&&Number.isInteger(d.niveau)&&REPERE[d.niveau]!=null)c[i]=REPERE[d.niveau];for(const e of Array.isArray(d.erreurs)?d.erreurs:[])if(e&&E.PAR[e.lecon])l[e.lecon]=.8}return{competences:c,lecons:l,date:x.date}};
-const lirePositionnement=x=>{if(!x||typeof x!='object')return null;if(Array.isArray(x.domaines))x=lireBilan(x);const c={},l={};for(const i of IDS){const n=nombre(x.competences?.[i]);if(n!=null)c[i]=n}for(const i in x.lecons||{}){const n=nombre(x.lecons[i]);if(E.PAR[i]&&n!=null)l[i]=n}return Object.keys(c).length||Object.keys(l).length?{competences:c,lecons:l,date:/^\d{4}-\d\d-\d\d$/.test(x.date||'')?x.date:''}:null};
+const REPERE=[.5,1.5,2.8,4],lireBilan=x=>{const c={},l={};for(const d of x.domaines){if(!d||typeof d!='object')continue;const i=d.id=='ecoute'?'comprehension':d.id;if(IDS.includes(i)&&Number.isInteger(d.niveau)&&REPERE[d.niveau]!=null)c[i]=REPERE[d.niveau];for(const e of Array.isArray(d.erreurs)?d.erreurs:[])if(e&&E.PAR[e.lecon])l[e.lecon]=.8}return{competences:c,lecons:l,date:x.date,horodatage:x.horodatage}};
+const lirePositionnement=x=>{if(!x||typeof x!='object')return null;if(Array.isArray(x.domaines))x=lireBilan(x);const c={},l={};for(const i of IDS){const n=nombre(x.competences?.[i]);if(n!=null)c[i]=n}for(const i in x.lecons||{}){const n=nombre(x.lecons[i]);if(E.PAR[i]&&n!=null)l[i]=n}return Object.keys(c).length||Object.keys(l).length?{competences:c,lecons:l,date:/^\d{4}-\d\d-\d\d$/.test(x.date||'')&&Number.isFinite(Date.parse(x.date))&&new Date(Date.parse(x.date)).toISOString().slice(0,10)===x.date?x.date:'',horodatage:Number.isSafeInteger(x.horodatage)&&x.horodatage>=0?x.horodatage:null}:null};
 const lirePlan=(x,auj)=>{if(!x||typeof x!='object')return null;const de=d=>d?.date||d?.jour,j=Array.isArray(x)?x.find(d=>de(d)==auj):Array.isArray(x.jours)?x.jours.find(d=>de(d)==auj):x.jours?x.jours[auj]:de(x)&&de(x)!=auj?null:x;if(!j||typeof j!='object')return null;
  // Le planning de la semaine donne des activités {id, type:'revision'|'nouvelle', minutes} ; la forme {lecons, revisions} reste acceptée
  const act=(Array.isArray(j.activites)?j.activites:[]).filter(a=>a&&typeof a=='object'),avec=(l,f)=>[...(Array.isArray(l)?l:[]),...act.filter(f).map(a=>a.id)];
@@ -67,7 +67,11 @@ const lirePlan=(x,auj)=>{if(!x||typeof x!='object')return null;const de=d=>d?.da
 const profil=(w,auj,{niveau}={})=>{const N0=lirePositionnement(niveau),J=journal(w||{}),P={},lec={},vu={};
  for(const i of IDS)P[i]={th:N0?.competences[i]??0,n:0,avant:N0?.competences[i]??null};
  const essais={};
- for(const a of J){const conv=E.conversations.find(c=>c.id==a.id),l=E.PAR[a.id];vu[a.id]=a.jour;if(conv){compte(P,'',null,{...a,genre:a.genre||(a.juste?'conversation':'')});continue}if(!l)continue;(lec[a.id]??={th:Math.min(3,N0?.lecons[a.id]??0),n:0});compte(P,l.type,lec[a.id],a,l.e);(essais[a.id]??=[]).push(a)}
+ // Le dernier test est une nouvelle estimation, pas un niveau initial à faire traverser de nouveau à tout l'historique.
+ // Le journal des leçons et celui des domaines non évalués restent intacts. Sans heure fiable, garder les réponses du même jour.
+ const date=N0?.date&&N0.date<=auj?N0.date:'',heure=N0?.horodatage,avant=a=>!!date&&(a.jour<date||a.jour==date&&heure!=null&&a.t<heure);
+ const avantP=Object.fromEntries(IDS.filter(i=>N0?.competences[i]==null).map(i=>[i,P[i]]));
+ for(const a of J){const conv=E.conversations.find(c=>c.id==a.id),l=E.PAR[a.id],p=avant(a)?avantP:P;vu[a.id]=a.jour;if(conv){compte(p,'',null,{...a,genre:a.genre||(a.juste?'conversation':'')});continue}if(!l)continue;(lec[a.id]??={th:avant(a)?0:Math.min(3,N0?.lecons[a.id]??0),n:0});compte(p,l.type,lec[a.id],a,l.e);(essais[a.id]??=[]).push(a)}
  // Leçons travaillées avant le journal daté
  for(const l of E.LECONS){const x=w?.['#'+l.id];if(x?.n&&!lec[l.id]){lec[l.id]={th:x.b||0,n:x.n};vu[l.id]=x.d&&x.d<auj?x.d:auj}}
  const jours=Object.values(vu).sort(),dernier=jours.at(-1)||'',ecart=dernier?Math.max(0,ecartJ(dernier,auj)):0,LE={};
@@ -82,7 +86,7 @@ const profil=(w,auj,{niveau}={})=>{const N0=lirePositionnement(niveau),J=journal
  if(reprise&&depuis.length>=5){const f=entre(depuis.filter(a=>a.juste).length/depuis.length/.7,.5,1.15);for(const l of E.LECONS){const x=LE[l.id];if(x.preuve&&vu[l.id]<coupure)x.th=Math.min(x.haut,x.th*f)}}
  // Après une pause, le niveau de chaque compétence baisse comme ce qui la compose
  const travail=Object.values(LE).filter(x=>x.preuve),perte=travail.length?travail.reduce((s,x)=>s+x.reste,0)/travail.length:1,c={};
- for(const i of IDS){const x=P[i],r=reprise?.6+.4*perte:1;c[i]={niveau:rond(x.th*r),avant:rond(x.th),preuves:Math.round(x.n),confiance:x.n>=12?'bonne':x.n>=4?'moyenne':x.avant!=null?'supposée':'aucune'}}
+ for(const i of IDS){const x=P[i],r=reprise&&!(x.avant!=null&&date>=coupure)?.6+.4*perte:1;c[i]={niveau:rond(x.th*r),avant:rond(x.th),preuves:Math.round(x.n),confiance:x.n>=12?'bonne':x.n>=4?'moyenne':x.avant!=null?'supposée':'aucune'}}
  // Qui sait le dire le comprend : sans preuve directe, on ne le renvoie pas écouter ce qu'il produit déjà
  if(c.comprehension.preuves<6)c.comprehension.niveau=Math.max(c.comprehension.niveau,rond(c.expression.niveau-1));
  const p={competences:c,lecons:LE,ecart,dernier,essais:J.length,reprise,confusions:confusions(w||{},J),blocages:[]};
@@ -302,14 +306,14 @@ const ouvrir=({w={},auj=new Date().toISOString().slice(0,10),niveau,plan,seuleme
  // Le mode change en route. Son coupé : plus rien à écouter, et la question affichée est remplacée si elle avait besoin du son. Rien n'est noté
  const regler=x=>{if(x.muet!=null)muet=!!x.muet;if(x.son===false){coupe=true;audio=ctx.audio=()=>false;for(let k=file.length-1;k>=0;k--)if(file[k].q?.lu.audio){file.splice(k,1);manque++}if(rendue?.lu.audio){servies[rendue.lecon]--;rendue=null;manque++;return true}}return false};
  // z vient de correction.js. x : {aide: a demandé un indice, oral: s'est jugé soi-même, choix: a choisi parmi des réponses, ecrit: a préféré écrire au lieu de choisir}
- let derniere=null,coupe=false;
- const photo=()=>({file:[...file],fait:[...fait],fautes:{...fautes},parRegle:{...parRegle},remedies:[...remedies],servies:{...servies},ajout,manque,secours,stop,ctx:{...ctx,vus:ctx.vus,appui:{...ctx.appui},pousse:{...ctx.pousse},reussi:new Set(ctx.reussi),perso:[...ctx.perso]},niveaux:IDS.map(i=>p.competences[i].niveau),lecons:Object.fromEntries(E.LECONS.map(l=>[l.id,[p.lecons[l.id].th,p.lecons[l.id].n]]))});
+ let derniere=null,coupe=false;const effectifs=Object.fromEntries(IDS.map(i=>[i,p.competences[i].preuves]));
+ const photo=()=>({file:[...file],fait:[...fait],fautes:{...fautes},parRegle:{...parRegle},remedies:[...remedies],servies:{...servies},ajout,manque,secours,stop,ctx:{...ctx,vus:ctx.vus,appui:{...ctx.appui},pousse:{...ctx.pousse},reussi:new Set(ctx.reussi),perso:[...ctx.perso]},niveaux:IDS.map(i=>({...p.competences[i]})),effectifs:{...effectifs},lecons:Object.fromEntries(E.LECONS.map(l=>[l.id,[p.lecons[l.id].th,p.lecons[l.id].n]]))});
  const remet=(o,v)=>{for(const k in o)delete o[k];Object.assign(o,v)};
- const revient=v=>{file.splice(0,file.length,...v.file.filter(x=>!coupe||!x.q?.lu.audio));fait.splice(0,fait.length,...v.fait);remet(fautes,v.fautes);remet(parRegle,v.parRegle);remet(servies,v.servies);remedies.clear();v.remedies.forEach(x=>remedies.add(x));({ajout,manque,secours,stop}=v);remet(ctx,v.ctx);ctx.audio=audio;IDS.forEach((i,k)=>p.competences[i].niveau=v.niveaux[k]);for(const i in v.lecons)[p.lecons[i].th,p.lecons[i].n]=v.lecons[i]};
+ const revient=v=>{file.splice(0,file.length,...v.file.filter(x=>!coupe||!x.q?.lu.audio));fait.splice(0,fait.length,...v.fait);remet(fautes,v.fautes);remet(parRegle,v.parRegle);remet(servies,v.servies);remedies.clear();v.remedies.forEach(x=>remedies.add(x));({ajout,manque,secours,stop}=v);remet(ctx,v.ctx);ctx.audio=audio;IDS.forEach((i,k)=>Object.assign(p.competences[i],v.niveaux[k]));remet(effectifs,v.effectifs);for(const i in v.lecons)[p.lecons[i].th,p.lecons[i].n]=v.lecons[i]};
  // « J'avais le même sens » : la dernière réponse est rejouée comme un jugement de la personne. Une seule fois, et avant de répondre à la suivante
  const rejuger=q=>{const v=derniere;if(!v||v.q!==q||v.juste)return PERIME();revient(v.photo);rendue=q;const r=repondre(q,{juste:true},{soi:true});derniere=null;return r};
  const repondre=(q,z,x={})=>{if(!active(q)||!z)return PERIME();O.budget(10);derniere={q,juste:!!z.juste,photo:photo()};const l=E.PAR[q.lecon],juste=!!z.juste&&!x.aide,presque=!!(z.presque||z.juste&&x.aide),genre=x.oral?'oral':x.choix||q.forme=='choix'&&!x.ecrit?'choix':q.forme=='tuiles'?'tuiles':q.genre,v=voisinDe(q,z),detail=['personne','temps','genre','negation'].includes(z.code)?v?.detail||'':'',code=z.juste?'':z.code||'';rendue=null;
-  fait.push({q,juste,presque,code,aide:!!x.aide});if(z.juste)ctx.reussi.add(q.lecon);const a={juste,presque,genre,oral:x.oral||x.soi,fautes:code?[{code,detail}]:[]},le=p.lecons[q.lecon],P=Object.fromEntries(IDS.map(i=>[i,{th:p.competences[i].niveau,n:p.competences[i].preuves}])),y={th:le.th,n:le.n};compte(P,l.type,y,{...a,genre:genre=='conversation'&&q.sorte?q.sorte:genre},l.e);for(const i of IDS)p.competences[i].niveau=P[i].th;le.th=y.th;le.n=y.n;
+  fait.push({q,juste,presque,code,aide:!!x.aide});if(z.juste)ctx.reussi.add(q.lecon);const a={juste,presque,genre,oral:x.oral||x.soi,fautes:code?[{code,detail}]:[]},le=p.lecons[q.lecon],P=Object.fromEntries(IDS.map(i=>[i,{th:p.competences[i].niveau,n:effectifs[i]}])),y={th:le.th,n:le.n};compte(P,l.type,y,{...a,genre:genre=='conversation'&&q.sorte?q.sorte:genre},l.e);for(const i of IDS){const c=p.competences[i];c.niveau=P[i].th;effectifs[i]=P[i].n;c.preuves=Math.round(P[i].n);if(P[i].n>=12)c.confiance='bonne';else if(P[i].n>=4)c.confiance='moyenne'}le.th=y.th;le.n=y.n;
   // Deux réussites sans aide : un cran d'aide en moins, puis une marche de plus. Un échec rend l'aide
   // Le bon réglage : réussir environ trois fois sur quatre. En dessous de la moitié on s'épuise, à tous les coups on n'apprend rien
   const six=fait.filter(f=>f.q.raison!='remediation').slice(-5),ok=six.filter(f=>f.juste).length;if(six.length==5&&fait.length-(ctx.regle||0)>=3){if(ok<=2){ctx.global=Math.max(-1.2,ctx.global-.4);ctx.regle=fait.length}else if(ok==5){ctx.global=Math.min(1.6,ctx.global+.4);ctx.regle=fait.length}}
@@ -344,3 +348,4 @@ const apercu=(w,auj,{niveau,plan}={})=>{const p=profil(w,auj,{niveau}),pl=lirePl
  return{lecon:id,neuf:!p.lecons[id].preuve,revoir:pl?pl.revisions.length:0,regle:p.reprise?null:p.blocages[0]||null,reprise:p.reprise,teste:!!lirePositionnement(niveau)}};
 return{ordre,apercu,COMPETENCES,MARCHES,RAISONS,AVANT,PORTE,profil,ouvrir,composer,question,expliquer,nouvelleTentative,remede,pourPlanning,lirePositionnement,lirePlan,journal,outils,sorteDe,DUR,PLAFOND,enchaine,situation,croise}})();
 if(typeof module!='undefined')module.exports=WahAdaptation;
+

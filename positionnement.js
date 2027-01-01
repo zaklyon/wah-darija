@@ -164,7 +164,7 @@ const WahPositionnement=(()=>{
  };
  const horodatage=t=>Number.isSafeInteger(t)&&t>=0;
  const lireSauve=w=>{
-  const x=w?.[CLE];return horodatage(x?.t)?synthese(x.bilan,x.bilan?.date):null;
+  const x=w?.[CLE],b=horodatage(x?.t)?synthese(x.bilan,x.bilan?.date):null;return b?{...b,horodatage:x.t}:null;
  };
  const archive=(w,r,date,t)=>{
   if(!horodatage(t))return null;
@@ -260,3 +260,4 @@ const WahPositionnement=(()=>{
  return{DOMAINES,NB,CLE,bande,candidats,contexte,avance,estime,cree,suivant,repond,ecoute,compte,bilan,synthese,lireSauve,archive,parcours,tableau,interfacePour};
 })();
 if(typeof module!='undefined')module.exports=WahPositionnement;
+

@@ -45,7 +45,7 @@ const fusion=(k,a,b)=>{a=range(k,a);b=range(k,b);if(!a||!b)return a||b;const z=d
  const e={};for(const j of new Set([...Object.keys(a.e),...Object.keys(b.e)]))e[j]=union(a.e[j],b.e[j]);return rejoue({z,e:borne(k,e)})};
 const signe=t=>(t||0).toString(36)+'.'+Math.random().toString(36).slice(2,6);
 const ajoute=(l,x)=>union(l,[x]);
-const noter=(w,cle,{juste,presque,genre,oral,bilan},auj,t)=>{const x=range(cle,w[cle])||{e:{}},r=signe(t)+(juste?bilan?'*':oral?'^':'+':presque?'~':'-')+(juste&&genre||'');
+const noter=(w,cle,{juste,presque,genre,oral,bilan},auj,t)=>{const x=range(cle,w[cle])||{e:{}},r=signe(t)+(juste?bilan?'*':oral?'^':'+':presque?'~':'-')+(juste||cle[0]=='#'?genre||'':'');
  return w[cle]=rejoue({z:x.z,e:borne(cle,{...x.e,[auj]:ajoute(x.e[auj],r)})})};
 const ETATS=['Pas commencé','En cours','Fragile','Solide','Acquis'];
 // 0 à 4 : l'état affiché. « Acquis » exige au moins trois jours et une production libre
@@ -108,3 +108,4 @@ const planSemaine=(w,lecons,auj,budget=10)=>{
 };
 return{PAS,ETATS,NOMS,LIBRES,noter,etat,dues,erreur,apaise,faibles,jour,fusion,range,suivi,planSemaine}})();
 if(typeof module!='undefined')module.exports=WahSuivi;
+

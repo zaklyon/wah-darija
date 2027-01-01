@@ -139,3 +139,6 @@ Une question sur cinq environ se dit à voix haute, dès la première séance, s
 - **Un mot de vocabulaire n'a qu'une phrase** dans le cours : la nouvelle tentative alterne le mot seul et sa phrase.
 - **Phrases assemblées automatiquement** : le correcteur les accepte et les tests n'y trouvent aucune forme marocaine, mais une personne de Mostaganem doit en relire. Certaines sont correctes et un peu étranges.
 - **Rythme des leçons nouvelles** : trois leçons en cours au plus par domaine. Un débutant en rencontre une dizaine en deux semaines, à ajuster après de vrais essais.
+
+
+Pour le banc longitudinal de six profils et les limites de la calibration, voir [audit-pedagogique.md](audit-pedagogique.md).
