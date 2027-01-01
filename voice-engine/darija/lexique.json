@@ -1,18 +1,86 @@
 {
- "note": "Mots français ou irréguliers : comment les écrire pour que Supertonic 3 les dise à l'algérienne. Chaque écriture a été choisie sur 6 prises (2 voix × 3 graines), voir docs/voice-engine/README.md.",
+ "note": "Mots français ou irréguliers : comment les écrire pour que Supertonic 3 les dise à l'algérienne. Une exception ne s'applique que si l'arabe de la phrase est une des formes listées ; sinon le mot est laissé tel quel et signalé. Chaque écriture a été choisie sur 6 prises (2 voix × 3 graines).",
  "mots": {
-  "rendez-vous": "رُونْدِvُو",
-  "le médecin": "لْمِدْسَان",
-  "en retard": "أُو رُوتَار",
-  "message": "مِسَاج",
-  "el-patron": "الpatron",
-  "el-lycée": "اللِّيسِي",
-  "taxi": "طَاكْسِي",
-  "f": "فْ",
-  "saye": "صَايِي",
-  "el-7amdoullah": "الحَمْدُلَّه",
-  "allah": "الله",
-  "allo": "أَلُو",
-  "la gare": "لَاgَار"
+  "rendez-vous": {
+   "arabe": [
+    "رونديفو",
+    "رانديفو"
+   ],
+   "lu": "رُونْدِvُو"
+  },
+  "le médecin": {
+   "arabe": [
+    "الميدسان",
+    "لو ميدسان"
+   ],
+   "lu": "لْمِدْسَان"
+  },
+  "en retard": {
+   "arabe": [
+    "آن روطار"
+   ],
+   "lu": "أُو رُوتَار"
+  },
+  "message": {
+   "arabe": [
+    "ميساج",
+    "مساج"
+   ],
+   "lu": "مِسَاج"
+  },
+  "el-patron": {
+   "arabe": [
+    "الباطرون"
+   ],
+   "lu": "الpatron"
+  },
+  "el-lycée": {
+   "arabe": [
+    "الليسي"
+   ],
+   "lu": "اللِّيسِي"
+  },
+  "taxi": {
+   "arabe": [
+    "طاكسي"
+   ],
+   "lu": "طَاكْسِي"
+  },
+  "f": {
+   "arabe": [
+    "في"
+   ],
+   "lu": "فْ"
+  },
+  "saye": {
+   "arabe": [
+    "صايي"
+   ],
+   "lu": "صَايِي"
+  },
+  "el-7amdoullah": {
+   "arabe": [
+    "الحمد لله"
+   ],
+   "lu": "الحَمْدُلَّه"
+  },
+  "allah": {
+   "arabe": [
+    "الله"
+   ],
+   "lu": "الله"
+  },
+  "allo": {
+   "arabe": [
+    "ألو"
+   ],
+   "lu": "أَلُو"
+  },
+  "la gare": {
+   "arabe": [
+    "لاڨار"
+   ],
+   "lu": "لَاgَار"
+  }
  }
 }

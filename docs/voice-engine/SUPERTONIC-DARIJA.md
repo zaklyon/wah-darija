@@ -20,12 +20,19 @@ Supertonic a appris l'arabe standard. Devant un texte sans voyelles, il ajoute c
 Règles trouvées en mesurant, pas devinées :
 
 - « lel- » garde sa voyelle libre.
-- « ma » se colle au verbe, avec un *a* bref : `matrou7ch`. C'est aussi la vraie forme parlée.
+- « ma » se colle au verbe, avec un *a* bref : `matrou7ch`. C'est aussi la vraie forme parlée. **Seulement si la phrase prouve la négation** : verbe en -ch, « walou » ou « 7atta » après, « mazal », « hadi » ou « wallah » avant. « Qbel ma » et l'eau ne sont pas collés ; un cas ambigu (`3tini ma bared`) reste séparé et il est signalé.
 - Pas de soukoun sur l'article : il abîme la lettre suivante (`el-7out` devenait « el-fout »).
 - Le français écrit en lettres latines est épelé, sauf « patron ». Un petit lexique donne une écriture pour chaque mot : `lexique.json`.
-- Un mot dont les deux écritures ne correspondent pas n'est jamais deviné : il reste sans voyelles.
+  Chaque exception est liée à ses formes arabes : `taxi` en face de « كتاب » est refusé et signalé.
+- Un mot dont les deux écritures ne correspondent pas n'est jamais deviné : il reste sans voyelles et il est signalé.
 
 Le texte affiché et les identifiants audio ne changent pas.
+
+**Audit en lecture seule** sur les phrases du site, version combinée : 1 737 phrases, 1 671 entièrement vocalisées (96 %), **aucune consonne changée**. Les 66 autres contiennent surtout un mot français, un nom propre ou un redoublement écrit différemment dans les deux écritures. Elles restent à revoir à la main avant toute fabrication.
+
+```
+node voice-engine/darija/audit.mjs <dossier du site> | python voice-engine/darija/vocalise.py --audit
+```
 
 ## Mesures
 
@@ -53,7 +60,7 @@ Un Whisper affiné sur l'algérien (OIST), jamais utilisé pour ce premier tri, 
 
 **Il ne départage pas l'ancienne et la nouvelle écriture** : il comprend déjà tout. Les phrases étaient donc compréhensibles avant ; ce qui change, ce sont les voyelles, donc l'accent. Seule une oreille de Mostaganem dira si c'est mieux.
 
-Il a en revanche servi de **veto** ensuite : 30 prises sur 156 ont été remplacées (un k avalé, « telt » devenu « tlata »). Il a aussi trouvé une erreur de règle, corrigée : « lel-souk » était dit « lal-souk ». Les 156 prises gardées sont comprises à 0,12 d'écart au plus. Ce veto n'est pas dans `atelier.py` : il demande un modèle de 1,5 Go.
+Il a en revanche servi de **veto** ensuite : 30 prises sur 156 ont été remplacées (un k avalé, « telt » devenu « tlata »). Il a aussi trouvé une erreur de règle, corrigée : « lel-souk » était dit « lal-souk ». Les 156 prises gardées sont comprises à 0,12 d'écart au plus. Ce veto est maintenant la commande `juger` de `atelier.py`.
 
 Par type de phrase, écart avant → retenue pour F3 : négations 0,139 → 0,057 ; nombres 0,129 → 0,069 ; expressions 0,154 → 0,086 ; **français mêlé 0,172 → 0,135, encore le point faible** (« rendez-vous », « en retard »).
 
@@ -89,11 +96,17 @@ Une page privée, pour iPhone : 30 phrases, trois voix anonymes par phrase parmi
 
 **Une machine ne juge pas l'accent.** Tant qu'une personne de Mostaganem n'a pas répondu, ces chiffres disent seulement que les sons sont plus proches du texte.
 
-## Refaire l'essai
+## La chaîne, et le prototype du 31 décembre
 
 ```
-python voice-engine/darija/atelier.py dire    lot.json dossier     # environnement de Supertonic
-python voice-engine/darija/atelier.py choisir lot.json dossier     # torch, transformers
+python atelier.py dire      lot.json dossier     # Supertonic : dix prises par phrase
+python atelier.py trier     lot.json dossier     # torch, transformers : note chaque prise
+python atelier.py completer lot.json dossier     # seize prises de plus pour les phrases faibles, puis « trier »
+python atelier.py juger     lot.json dossier     # juge OIST : veto, puis manifeste.json
 ```
+
+Chaque prise porte l'empreinte de tout ce qui l'a produite : texte préparé, mots à revoir, rôle, mélange, graine, débit, étapes, modèle, versions, règles et lexique. À la reprise, un son absent, abîmé ou remplacé est refait ; une configuration différente est refusée sans rien écraser ; une prise d'un autre lot n'est jamais candidate.
+
+`essai-2026-12-31.json` vient du **prototype** qui a précédé cette chaîne : 156 sons retenus parmi 2 216 prises, suppléments et veto lancés à la main. Il reste tel quel, avec ses empreintes, pour l'écoute en cours. La chaîne a été contrôlée sur trois de ces phrases : elle retrouve les prises retenues à une unité près sur 32 767 (arrondi à l'écriture du fichier), donc pas le même fichier au bit près.
 
 Les deux écoutes : `facebook/wav2vec2-xlsr-53-espeak-cv-ft` et `khier12/wav2vec2-xlsr53-algerian-east-v2`, Apache 2.0. Le juge : `oist/whisper-large-v3-algerian-code-switched`, OpenRAIL-M. Ils servent à mesurer ; rien d'eux n'entre dans Wah.

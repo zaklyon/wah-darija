@@ -53,10 +53,23 @@ def mot(ar,lat):
                 if not s and not(article and rang<2):o[-1][1]=SO    # sur l'article, le soukoun abîme la lettre suivante
             elif suite[1] in 'اىوي':o[-1][1]+={'ا':FA,'ى':FA,'و':DA,'ي':KA}[suite[1]]
     return ''.join(a+b for a,b in o)
+# « ma » est tantôt la négation, tantôt l'eau, tantôt « avant que ». On ne le colle au mot suivant que si la phrase prouve la négation.
+CONJONCTION=set('qbel bla kima ki kol koul gedd melli'.split());ANNONCE=set('mazal hadi wallah wellah 3omri 3omrek 3omrah 3omrou 3omrha'.split());RENFORT=set('walou 7atta 7ta 7edd 7ed'.split())
+def role_ma(W,clause,j):
+    """negation, autre (l'eau, « avant que ») ou doute, pour le mot latin « ma » au rang j"""
+    if j+1>=len(W) or clause[j+1]!=clause[j]:return 'autre'
+    avant=W[j-1] if j and clause[j-1]==clause[j] else ''
+    if avant in CONJONCTION:return 'autre'
+    if W[j+1].endswith('ch') and len(W[j+1])>3 or avant in ANNONCE or any(w in RENFORT for w,c in zip(W[j+1:],clause[j+1:]) if c==clause[j]):return 'negation'
+    return 'doute'
 def vocaliser(ar,lat):
-    """Rend (texte à lire, mots laissés tels quels). Un mot non aligné n'est jamais deviné."""
-    A=re.findall(r'[^\s،؟!.,?؛]+|[،؟!.,?؛]+',ar.replace('ڨ','g'));I=[i for i,a in enumerate(A) if re.search(r'\w',a)];W=re.findall(r"[\w'’-]+",lat.lower());n,m=len(I),len(W);M={(0,0):(0,None)}
-    lu=lambda i,di,j,dj:LEXIQUE.get(' '.join(W[j:j+dj])) or mot(''.join(A[I[q]] for q in range(i,i+di)).replace('ى','ا') if di>1 else A[I[i]],''.join(W[j:j+dj]))
+    """Rend (texte à lire, mots à revoir). Un mot non aligné, une exception dont l'arabe ne correspond pas ou un « ma » ambigu n'est jamais deviné : il est laissé tel quel et signalé."""
+    lat=lat.lower();A=re.findall(r'[^\s،؟!.,?؛]+|[،؟!.,?؛]+',ar.replace('ڨ','g'));I=[i for i,a in enumerate(A) if re.search(r'\w',a)]
+    X=list(re.finditer(r"[\w'’-]+",lat));W=[x[0] for x in X];clause=[len(re.findall('[,;:.!?،]',lat[:x.start()])) for x in X];n,m=len(I),len(W);M={(0,0):(0,None)}
+    def lu(i,di,j,dj):
+        mots=[nu(A[I[q]]) for q in range(i,i+di)];x=LEXIQUE.get(' '.join(W[j:j+dj]))
+        if x:return x['lu'] if ' '.join(mots) in [nu(a.replace('ڨ','g')) for a in x['arabe']] else None
+        return mot(''.join(A[I[q]] for q in range(i,i+di)).replace('ى','ا') if di>1 else A[I[i]],''.join(W[j:j+dj]))
     for i in range(n+1):
         for j in range(m+1):
             if (i,j) not in M:continue
@@ -67,18 +80,37 @@ def vocaliser(ar,lat):
     if (n,m) not in M:return nu(ar.replace('ڨ','g')),W
     p=(n,m);E=[]
     while p!=(0,0):q=M[p][1];E.append((q,p));p=q
-    o=list(A);rate=[]
-    for (i,j),(i2,j2) in E:
+    o=list(A);revoir=[];colle=set()
+    for (i,j),(i2,j2) in E[::-1]:
         v=lu(i,i2-i,j,j2-j)
         if v:
             o[I[i]]=v
             for q in range(i+1,i2):o[I[q]]=''
+            if W[j:j2]==['ma'] and nu(v)=='ما':
+                r=role_ma(W,clause,j)
+                if r=='negation':o[I[i]]='مَ';colle.add(I[i])       # d'un seul élan avec le verbe, a bref : matrou7ch
+                elif r=='doute':revoir.append('ma ?')
         else:
             for q in range(i,i2):o[I[q]]=nu(A[I[q]])
-            rate.append(' '.join(W[j:j2]))
-    t=''
-    for a in o:
-        if a:t+=a if re.match('[،؟!.,?؛]',a) else ' '*bool(t)+a
-    # « ma » de la négation se dit d'un seul élan avec le verbe, avec un a bref : matrou7ch
-    return re.sub('(^| )مَا (?=\\w)','\\1مَ',t),rate
-if __name__=='__main__':print(*vocaliser(sys.argv[1],sys.argv[2]))
+            revoir.append(' '.join(W[j:j2]))
+    t='';accroche=False
+    for k,a in enumerate(o):
+        if not a:continue
+        t+=a if accroche or re.match('[،؟!.,?؛]',a) else ' '*bool(t)+a;accroche=k in colle
+    return t,revoir
+def audit(P):
+    """Couverture sur de vraies phrases [[latin, arabe]] : ce qui est vocalisé, laissé tel quel, et pourquoi."""
+    o=dict(phrases=0,entieres=0,traductions_ecartees=0,a_revoir={},consonnes_changees=[]);lettres=lambda t:re.sub(r'[^\w]','',nu(t)).replace('ڨ','g').replace('ى','ا')
+    for lat,ar in P:
+        if re.search(r'…|/|\s:|\(|=|→',lat):continue
+        t,r=vocaliser(ar,lat)
+        if sum(len(x.split()) for x in r)>.6*len(lat.split()) and len(lat.split())>1:o['traductions_ecartees']+=1;continue   # du français à côté de l'arabe, pas la même phrase écrite deux fois
+        o['phrases']+=1;o['entieres']+=not r
+        for x in r:o['a_revoir'].setdefault(x,[]).append(lat)
+        if not any(x['lu'] in t for x in LEXIQUE.values()):
+            a,b=(lettres(x).replace('ما','م') for x in(t,ar))                                      # « ma » abrégé devant le verbe
+            if a!=b:o['consonnes_changees'].append([lat,ar,t])
+    return o
+if __name__=='__main__':
+    if sys.argv[1:]==['--audit']:json.dump(audit(json.load(sys.stdin)),sys.stdout,ensure_ascii=False,indent=1)
+    else:print(*vocaliser(sys.argv[1],sys.argv[2]))

@@ -1,5 +1,5 @@
 # Tests Python du banc des voix : ni modèle, ni carte, ni réseau, ni paquet à installer. Lancés par tests/voice-engine.test.mjs.
-import copy,json,math,os,shutil,sys,tempfile,unittest
+import copy,io,json,math,os,shutil,sys,tempfile,unittest
 VE=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'voice-engine');sys.path[:0]=[os.path.join(VE,'adaptateurs'),os.path.join(VE,'mission'),VE]
 import commun as c
 AZ='a'*64
@@ -255,7 +255,71 @@ class Darija(unittest.TestCase):
         import sons_attendus as s
         self.assertEqual(s.sons('Ma trou7ch'),list('matruħʃ'));court=s.mesure('Ma 3labalich','m ʕ l a b a l i ʃ');long=s.mesure('Ma 3labalich','m aː ʕ a l a b i l iː ʃ i')
         self.assertLess(court['sons'],long['sons']);self.assertLess(court['voyelles_en_trop'],long['voyelles_en_trop'])
-    def test_prises(self):
-        import atelier as a
-        L=list(a.prises([dict(cle='N2',role='cours',arabe='ما تروحش!',latin='Ma trou7ch!')],a.lire(a.D+'/distribution.json')['roles']));self.assertEqual((len(L),len({x['fichier'] for x in L}),{x['ecriture'] for x in L}),(10,10,{'vocalisee','nue'}))
+    def test_exceptions_liees_a_leur_arabe(self):
+        # Revue de ChatGPT du 1er janvier : une exception du lexique ne s'applique jamais à un autre mot arabe
+        for l in self.v.LEXIQUE:
+            t,r=self.v.vocaliser('كتاب',l);self.assertEqual((t,bool(r)),('كتاب',True),l)
+        for l,x in self.v.LEXIQUE.items():
+            for a in x['arabe']:self.assertEqual(self.v.vocaliser(a,l),(x['lu'],[]),l)
+    def test_ma_negation_ou_pas(self):
+        f=self.v.vocaliser
+        for a,l in(('عطيني ما بارد','3tini ma bared'),('ما بارد','Ma bared')):t,r=f(a,l);self.assertIn('مَا بَارَد',t);self.assertEqual(r,['ma ?'])                                # de l'eau : jamais collé, et signalé
+        for a,l in(('كليت قبل ما نخرج','Klit qbel ma nekhrej'),('بلا ما نعيّط','bla ma n3ayyet'),('عطيني ما، بزّاف','3tini ma, bezzaf')):t,r=f(a,l);self.assertIn('مَا',t);self.assertEqual(r,[])   # « avant que », l'eau : pas la négation
+        for a,l,m in(('ما شفت والو','Ma cheft walou','مَشَفْت'),('شحال هادي ما شفتك! وين كنت؟','Ch7al hadi ma cheftek! Win kount?','مَشَفْتَك'),('ما جا حتى واحد','Ma dja 7atta wa7ed','مَجَا'),('ما على باليش، ما ڨالو لي والو','Ma 3labalich, ma galou li walou','مَgَالُو')):t,r=f(a,l);self.assertIn(m,t);self.assertEqual(r,[])
+        self.assertNotIn('مَبَارَد',f('ما بارد، والو','ma bared, walou')[0])                                                                                                                       # « walou » dans une autre partie de la phrase ne prouve rien
+class Atelier(unittest.TestCase):
+    A=dict(cle='N2',role='cours',arabe='ما تروحش!',latin='Ma trou7ch!');B=dict(cle='N2',role='cours',arabe='كول الحوت!',latin='Koul el-7out!')
+    def setUp(self):
+        sys.path.insert(0,os.path.join(VE,'darija'));import atelier as a;self.a=a;self.d=tempfile.mkdtemp();self.n=0;self.lus=[]
+    def tearDown(self):shutil.rmtree(self.d,ignore_errors=True)
+    def moteur(self,p):self.n+=1;self.lus.append(p['texte']);h=int(p['empreinte'][:6],16)%300+200;return [math.sin(i/44100*h*6.283)*.4 for i in range(22050)],44100
+    def fait(self,lot,**k):
+        sys.stdout,o=io.StringIO(),sys.stdout
+        try:return self.a.dire(lot,self.d,moteur=self.moteur,**k)
+        finally:sys.stdout=o
+    def muet(self,f,*x,**k):
+        sys.stdout,o=io.StringIO(),sys.stdout
+        try:return f(*x,**k)
+        finally:sys.stdout=o
+    oreille=staticmethod(lambda f:('m a t r u ħ ʃ','ما تروحش'))
+    def test_meme_cle_autre_phrase(self):
+        # Reproduction de ChatGPT : même identifiant, autre texte, même dossier. Les noms diffèrent et l'ancienne prise n'est jamais attribuée à la nouvelle phrase
+        self.fait([self.A]);a=set(os.listdir(self.d));self.fait([self.B]);self.assertEqual(self.n,20);self.assertEqual(len(a&set(os.listdir(self.d))),11)
+        J=self.a.ouvrir(self.d);G=self.a.du_lot([self.B],self.d,J);self.assertEqual({x['latin'] for l in G.values() for x in l},{self.B['latin']});self.assertEqual([len(l) for l in G.values()],[10])
+    def test_reprise(self):
+        self.fait([self.A]);self.fait([self.A]);self.assertEqual(self.n,10)
+        f=sorted(x for x in os.listdir(self.d) if x.endswith('.wav'))
+        with open(os.path.join(self.d,f[0]),'ab') as x:x.write(b'zz')                      # abîmé
+        os.remove(os.path.join(self.d,f[1]))                                               # disparu
+        shutil.copy(os.path.join(self.d,f[3]),os.path.join(self.d,f[2]))                   # remplacé par un autre son
+        with self.assertRaises(c.Refus):self.a.du_lot([self.A],self.d,self.a.ouvrir(self.d))
+        self.fait([self.A]);self.assertEqual(self.n,13);self.muet(self.a.trier,[self.A],self.d,ecoute=self.oreille)
+    def test_configuration_changee_refusee(self):
+        self.fait([self.A]);F=os.path.join(self.d,'atelier.json');avant=open(F,encoding='utf8').read()
+        for k,x in(('etapes',16),('regles',{}),('logiciels',{}),('modele',{})):
+            J=json.loads(avant);J['configuration'][k]=x
+            with open(F,'w',encoding='utf8') as h:json.dump(J,h)
+            with self.assertRaises(c.Refus,msg=k):self.fait([self.A])
+            self.assertEqual(json.load(open(F,encoding='utf8')),J)                         # rien n'est écrasé
+        for t in('{','[]','{"prises":{}}'):
+            with open(F,'w',encoding='utf8') as h:h.write(t)
+            with self.assertRaises(c.Refus):self.fait([self.A])
+        self.assertEqual(self.n,10)
+        e=tempfile.mkdtemp();open(os.path.join(e,'vacances.txt'),'w').close()
+        with self.assertRaises(c.Refus):self.a.dire([self.A],e,moteur=self.moteur)
+        shutil.rmtree(e)
+    def test_lot_invalide(self):
+        for l in([self.A,self.B],[dict(self.A,role='inconnu')],[dict(self.A,arabe=' ')],[dict(self.A,latin='')]):
+            with self.assertRaises(c.Refus):self.fait(l)
+    def test_tri_supplements_veto_manifeste(self):
+        lot=[self.A,dict(self.B,cle='K1')];self.fait(lot)
+        with self.assertRaises(c.Refus):self.muet(self.a.juger,lot,self.d,juge=lambda f:'',nom='j')                                                 # pas encore trié
+        bon={'N2':('m a t r u ħ ʃ','ما تروحش'),'K1':('b b b b','بببب')};cle=lambda f:os.path.basename(f).split('_')[0];self.assertEqual(self.muet(self.a.trier,lot,self.d,ecoute=lambda f:bon[cle(f)]),{('K1','cours')})
+        self.fait(lot,suite={('K1','cours')});self.assertEqual(self.n,36);self.muet(self.a.trier,lot,self.d,ecoute=lambda f:bon[cle(f)])
+        G=self.a.du_lot(lot,self.d,self.a.ouvrir(self.d));tete=min(G['N2','cours'],key=lambda x:(x['tri']['note'],x['fichier']))['fichier'];vu=[]
+        def juge(f):vu.append(os.path.basename(f));return 'كلام آخر' if os.path.basename(f)==tete else 'ما تروحش' if cle(f)=='N2' else 'كول الحوت'
+        M=self.muet(self.a.juger,lot,self.d,juge=juge,nom='essai');E={e['cle']:e for e in M['essais']}
+        self.assertEqual((M['total_prises'],E['N2']['prises'],E['K1']['prises']),(36,10,26));self.assertNotEqual(E['N2']['fichier'],tete);self.assertFalse(E['N2']['premiere_au_tri']);self.assertEqual((E['N2']['ecart_juge'],E['N2']['a_reecouter']),(0,False))
+        for e in M['essais']:self.assertEqual(c.sha(os.path.join(self.d,e['fichier'])),e['sha256'])
+        n=len(vu);self.muet(self.a.juger,lot,self.d,juge=juge,nom='essai');self.assertEqual(len(vu),n);self.assertEqual(c.lire(os.path.join(self.d,'manifeste.json')),M)     # rejouer ne change rien
 if __name__=='__main__':unittest.main()
