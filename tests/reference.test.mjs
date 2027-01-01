@@ -45,3 +45,48 @@ test('formes exactes du moteur, 51 verbes, 3 temps et huit personnes',()=>{
   assert.deepEqual(R.table(L,'__proto__','pres'),[]);
   assert.deepEqual(R.table(L,'khdem','inconnu'),[]);
 });
+test('les formes des thèmes sont visibles et recherchables, pas des attestations régionales',()=>{
+  const w=R.search(data,'ej-jaj','dz').words.find(w=>w.dz==='ed-djadj');
+  assert.ok(w);assert.deepEqual(w.aliases,['el-djaj','ej-jaj']);assert.equal(w.region,null);
+  assert.equal(R.search(data,'ej-jaj','ar').words.length,0);
+});
+test('les variantes de phrase restent contextualisées, distinctes du mot générique',()=>{
+  const t=[{t:'Santé',mots:[['es-sekhana','السخانة','la fièvre, la chaleur','Weldi 3andah es-sekhana','ولدي عنده السخانة','Mon fils a de la fièvre','','Weldi 3andah el-7emma']]}];
+  const d=R.build([],t,L),m=R.search(d,'el-7emma','dz').words;
+  assert.equal(m.length,1);assert.equal(m[0].contextMatch,true);
+  assert.deepEqual(m[0].aliases,[]);assert.equal(m[0].example.fr,'Mon fils a de la fièvre');
+  assert.equal(R.search(d,'el-7emma','fr').words.length,0);
+});
+test('les sept notes de terrain restent séparées, exactes, sans arabe inventé',()=>{
+  const notes=require('../labo-reference/notes-mosta.js'), d=R.build(COURSE,THEMES,L,notes);
+  assert.equal(notes.length,7);
+  for(const n of notes){const w=R.search(d,n.dz,'dz').words.find(w=>w.kind==='local'&&w.dz===n.dz);
+    assert.ok(w,n.dz);assert.equal(w.ar,'');assert.equal(w.region,null);assert.match(w.source,/une locutrice/);assert.ok(w.note);
+  }
+  assert.equal(R.search(d,'chaleur','fr').words.filter(w=>w.kind==='local').length,0);
+  assert.equal(R.search(d,'la chaine','dz').words.find(w=>w.kind==='local').dz,'la chaîne');
+});
+test('formes supplémentaires du moteur : négation, en train de, imparfait, ordre et interdiction',()=>{
+  let count=0;
+  for(const v of Object.values(L.V))for(const t of R.times){
+    const imperative=R.order(t),p=imperative?[1,2,6]:[0,1,2,3,4,5,6,7];
+    if(t==='imp'&&!v.imp){assert.deepEqual(R.table(L,v.id,t),[]);continue}
+    for(const neg of imperative?[false]:[false,true]){
+      const rows=R.table(L,v.id,t,neg);assert.equal(rows.length,p.length);
+      rows.forEach((row,i)=>{const a=L.phrase({v:v.id,p:p[i],t,c:99,...(neg?{neg:true}:{})});
+        assert.deepEqual(row,{person:L.PERS[p[i]],fr:a.fr,dz:a.dz[0],ar:a.ar});assert.ok(row.fr&&row.dz&&row.ar);count++;
+      });
+    }
+  }
+  assert.equal(count,4383);
+  assert.equal(R.table(L,'khdem','pres',true)[0].dz,'ma nekhdemch');
+  assert.equal(R.table(L,'khdem','imp')[0].dz,'khdem');
+  assert.equal(R.table(L,'lqa','imp').length,0);
+});
+test('une forme conjuguée exacte retrouve le verbe et son temps/sa polarité',()=>{
+  for(const [q,lang,t,neg] of [['ma nekhdemch','dz','pres',true],['ghadi nekhdem','dz','fut',false],['ما غاديش نخدم','ar','fut',true],['je ne travaille pas','fr','pres',true],['rani nekhdem','dz','cont',false],['kount nekhdem','dz','impf',false]]){
+    const v=R.search(data,q,lang).verbs.find(x=>x.id==='khdem');
+    assert.ok(v,q);assert.equal(v.match?.tense,t,q);assert.equal(v.match?.neg,neg,q);
+  }
+  const v=R.search(data,'travailler','fr').verbs[0];assert.equal(v.id,'khdem');assert.equal(v.match,null);
+});
