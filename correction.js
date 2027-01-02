@@ -115,27 +115,49 @@ const POSS=/^(ma|mon|ta|ton|sa|son|notre|votre|leur|nos|vos|leurs|la|le|une?|gra
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=c}return p[b.length]};
 const SYN=[['maman','mere'],['papa','pere'],['voiture','auto'],['parle','cause'],['parles','causes'],['bus','car'],['boutique','magasin'],['ramene','ramenes','apporte','apportes'],['ville','centre'],['darija','arabe'],['rentre','rentres','retourne','retournes'],['mamie','grand']];
 // Une coquille se pardonne, sauf si elle donne un autre mot français : « partons » n'est pas « parlons »
-const mfr=(a,b)=>a==b||SYN.some(s=>s.includes(a)&&s.includes(b))?0:Lx.autreMotFr(a,b)?1:a.length>3&&b.length>3&&a[0]==b[0]&&!/^(nous|vous|elle|elles)$/.test(a)&&lev(a,b)<=(Math.max(a.length,b.length)>6?2:1)?.12:1;
+// Ni si elle change le temps d'un même verbe : « travaillais » et « travailleras » ne sont pas « travailles »
+const temps=x=>{const m=x.match(/^(.{3,}?)(?:(ais|ait|aient|ions|iez)|(er(?:ai|as|a|ons|ez|ont))|(e|es|ent|ons|ez))$/);return m?[m[1],m[2]?1:m[3]?2:0]:null},autreTemps=(a,b)=>{const x=temps(a),y=temps(b);return!!x&&!!y&&x[0]==y[0]&&x[1]!=y[1]};
+const mfr=(a,b)=>a==b||SYN.some(s=>s.includes(a)&&s.includes(b))?0:Lx.autreMotFr(a,b)||autreTemps(a,b)?1:a.length>3&&b.length>3&&a[0]==b[0]&&!/^(nous|vous|elle|elles)$/.test(a)&&lev(a,b)<=(Math.max(a.length,b.length)>6?2:1)?.12:1;
 const dfr=(A,B)=>{const w=x=>FAC.has(x)?.12:/^(pas|je|tu|il|elle|on|nous|vous|ils|elles)$/.test(x)?1.2:1;let p=[0];for(const b of B)p.push(p.at(-1)+w(b));for(const a of A){const c=[p[0]+w(a)];B.forEach((b,j)=>c.push(Math.min(p[j+1]+w(a),c[j]+w(b),p[j]+mfr(a,b)*Math.max(w(a),w(b)))));p=c}return p.at(-1)};
 // Le repère de temps se met où l'on veut : on le compare à part
 const QD=[/\bce matin\b/,/\bcette semaine\b/,/\b(chaque jour|tous les jours)\b/,/\baujourd hui\b/,/\bhier\b/,/\bdemain\b/,/\bmaintenant\b/,/\b(avant|autrefois)\b/,/\btoujours\b/];
 const quand=l=>{let t=l.join(' ');const q=[];QD.forEach((x,i)=>{if(x.test(t)){q.push(i);t=t.replace(x,' ')}});return{q:q.join(),m:t.split(/\s+/).filter(Boolean)}};
 // Une question se pose de plusieurs façons : « tu vas où ? », « où vas-tu ? », « où est-ce que tu vas ? », « c'est qui, elle ? », « qui est-elle ? ».
-// On les ramène toutes à la même forme : le mot interrogatif, puis la personne, puis le reste. Les mots comparés restent les mêmes, seul leur ordre est libre
-const QUI=[[/\b(celle( ci| la)?|cette (femme|fille|dame|personne))\b/g,'elle'],[/\b(celui( ci| la)?|cet homme|ce (garcon|monsieur|type|mec|gars)|il)\b/g,'lui']];
-const question=l=>{let t=' '+l.join(' ')+' ';t=t.replace(/ (c est qui|qui est ce) qui /,' qui ').replace(/ qu est ce qu[ei]? /,' quoi ').replace(/ est ce qu[ei]? /,' ').replace(/^ qu[e]? /,' quoi ');
+// On sépare ce qui est demandé (le mot interrogatif avec sa préposition : « d'où » n'est pas « où », « à qui » n'est pas « de qui ») et le reste.
+// Ce qui est demandé doit être identique, sans tolérance. Dans le reste, seule la place de la personne qui fait l'action est libre.
+const QUI=[[/ (celle( ci| la)?|cette (femme|fille|dame|personne))(?= )/g,' elle'],[/ (celui( ci| la)?|cet homme|ce (garcon|monsieur|type|mec|gars)|il)(?= )/g,' lui']];
+const DEMANDE=/ (?:(avec|pour|chez|de|d|a|par|en|sur|sans|contre|vers|dans|depuis|jusqu) )?(qui|quoi|ou|quand|comment|pourquoi|combien|quel|quelle|quels|quelles)(?= )/;
+const PERSONNE=/^(je|tu|il|elle|on|nous|vous|ils|elles)$/;
+const question=l=>{let t=' '+l.map(x=>x.length>5?['comment','pourquoi','combien'].find(y=>lev(x,y)<2)||x:x).join(' ')+' ';
+ t=t.replace(/ (c est qui|qui est ce) qui /,' qui ').replace(/ qu est? ce qu[ei]? /,' quoi ').replace(/ est ce qu[ei]? /,' ').replace(/^ que? /,' quoi ').replace(/ pour quoi /,' pourquoi ').replace(/ t (?=(il|elle|on) )/g,' ').replace(/ t (es|as|etais|avais)(?= )/g,' tu $1').replace(/ (il s est|s est il) passe /,' s est passe ');
+ if(!/ (qui|quoi) /.test(t))t=t.replace(/ que? (?=(?!(?:je|tu|il|elle|on|nous|vous|ils|elles) )\S+ (?:t )?(?:je|tu|il|elle|on|nous|vous|ils|elles) )/,' quoi ');
+ // Un prix, et seulement un prix : « combien de », « combien êtes-vous » n'en sont pas
+ const prix=/ quel est le prix (du|des|de la|de l|de) /.test(t)||/ combien /.test(t)&&!/ combien (de|d) /.test(t)&&/ (coute|coutent|vaut|valent) | c est combien | combien c est | ca fait combien | combien ca fait | (est|sont) a combien | combien (le|la|les|l) /.test(t);
+ if(prix){t=t.replace(/ quel est le prix (du|des|de la|de l|de) /,' combien coute ').replace(/ (est|sont) a combien /,' combien ').replace(/ (c est|ca fait) combien /,' ca combien ').replace(/ combien (c est|ca fait) /,' combien ca ').replace(/ (coutent|coute|vaut|valent) /,' ');
+  const r=t.split(' ').filter(x=>x&&x!='combien'),nom=r.filter(x=>!/^(ca|il|elle|ils|elles)$/.test(x));return{demande:'combien',reste:nom.length?nom:r}}
+ const m=t.match(DEMANDE);let demande=m?(m[1]?(m[1]=='d'?'de':m[1])+' ':'')+m[2]:'';
  // Demander qui est quelqu'un
- if(/ c est qui | qui est ce | qui c est | qui est (elle|il|celle|celui|cette|cet|ce) | qui (elle|il) est /.test(t)){for(const[x,y]of QUI)t=t.replace(x,y);return['qui',...t.split(' ').filter(x=>x&&!/^(qui|c|ce|est)$/.test(x))]}
- // Demander un prix
- t=t.replace(/ quel est le prix (du|des|de la|de l|de) /,' combien coute ');if(/ combien /.test(t))t=t.replace(/ (?:(?:c|ca|il|elle|ils|elles) )?(est a|est|sont a|sont|coutent|coute|vaut|fait)(?= )/,' coute');
- const m=t.match(/ ((?:avec|pour|chez|de|d|a|par) )?(qui|quoi|ou|quand|comment|pourquoi|combien)(?= )/),tete=m?m[0].trim().split(' '):[];if(m)t=t.replace(m[0],'');
- const r=t.split(' ').filter(Boolean),i=r.findIndex(x=>/^(je|tu|il|elle|on|nous|vous|ils|elles)$/.test(x)),n=tete.at(-1)=='combien'?r.indexOf('coute'):-1,qui=i<0?[]:r.splice(i,1);if(i<0&&n>0)r.unshift(...r.splice(n,1));
- return[...tete.reverse(),...qui,...r]};
+ if(demande=='qui'&&/ c est qui | qui est ce | qui c est | qui est (elle|il|celle|celui|cette|cet|ce) | qui (elle|il) est /.test(t)){for(const[x,y]of QUI)t=t.replace(x,y);return{demande:'qui est',reste:t.split(' ').filter(x=>x&&!/^(qui|c|ce|est)$/.test(x))}}
+ // « combien d'enfants », « quelle heure » : le nom suit le mot interrogatif où qu'il aille
+ let nom=[],bloc=m?.[0].trim();if(m){const g=t.match(new RegExp(' '+bloc+(m[2]=='combien'?' (?:de|d)':/^quel/.test(m[2])?'':' §')+' (\\S+)(?= )'));if(g){nom=[g[1]];bloc=g[0].trim();if(m[2]=='combien')demande+=' de'}t=t.replace(' '+bloc+' ',' ')}
+ if(demande=='ou')t=t.replace(/ c est /,' est ');
+ const r=t.split(' ').filter(Boolean);return{demande,nom,qui:r.filter(x=>PERSONNE.test(x)),reste:r.filter(x=>!PERSONNE.test(x))}};
+// Le reste de deux questions : mêmes personnes dans le même ordre, mêmes mots. « le bus arrive » vaut « arrive le bus », sauf avec « qui », où l'ordre dit qui agit.
+// « Il pleure, le petit » : un « il » en trop se pardonne seulement si l'autre phrase n'a aucune personne et qu'un nom est là
+const DET={il:/^(le|l|mon|ton|son|notre|votre|leur|ce|cet)$/,elle:/^(la|l|ma|ta|sa|mon|ton|son|notre|votre|leur|cette)$/,ils:/^(les|mes|tes|ses|nos|vos|leurs|ces)$/};DET.elles=DET.ils;
+const dReste=(X,R)=>{let a=X.qui||[],b=R.qui||[],plus=0;const double=(p,q,l)=>p.length==1&&!q.length&&l.some(x=>DET[p[0]]?.test(x));if(double(a,b,R.reste)||double(b,a,X.reste)){a=b=[];plus=.1}
+ const tete=(Q,p)=>[...(Q.nom||[]),...p],A=tete(X,a),B=tete(R,b),x=X.reste,F=[x];if((!a.length||a.length==1&&a[0]==b[0]&&x.some(y=>DET[a[0]]?.test(y)))&&!/qui$/.test(X.demande)&&x.length>1)F.push([...x.slice(1),x[0]],[x.at(-1),...x.slice(0,-1)]);
+ return plus+Math.min(...F.map(f=>dfr([...A,...f],[...B,...R.reste])))};
+const BELLE={'de ou':'d’où',ou:'où','par ou':'par où','jusqu ou':'jusqu’où','a qui':'à qui','a quoi':'à quoi','qui est':'qui'};
 const francais=(rep,q)=>{if(!frN(rep).length)return{juste:false,code:'vide',modele:q.fr[0]};
- const R=quand(frN(rep)),b=L=>L.reduce((m,x)=>{const X=quand(frN(x));return Math.min(m,Math.min(dfr(X.m,R.m),/\?/.test(x)?dfr(question(X.m),question(R.m)):1e9)+(X.q==R.q?0:.75))},1e9);
+ // Autre question que celle du cours : refusée, même quand les mots se ressemblent (+1, plus cher que tout seuil)
+ const R=quand(frN(rep)),RQ=question(R.m),note=x=>{const X=quand(frN(x)),t=X.q==R.q?0:.75,brut=dfr(X.m,R.m);if(!/\?/.test(x))return{d:brut+t};const Q=question(X.m),d=Math.min(brut,dReste(Q,RQ))+t;return Q.demande==RQ.demande?{d}:{d:d+1,sans:d,demande:Q.demande}};
+ const b=L=>L.reduce((m,x)=>Math.min(m,note(x).d),1e9);
  const d=b(q.fr),v=(q.voisins||[]).filter(x=>x.fr).map(x=>({...x,d:b(x.fr)})).sort((x,y)=>x.d-y.d)[0],s=Math.max(.5,Math.min(.95,.09*frN(q.fr[0]).length)); // plafonné sous le prix d'un mot de sens changé
  if(d<=s&&!(v&&v.d+.1<d))return{juste:true,exact:d<.2,modele:q.fr[0],note:''};
  if(v&&v.d<=s&&v.d+.1<d)return{juste:false,code:v.code,dit:v.dit,modele:q.fr[0],note:''};
+ // Seul ce qui est demandé change : on le nomme
+ const autre=q.fr.map(note).find(x=>x.sans<=s&&x.demande&&RQ.demande);if(autre){const c=x=>BELLE[x]||x;return{juste:false,presque:true,code:'sens',dit:`Ce n’est pas la même question : on demande « ${c(autre.demande)} », pas « ${c(RQ.demande)} ».`,modele:q.fr[0],note:''}}
  // Deux mots français qui se ressemblent : on dit lesquels
  const T=frN(rep),A=[...new Set(q.fr.flatMap(frN))];for(const x of T)if(!A.includes(x)){const a=A.find(a=>!T.includes(a)&&a.length>3&&a[0]==x[0]&&lev(a,x)<=2&&Lx.autreMotFr(a,x));if(a&&d<=1.3)return{juste:false,presque:true,code:'sens',dit:`« ${x} » n'a pas le même sens que « ${a} ».`,modele:q.fr[0],note:''}}
  return{juste:false,presque:d<=1.3,code:'sens',dit:d<=1.3?'Il manque un détail du sens.':'Le sens ne correspond pas.',modele:q.fr[0],note:''}};
