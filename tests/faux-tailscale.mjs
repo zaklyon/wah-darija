@@ -1,8 +1,9 @@
 // Fausse commande tailscale pour les tests : mêmes sorties JSON et même relais HTTPS que « tailscale serve » au premier plan (d'après ipn/serve.go et ipnlocal/serve.go).
 // L'état est dans le fichier FAUX_TS ; chaque commande reçue est notée pour vérifier qu'aucune ne modifie la configuration existante.
 import fs from 'node:fs';import http from 'node:http';import https from 'node:https';
-const E=process.env.FAUX_TS,lis=()=>JSON.parse(fs.readFileSync(E,'utf8')),ecris=x=>fs.writeFileSync(E,JSON.stringify(x)),a=process.argv.slice(2),e=lis();
-e.commandes.push(a.join(' '));ecris(e);
+const E=process.env.FAUX_TS,lis=()=>JSON.parse(fs.readFileSync(E,'utf8')),ecris=x=>{const t=E+'.'+process.pid;fs.writeFileSync(t,JSON.stringify(x));fs.renameSync(t,E)},a=process.argv.slice(2),e=lis();
+// Journal à part, et remplacement d'un seul coup : plusieurs commandes tournent en même temps
+fs.appendFileSync(E+'.log',a.join(' ')+'\n');
 if(a[0]=='version')console.log('1.98.0\n  faux');
 else if(a[0]=='status')console.log(JSON.stringify(e.status));
 else if(a[0]=='ping')console.log('pong');

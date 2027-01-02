@@ -5,10 +5,10 @@ const R=path.resolve(import.meta.dirname,'..'),D=fs.mkdtempSync(path.join(os.tmp
 const libre=()=>new Promise(r=>{const s=net.createServer().listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>r(p))})}),pTls=await libre(),pLocal=await libre();
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',D+'/k.pem','-out',D+'/c.pem','-days','2','-subj','/CN='+HOTE,'-addext','subjectAltName=DNS:'+HOTE],{stdio:'ignore'});
 const E=D+'/etat.json',DEJA={TCP:{443:{HTTPS:true}},Web:{[HOTE+':443']:{Handlers:{'/':{Proxy:'http://127.0.0.1:3000'}}}}},MARQUE='// ---- Session\nlet Q=null';assert.ok(fs.readFileSync(R+'/app.js','utf8').includes(MARQUE));
-fs.writeFileSync(E,JSON.stringify({serve:DEJA,commandes:[],visiteur:MOI,tls:{key:D+'/k.pem',cert:D+'/c.pem',port:pTls},remplace:[MARQUE,'window.__g=(x,id)=>{gain(x);S.done[id]=x;save()};window.__x=()=>S["xp"];\n'+MARQUE],
+fs.writeFileSync(E,JSON.stringify({serve:DEJA,visiteur:MOI,tls:{key:D+'/k.pem',cert:D+'/c.pem',port:pTls},remplace:[MARQUE,'window.__g=(x,id)=>{gain(x);S.done[id]=x;save()};window.__x=()=>S["xp"];\n'+MARQUE],
  status:{BackendState:'Running',CertDomains:[HOTE],Self:{DNSName:HOTE+'.',UserID:7},User:{7:{LoginName:MOI}},Peer:{a:{DNSName:'iphone.x.',OS:'iOS',UserID:7,Online:true,TailscaleIPs:['100.64.0.9']}}}}));
 fs.writeFileSync(D+'/tailscale',`#!/bin/sh\nexec "${process.execPath}" "${R}/tests/faux-tailscale.mjs" "$@"\n`,{mode:0o755});
-const etat=()=>JSON.parse(fs.readFileSync(E,'utf8')),visiteur=v=>fs.writeFileSync(E,JSON.stringify({...etat(),visiteur:v}));
+const etat=()=>JSON.parse(fs.readFileSync(E,'utf8')),visiteur=v=>{fs.writeFileSync(E+'.v',JSON.stringify({...etat(),visiteur:v}));fs.renameSync(E+'.v',E)};
 let srv,dit='';const lance=()=>new Promise((r,non)=>{dit='';srv=spawn(process.execPath,['outils/essai-prive.mjs'],{cwd:R,env:{...process.env,TAILSCALE_EXE:D+'/tailscale',FAUX_TS:E,WAH_ESSAI:D+'/base',WAH_PORT:pLocal}});for(const f of[srv.stdout,srv.stderr])f.on('data',d=>{dit+=d;if(/Ctrl\+C pour refermer/.test(dit))r()});srv.once('exit',c=>non(Error('arrêt '+c+' : '+dit)))});
 const arrete=()=>new Promise(r=>{srv.removeAllListeners('exit');srv.once('exit',r);srv.kill('SIGINT')});
 await lance();const U=`https://${HOTE}:8444/`;assert.ok(dit.includes(U));
