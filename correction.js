@@ -120,8 +120,19 @@ const dfr=(A,B)=>{const w=x=>FAC.has(x)?.12:/^(pas|je|tu|il|elle|on|nous|vous|il
 // Le repère de temps se met où l'on veut : on le compare à part
 const QD=[/\bce matin\b/,/\bcette semaine\b/,/\b(chaque jour|tous les jours)\b/,/\baujourd hui\b/,/\bhier\b/,/\bdemain\b/,/\bmaintenant\b/,/\b(avant|autrefois)\b/,/\btoujours\b/];
 const quand=l=>{let t=l.join(' ');const q=[];QD.forEach((x,i)=>{if(x.test(t)){q.push(i);t=t.replace(x,' ')}});return{q:q.join(),m:t.split(/\s+/).filter(Boolean)}};
+// Une question se pose de plusieurs façons : « tu vas où ? », « où vas-tu ? », « où est-ce que tu vas ? », « c'est qui, elle ? », « qui est-elle ? ».
+// On les ramène toutes à la même forme : le mot interrogatif, puis la personne, puis le reste. Les mots comparés restent les mêmes, seul leur ordre est libre
+const QUI=[[/\b(celle( ci| la)?|cette (femme|fille|dame|personne))\b/g,'elle'],[/\b(celui( ci| la)?|cet homme|ce (garcon|monsieur|type|mec|gars)|il)\b/g,'lui']];
+const question=l=>{let t=' '+l.join(' ')+' ';t=t.replace(/ (c est qui|qui est ce) qui /,' qui ').replace(/ qu est ce qu[ei]? /,' quoi ').replace(/ est ce qu[ei]? /,' ').replace(/^ qu[e]? /,' quoi ');
+ // Demander qui est quelqu'un
+ if(/ c est qui | qui est ce | qui c est | qui est (elle|il|celle|celui|cette|cet|ce) | qui (elle|il) est /.test(t)){for(const[x,y]of QUI)t=t.replace(x,y);return['qui',...t.split(' ').filter(x=>x&&!/^(qui|c|ce|est)$/.test(x))]}
+ // Demander un prix
+ t=t.replace(/ quel est le prix (du|des|de la|de l|de) /,' combien coute ');if(/ combien /.test(t))t=t.replace(/ (?:(?:c|ca|il|elle|ils|elles) )?(est a|est|sont a|sont|coutent|coute|vaut|fait)(?= )/,' coute');
+ const m=t.match(/ ((?:avec|pour|chez|de|d|a|par) )?(qui|quoi|ou|quand|comment|pourquoi|combien)(?= )/),tete=m?m[0].trim().split(' '):[];if(m)t=t.replace(m[0],'');
+ const r=t.split(' ').filter(Boolean),i=r.findIndex(x=>/^(je|tu|il|elle|on|nous|vous|ils|elles)$/.test(x)),n=tete.at(-1)=='combien'?r.indexOf('coute'):-1,qui=i<0?[]:r.splice(i,1);if(i<0&&n>0)r.unshift(...r.splice(n,1));
+ return[...tete.reverse(),...qui,...r]};
 const francais=(rep,q)=>{if(!frN(rep).length)return{juste:false,code:'vide',modele:q.fr[0]};
- const R=quand(frN(rep)),b=L=>L.reduce((m,x)=>{const X=quand(frN(x));return Math.min(m,dfr(X.m,R.m)+(X.q==R.q?0:.75))},1e9);
+ const R=quand(frN(rep)),b=L=>L.reduce((m,x)=>{const X=quand(frN(x));return Math.min(m,Math.min(dfr(X.m,R.m),/\?/.test(x)?dfr(question(X.m),question(R.m)):1e9)+(X.q==R.q?0:.75))},1e9);
  const d=b(q.fr),v=(q.voisins||[]).filter(x=>x.fr).map(x=>({...x,d:b(x.fr)})).sort((x,y)=>x.d-y.d)[0],s=Math.max(.5,Math.min(.95,.09*frN(q.fr[0]).length)); // plafonné sous le prix d'un mot de sens changé
  if(d<=s&&!(v&&v.d+.1<d))return{juste:true,exact:d<.2,modele:q.fr[0],note:''};
  if(v&&v.d<=s&&v.d+.1<d)return{juste:false,code:v.code,dit:v.dit,modele:q.fr[0],note:''};
