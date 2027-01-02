@@ -4,13 +4,12 @@ Concerne uniquement les exercices où la personne traduit en français une phras
 
 ## Ce qui n'allait pas
 
-L'ancien correcteur (`dfr`) compare deux suites de mots avec des tolérances. Trois d'entre elles changent le sens d'une question :
+L'ancien correcteur (`dfr`) compare deux suites de mots avec des tolérances. Deux d'entre elles changent le sens d'une question :
 
 | Tolérance | Effet |
 |---|---|
 | Mots-outils à 0,12 au lieu de 1 (`FAC`) | « d'où » = « où », « la » = « les », « on l'a » = « on a » |
 | Coquille de 1 ou 2 lettres (`mfr`) | « arrivent » = « arrive », « travaillais » = « travailles » |
-| Repère de temps retiré de la phrase (`quand`) | Bon ordre, mais comparaison à part |
 
 Et il compare dans l'ordre : « tu travailles où » est refusé pour « Où travailles-tu ? ».
 
