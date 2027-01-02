@@ -1,0 +1,527 @@
+# Banc d'essai du correcteur : traduire une question en français.
+# Écrit à la main, à partir du sens des 49 questions des cours, AVANT le code qui le passe. Ne jamais y recopier ce que répond le correcteur.
+#   ? question attendue, telle que Wah la donne
+#   + formulations justes        ~ formes discutables : notées, jamais vérifiées
+#   - famille d'erreur : réponses certainement fausses (un seul changement de sens à la fois, quand c'est possible)
+# Familles : demande, preposition, sujet, objet, genre, nombre, negation, temps, quantite, referent, role, type, mot
+
+? D’où es-tu ? (à une femme)
++ D’où es-tu ? | tu es d’où ? | d’où tu es | d’où est-ce que tu es | t’es d’où | tu es de où | d'ou es tu
+~ tu viens d’où | d’où viens-tu | de quelle ville es-tu
+- demande : qui es-tu | quand es-tu | tu es qui | comment es-tu
+- preposition : tu es où | où es-tu | où tu es | où est-ce que tu es | par où es-tu | t’es où
+- sujet : d’où est-il | d’où est-elle | d’où êtes-vous | il est d’où | d’où je suis | vous êtes d’où
+- negation : d’où tu n’es pas | tu n’es pas d’où
+- temps : d’où étais-tu | tu étais d’où | d’où seras-tu
+- type : tu es | tu es de là
+
+? D’où es-tu ? (à un homme)
++ tu es d’où | d’où tu es | t’es d’où
+- preposition : tu es où | où es-tu
+- sujet : il est d’où | d’où sont-ils
+
+? Je m’appelle Yacine, et toi ?
++ je m’appelle Yacine et toi
+~ moi c’est Yacine et toi | mon nom est Yacine et toi
+- sujet : tu t’appelles Yacine et moi | il s’appelle Yacine et toi | je m’appelle Yacine et lui | je m’appelle Yacine et vous | je m’appelle Yacine et elle
+- type : je m’appelle Yacine
+- negation : je ne m’appelle pas Yacine et toi
+
+? Où est mon père ?
++ mon père est où | il est où mon père | mon père il est où | où est-ce qu’il est mon père | où il est mon père | où est papa | ou est mon pere
+~ où se trouve mon père | c’est où mon père
+- demande : qui est mon père | quand est mon père | comment est mon père | mon père est qui
+- preposition : d’où est mon père | mon père est d’où | par où est mon père
+- referent : où est ton père | où est son père | où est le père | ton père est où
+- genre : où est ma mère | elle est où ma mère | elle est où mon père
+- nombre : où sont mes pères | où sont mes parents
+- mot : où est mon frère | mon frère est où
+- temps : où était mon père | mon père était où | où sera mon père
+- negation : où n’est pas mon père | mon père n’est pas où
+- type : mon père est là | mon père est
+
+? C’est qui, elle ?
++ qui est-elle | qui est elle | qui elle est | elle est qui | elle c’est qui | c’est qui celle-là | qui c’est elle | qui est cette femme | c’est qui cette femme | c’est qui cette fille | c’est qui cette dame | qui est-ce elle
+~ c’est qui | qui est-ce | qui est-elle celle-là
+- demande : où est-elle | c’est quoi | quand est-elle là | comment est-elle
+- preposition : avec qui est-elle | de qui est-elle | chez qui elle est | c’est à qui | c’est de qui
+- genre : qui est-il | c’est qui lui | il est qui | c’est qui celui-là | qui est cet homme | c’est qui ce garçon
+- nombre : qui sont-elles | c’est qui elles | qui sont ces femmes
+- sujet : qui es-tu | qui suis-je
+- temps : qui était-elle | c’était qui elle | qui sera-t-elle
+- negation : qui n’est-elle pas | ce n’est pas qui elle
+- type : c’est elle | elle est là
+
+? C’est qui, lui ?
++ qui est-il | qui est il | il est qui | qui il est | lui c’est qui | c’est qui celui-là | qui est cet homme | c’est qui ce monsieur | c’est qui ce mec | c’est qui ce garçon
+~ c’est qui | qui est-ce
+- genre : qui est-elle | c’est qui elle | qui est cette femme | elle est qui
+- preposition : de qui est-il | avec qui est-il | chez qui est-il | c’est à qui lui
+- nombre : qui sont-ils | c’est qui eux | qui sont ces hommes
+- temps : qui était-il | c’était qui lui
+- type : c’est lui
+
+? Où est l’hôpital ?
++ l’hôpital est où | il est où l’hôpital | c’est où l’hôpital | où c’est l’hôpital | l’hôpital c’est où | où est-ce qu’il est l’hôpital
+~ où se trouve l’hôpital | où y a-t-il un hôpital
+- demande : quand est l’hôpital | comment est l’hôpital
+- preposition : d’où est l’hôpital | par où est l’hôpital
+- referent : où est un hôpital | où est ton hôpital
+- genre : elle est où l’hôpital
+- nombre : où sont les hôpitaux | ils sont où les hôpitaux
+- mot : où est l’hôtel | où est la pharmacie
+- temps : où était l’hôpital | l’hôpital sera où
+- type : l’hôpital est là | l’hôpital est loin
+
+? Où est ton frère ?
++ ton frère est où | il est où ton frère | ton frère il est où | où il est ton frère
+~ où se trouve ton frère
+- referent : où est mon frère | où est son frère | où est votre frère | où est le frère | mon frère est où
+- genre : où est ta sœur | elle est où ta sœur | elle est où ton frère
+- nombre : où sont tes frères | tes frères sont où
+- mot : où est ton père | ton père est où
+- demande : qui est ton frère | quand est ton frère
+- preposition : d’où est ton frère | ton frère est d’où
+- temps : où était ton frère | ton frère était où
+
+? Où travailles-tu ? (à une femme)
++ tu travailles où | où tu travailles | où est-ce que tu travailles | où travailles tu
+- preposition : d’où travailles-tu | tu travailles d’où
+- sujet : où travaille-t-elle | elle travaille où | où travaillez-vous
+- temps : où travaillais-tu | tu travaillais où | tu travailleras où
+- demande : quand travailles-tu | pourquoi tu travailles
+
+? Comment dites-vous ça en darija ?
++ comment vous dites ça en darija | vous dites ça comment en darija | comment est-ce que vous dites ça en darija | vous dites ça en darija comment | comment vous dites ça en arabe | comment dites vous ça en darija
+~ comment dit-on ça en darija | comment vous appelez ça en darija
+- demande : pourquoi dites-vous ça en darija | quand dites-vous ça en darija | où dites-vous ça en darija
+- sujet : comment dis-tu ça en darija | comment dit-il ça en darija | comment tu dis ça en darija | comment ils disent ça en darija | comment nous disons ça en darija
+- temps : comment disiez-vous ça en darija | comment direz-vous ça en darija | comment vous direz ça en darija | comment vous diriez ça en darija
+- mot : comment dites-vous ça en français | comment écrivez-vous ça en darija
+- objet : comment vous me dites ça en darija | comment vous le dites en français
+- negation : comment ne dites-vous pas ça en darija
+- type : vous dites ça en darija
+
+? Qu’est-ce que tu fais ?
++ tu fais quoi | que fais-tu | qu’est ce que tu fais | que fais tu
+~ tu fais quoi là | que tu fais
+- demande : pourquoi tu fais | comment tu fais | qui tu fais | où tu fais
+- preposition : tu fais avec quoi | avec quoi tu fais | tu fais de quoi
+- sujet : qu’est-ce qu’il fait | il fait quoi | que faites-vous | vous faites quoi | qu’est-ce que je fais | que fait-elle
+- temps : qu’est-ce que tu faisais | tu faisais quoi | tu feras quoi | que feras-tu | que ferais-tu | qu’est-ce que tu as fait | tu as fait quoi
+- negation : qu’est-ce que tu ne fais pas | tu ne fais pas quoi
+- objet : qu’est-ce que tu me fais | qu’est-ce que tu lui fais
+- type : tu fais | est-ce que tu fais | tu le fais
+
+? On ne mange pas encore ?
++ on mange pas encore | est-ce qu’on ne mange pas encore | ne mange-t-on pas encore
+~ on n’a pas encore mangé | nous ne mangeons pas encore
+- negation : on mange encore | on ne mange pas | on ne mange plus encore | on ne mange plus
+- sujet : tu ne manges pas encore | il ne mange pas encore | vous ne mangez pas encore | ils ne mangent pas encore
+- temps : on ne mangeait pas encore | on ne mangera pas encore
+- demande : où on ne mange pas encore | quand est-ce qu’on ne mange pas encore
+- objet : on ne le mange pas encore | on ne les mange pas encore
+
+? Quand viens-tu ?
++ tu viens quand | quand tu viens | quand est-ce que tu viens | quand viens tu
+- demande : où viens-tu | comment viens-tu | pourquoi tu viens | qui vient
+- preposition : depuis quand viens-tu | tu viens depuis quand | tu viens jusqu’à quand
+- sujet : quand vient-il | il vient quand | quand venez-vous | vous venez quand | quand vient-elle | quand viennent-ils
+- temps : quand venais-tu | quand viendras-tu | tu viendras quand | quand viendrais-tu | quand es-tu venu | tu venais quand
+- negation : quand ne viens-tu pas | tu ne viens pas quand
+- mot : quand tiens-tu | quand pars-tu
+- type : tu viens | viens-tu
+
+? Combien coûte le poisson ?
++ le poisson coûte combien | c’est combien le poisson | le poisson c’est combien | combien ça coûte le poisson | ça coûte combien le poisson | il coûte combien le poisson | combien est-ce que le poisson coûte | combien est-ce que coûte le poisson | le poisson est à combien | il est à combien le poisson | quel est le prix du poisson | combien vaut le poisson | combien le poisson
+~ à combien est le poisson | combien coûte un poisson | combien pour le poisson
+- demande : où est le poisson | quand coûte le poisson | comment est le poisson
+- quantite : combien de poissons | combien de poisson | combien de poisson tu veux | combien il y a de poisson
+- genre : elle coûte combien le poisson | combien coûte la viande
+- nombre : combien coûtent les poissons | les poissons coûtent combien | c’est combien les poissons | ils coûtent combien les poissons
+- mot : combien pèse le poisson | combien coûte le poulet
+- referent : combien coûte ton poisson | combien coûte ce poisson
+- temps : combien coûtait le poisson | combien coûtera le poisson | le poisson coûtait combien | le poisson coûterait combien | c’était combien le poisson
+- negation : combien ne coûte pas le poisson
+- objet : combien coûte-t-il | combien ça coûte
+- type : le poisson coûte cher | le poisson
+
+? Qui est venu ?
++ qui est-ce qui est venu | c’est qui qui est venu | qui est venue
+~ qui vient d’arriver | qui est arrivé
+- demande : quand est-il venu | qui est-ce | pourquoi est-il venu
+- preposition : avec qui est-il venu | chez qui est-il venu | avec qui es-tu venu | de qui est venu
+- sujet : qui es-tu venu | qui sont venus
+- temps : qui vient | qui viendra | qui venait | qui était venu | qui sera venu
+- negation : qui n’est pas venu | qui est pas venu
+- mot : qui est parti | qui est tenu
+- type : il est venu | est venu
+
+? Où travailles-tu ?
++ tu travailles où | où tu travailles | où est-ce que tu travailles | tu travaille où
+~ tu bosses où | où bosses-tu
+- demande : quand travailles-tu | comment travailles-tu | avec qui travailles-tu | pourquoi travailles-tu
+- preposition : d’où travailles-tu | tu travailles d’où | d’où est-ce que tu travailles | par où travailles-tu | depuis où travailles-tu
+- sujet : où travaille-t-il | il travaille où | où travaillez-vous | où travaillent-ils | où travaillons-nous
+- temps : où travaillais-tu | tu travaillais où | où travailleras-tu | tu travailleras où | où travaillerais-tu | où as-tu travaillé | tu as travaillé où
+- negation : où ne travailles-tu pas | tu ne travailles pas où
+- mot : où habites-tu | tu habites où | où travailler
+- type : tu travailles | travailles-tu | tu travailles là
+
+? Pourquoi tu n’as pas mangé ?
++ pourquoi n’as-tu pas mangé | tu n’as pas mangé pourquoi | pourquoi est-ce que tu n’as pas mangé | pourquoi tu as pas mangé | pourquoi t’as pas mangé | pourqoi tu n’as pas mangé
+- demande : quand tu n’as pas mangé | comment tu n’as pas mangé | qu’est-ce que tu n’as pas mangé | où tu n’as pas mangé
+- sujet : pourquoi il n’a pas mangé | pourquoi n’avez-vous pas mangé | pourquoi je n’ai pas mangé | pourquoi elle n’a pas mangé
+- negation : pourquoi tu as mangé | pourquoi as-tu mangé | pourquoi tu n’as plus mangé
+- objet : pourquoi tu ne l’as pas mangé | pourquoi tu ne les as pas mangés
+- temps : pourquoi tu ne manges pas | pourquoi tu n’avais pas mangé | pourquoi tu n’auras pas mangé | pourquoi tu ne mangeras pas
+- type : tu n’as pas mangé | est-ce que tu n’as pas mangé
+
+? Que veux-tu ? (à un homme)
++ tu veux quoi | qu’est-ce que tu veux | que veux tu
+~ que voudrais-tu | que tu veux
+- demande : qui veux-tu | tu veux qui | pourquoi tu veux | quand tu veux | où tu veux | combien tu veux
+- preposition : avec quoi tu veux | tu veux de quoi | tu veux à quoi
+- sujet : que veut-il | que voulez-vous | vous voulez quoi | il veut quoi | qu’est-ce que je veux
+- temps : que voulais-tu | tu voulais quoi | que voudras-tu | tu voudras quoi
+- negation : que ne veux-tu pas | qu’est-ce que tu ne veux pas
+- objet : qu’est-ce que tu me veux | qu’est-ce que tu lui veux
+- mot : que peux-tu | tu peux quoi | que vois-tu
+- type : tu veux | veux-tu | tu le veux
+
+? Combien le kilo ?
++ c’est combien le kilo | le kilo c’est combien | combien coûte le kilo | le kilo est à combien | il est à combien le kilo | ça coûte combien le kilo | quel est le prix du kilo | le kilo combien | combien vaut le kilo
+~ combien pour un kilo | combien un kilo
+- quantite : combien de kilos | combien de kilos tu veux | combien tu veux de kilos | combien il y a de kilos
+- nombre : combien les kilos | combien coûtent les kilos | combien les deux kilos
+- mot : combien la pièce | combien le litre | combien pèse le kilo
+- demande : où est le kilo | pourquoi le kilo
+- temps : combien coûtait le kilo | c’était combien le kilo
+- type : le kilo
+
+? Pourquoi es-tu fâché ?
++ pourquoi tu es fâché | tu es fâché pourquoi | pourquoi est-ce que tu es fâché | pourquoi t’es fâché | pourquoi es tu fache
+~ pourquoi es-tu énervé | pourquoi es-tu en colère
+- demande : quand es-tu fâché | comment es-tu fâché
+- preposition : contre qui es-tu fâché | avec qui es-tu fâché
+- sujet : pourquoi est-il fâché | pourquoi est-elle fâchée | pourquoi êtes-vous fâchés | pourquoi je suis fâché
+- negation : pourquoi n’es-tu pas fâché | pourquoi tu n’es pas fâché | pourquoi tu n’es plus fâché
+- temps : pourquoi étais-tu fâché | tu étais fâché pourquoi | pourquoi seras-tu fâché | pourquoi serais-tu fâché
+- objet : pourquoi tu m’as fâché
+- type : tu es fâché | es-tu fâché
+
+? Quand arrive le bus ?
++ le bus arrive quand | quand est-ce que le bus arrive | quand le bus arrive | il arrive quand le bus | quand il arrive le bus | quand est-ce qu’il arrive le bus | quand est-ce qu’arrive le bus | le bus il arrive quand | quand le bus arrive-t-il
+~ à quelle heure arrive le bus | quand vient le bus | quand passe le bus | quand arrive un bus | quand arrive la bus
+- demande : où arrive le bus | comment arrive le bus | d’où arrive le bus | le bus arrive où
+- preposition : depuis quand arrive le bus | le bus arrive depuis quand
+- genre : elle arrive quand le bus
+- nombre : quand arrivent les bus | les bus arrivent quand | quand les bus arrivent | ils arrivent quand les bus | quand est-ce que les bus arrivent
+- referent : quand arrive mon bus | quand arrive ton bus
+- temps : quand arrivait le bus | le bus arrivait quand | quand arrivera le bus | le bus arrivera quand | quand est arrivé le bus | le bus est arrivé quand | le bus arriverait quand
+- negation : quand n’arrive pas le bus | le bus n’arrive pas quand
+- mot : quand part le bus | quand arrive le train | le train arrive quand
+- objet : quand arrive-t-il | il arrive quand
+- type : le bus arrive
+
+? Où sont mes affaires ?
++ mes affaires sont où | elles sont où mes affaires | mes affaires elles sont où | où elles sont mes affaires
+~ où se trouvent mes affaires | c’est où mes affaires
+- referent : où sont tes affaires | où sont les affaires | tes affaires sont où | où sont ses affaires
+- genre : ils sont où mes affaires
+- nombre : où est mon affaire | mon affaire est où
+- temps : où étaient mes affaires | mes affaires étaient où | où seront mes affaires
+- preposition : d’où sont mes affaires | mes affaires sont d’où
+- mot : où sont mes amis | où sont mes enfants
+- demande : quand sont mes affaires | qui sont mes affaires
+
+? Où as-tu mis la clé ?
++ tu as mis la clé où | où tu as mis la clé | où est-ce que tu as mis la clé | tu as mis où la clé | t’as mis où la clé | t’as mis la clé où | où as tu mis la cle
+~ où as-tu posé la clé | tu l’as mise où la clé
+- demande : quand as-tu mis la clé | pourquoi as-tu mis la clé | comment as-tu mis la clé
+- preposition : d’où as-tu mis la clé | par où as-tu mis la clé
+- sujet : où a-t-il mis la clé | où avez-vous mis la clé | il a mis la clé où | où ai-je mis la clé
+- nombre : où as-tu mis les clés | tu as mis les clés où | où tu as mis les clés
+- referent : où tu as mis une clé | où as-tu mis une clé | où as-tu mis ma clé | où as-tu mis ta clé | tu as mis ma clé où
+- objet : où l’as-tu mis | où l’as-tu mise | où tu l’as mise | où m’as-tu mis la clé | où tu lui as mis la clé
+- temps : où mets-tu la clé | tu mets la clé où | où avais-tu mis la clé | où auras-tu mis la clé | où mettras-tu la clé
+- negation : où n’as-tu pas mis la clé | tu n’as pas mis la clé où
+- mot : où as-tu pris la clé | où as-tu mis le sac
+- type : tu as mis la clé | as-tu mis la clé
+
+? Quand mange-t-on le déjeuner ?
++ on mange le déjeuner quand | quand on mange le déjeuner | quand est-ce qu’on mange le déjeuner | on mange quand le déjeuner
+~ quand déjeune-t-on | quand mangeons-nous le déjeuner | à quelle heure on mange le déjeuner
+- demande : où mange-t-on le déjeuner | on mange le déjeuner où | pourquoi on mange le déjeuner | comment on mange le déjeuner
+- sujet : quand mange-t-il le déjeuner | quand manges-tu le déjeuner | tu manges le déjeuner quand | ils mangent le déjeuner quand
+- temps : quand mangeait-on le déjeuner | quand mangera-t-on le déjeuner | on mangera le déjeuner quand | on mangeait le déjeuner quand | quand a-t-on mangé le déjeuner
+- nombre : quand mange-t-on les déjeuners
+- referent : quand mange-t-on ton déjeuner | on mange son déjeuner quand
+- objet : quand le mange-t-on | on le mange quand
+- negation : quand ne mange-t-on pas le déjeuner | on ne mange pas le déjeuner quand
+- mot : quand mange-t-on le dîner | on prépare le déjeuner quand
+
+? Il y a du lait ou il n’y en a plus ?
++ est-ce qu’il y a du lait ou il n’y en a plus | il y a du lait ou y en a plus | y a-t-il du lait ou il n’y en a plus | y a du lait ou il n’y en a plus | il y a du lait ou il y en a plus
+~ il y a du lait ou c’est fini | il reste du lait ou il n’y en a plus
+- negation : il n’y a pas de lait ou il y en a | il n’y a plus de lait
+- temps : il y avait du lait ou il n’y en avait plus | il y aura du lait ou il n’y en aura plus | il y avait du lait ou il n’y en a plus
+- mot : il y a du pain ou il n’y en a plus | il y a du thé ou il n’y en a plus
+- demande : où il y a du lait | pourquoi il y a du lait ou il n’y en a plus
+- type : il y a du lait | il n’y en a plus
+
+? Le poisson est d’aujourd’hui ou d’hier ?
++ est-ce que le poisson est d’aujourd’hui ou d’hier | le poisson est d’hier ou d’aujourd’hui | le poisson il est d’aujourd’hui ou d’hier | il est d’aujourd’hui ou d’hier le poisson | le poisson est-il d’aujourd’hui ou d’hier
+~ c’est le poisson d’aujourd’hui ou d’hier | le poisson date d’aujourd’hui ou d’hier
+- temps : le poisson est d’aujourd’hui ou de demain | le poisson était d’aujourd’hui ou d’hier | le poisson sera d’aujourd’hui ou d’hier
+- nombre : les poissons sont d’aujourd’hui ou d’hier
+- mot : la viande est d’aujourd’hui ou d’hier | le pain est d’aujourd’hui ou d’hier
+- negation : le poisson n’est pas d’aujourd’hui ou d’hier
+- type : le poisson est d’aujourd’hui | le poisson est d’hier
+- referent : mon poisson est d’aujourd’hui ou d’hier
+
+? Qu’as-tu fait hier ?
++ tu as fait quoi hier | qu’est-ce que tu as fait hier | hier tu as fait quoi | hier qu’est-ce que tu as fait | t’as fait quoi hier | hier qu’as-tu fait | tu as fait quoi, hier
+- demande : pourquoi tu as fait ça hier | qui as-tu fait hier | où as-tu fait hier
+- sujet : qu’a-t-il fait hier | qu’avez-vous fait hier | il a fait quoi hier | qu’est-ce que j’ai fait hier
+- temps : que fais-tu aujourd’hui | qu’as-tu fait aujourd’hui | qu’est-ce que tu faisais hier | que feras-tu demain | tu avais fait quoi hier | qu’as-tu fait | qu’as-tu fait avant
+- negation : qu’est-ce que tu n’as pas fait hier | que n’as-tu pas fait hier
+- objet : qu’est-ce que tu m’as fait hier | qu’est-ce que tu lui as fait hier
+- mot : qu’as-tu vu hier | qu’as-tu dit hier
+- type : tu as fait hier | as-tu fait ça hier
+
+? Tu as vu ma sœur ? (à une femme)
++ est-ce que tu as vu ma sœur | as-tu vu ma sœur | t’as vu ma sœur | tu as vu ma soeur
+~ tu l’as vue ma sœur
+- sujet : il a vu ma sœur | vous avez vu ma sœur | j’ai vu ma sœur | ma sœur t’a vu | elle a vu ma sœur
+- role : ma sœur a vu | ma sœur t’a vue
+- referent : tu as vu ta sœur | tu as vu sa sœur | tu as vu la sœur | as-tu vu une sœur
+- genre : tu as vu mon frère | tu as vu mon père
+- nombre : tu as vu mes sœurs | as-tu vu mes sœurs
+- negation : tu n’as pas vu ma sœur | n’as-tu pas vu ma sœur
+- temps : tu vois ma sœur | tu verras ma sœur | tu avais vu ma sœur | tu voyais ma sœur
+- demande : où as-tu vu ma sœur | quand as-tu vu ma sœur
+- mot : tu as vu ma mère | tu as bu ma sœur
+
+? Où étiez-vous hier ?
++ vous étiez où hier | hier vous étiez où | où est-ce que vous étiez hier | où vous étiez hier | hier où étiez-vous
+- demande : quand étiez-vous là hier | pourquoi étiez-vous hier | avec qui étiez-vous hier
+- preposition : d’où étiez-vous hier | vous étiez d’où hier
+- sujet : où étais-tu hier | tu étais où hier | où étaient-ils hier | où étions-nous hier
+- temps : où êtes-vous aujourd’hui | où serez-vous demain | où étiez-vous | où êtes-vous hier | vous serez où hier | où seriez-vous hier
+- negation : où n’étiez-vous pas hier | vous n’étiez pas où hier
+- type : vous étiez là hier | vous étiez hier
+
+? On fait un tour en ville ?
++ est-ce qu’on fait un tour en ville | fait-on un tour en ville
+~ on va faire un tour en ville | on fait un tour au centre | si on faisait un tour en ville
+- sujet : il fait un tour en ville | vous faites un tour en ville | tu fais un tour en ville | ils font un tour en ville
+- temps : on faisait un tour en ville | on fera un tour en ville | on a fait un tour en ville | on ferait un tour en ville
+- negation : on ne fait pas un tour en ville | on ne fait pas de tour en ville
+- quantite : on fait deux tours en ville
+- mot : on fait un tour à la mer | on fait un tour en voiture
+- demande : quand on fait un tour en ville | où on fait un tour
+
+? Depuis combien de temps tu travailles là-bas ?
++ tu travailles là-bas depuis combien de temps | depuis combien de temps travailles-tu là-bas | depuis combien de temps est-ce que tu travailles là-bas | tu travailles depuis combien de temps là-bas
+~ depuis quand tu travailles là-bas | ça fait combien de temps que tu travailles là-bas
+- preposition : combien de temps tu travailles là-bas | pendant combien de temps tu travailles là-bas | tu travailles là-bas combien de temps | dans combien de temps tu travailles là-bas
+- sujet : depuis combien de temps il travaille là-bas | depuis combien de temps vous travaillez là-bas | depuis combien de temps travaille-t-elle là-bas
+- temps : depuis combien de temps tu travaillais là-bas | tu travaillais là-bas depuis combien de temps | depuis combien de temps tu travailleras là-bas
+- negation : depuis combien de temps tu ne travailles pas là-bas | depuis combien de temps tu ne travailles plus là-bas
+- quantite : depuis combien de jours tu travailles là-bas | depuis combien d’années tu travailles là-bas
+- mot : depuis combien de temps tu habites là-bas | depuis combien de temps tu travailles ici
+- demande : pourquoi tu travailles là-bas | où tu travailles depuis longtemps
+- type : tu travailles là-bas
+
+? Où vas-tu aller ?
++ tu vas aller où | où tu vas aller | où est-ce que tu vas aller | tu vas où aller | où vas tu aller
+~ où iras-tu | tu iras où | où vas-tu | tu vas où
+- demande : quand vas-tu aller | pourquoi tu vas aller | comment tu vas aller
+- preposition : d’où vas-tu aller | par où vas-tu aller | tu vas aller par où
+- sujet : où va-t-il aller | il va aller où | où allez-vous aller | où vont-ils aller | vous allez aller où
+- temps : où es-tu allé | tu es allé où | où allais-tu aller | tu allais aller où | où irais-tu
+- negation : où ne vas-tu pas aller | tu ne vas pas aller où
+- objet : où tu vas les aller | où vas-tu l’acheter
+- mot : où vas-tu dormir | où vas-tu manger
+- type : tu vas aller | vas-tu y aller | tu vas y aller
+
+? Tu peux m’aider, s’il te plaît ?
++ est-ce que tu peux m’aider s’il te plaît | peux-tu m’aider s’il te plaît | s’il te plaît tu peux m’aider | s’il te plaît peux-tu m’aider
+~ tu pourrais m’aider s’il te plaît | tu peux m’aider | aide-moi s’il te plaît
+- sujet : il peut m’aider s’il te plaît | je peux t’aider s’il te plaît | vous pouvez m’aider s’il vous plaît | peut-il m’aider s’il te plaît
+- objet : tu peux l’aider s’il te plaît | tu peux nous aider s’il te plaît | peux-tu l’aider s’il te plaît | tu peux les aider s’il te plaît | tu peux aider s’il te plaît
+- negation : tu ne peux pas m’aider s’il te plaît
+- temps : tu pouvais m’aider s’il te plaît | tu pourras m’aider s’il te plaît
+- mot : tu veux m’aider s’il te plaît | tu peux m’aimer s’il te plaît | tu peux m’appeler s’il te plaît
+- demande : quand peux-tu m’aider s’il te plaît | où peux-tu m’aider s’il te plaît
+
+? Où est la voiture de mon père ?
++ la voiture de mon père est où | elle est où la voiture de mon père | la voiture de mon père elle est où | où elle est la voiture de mon père | où est l’auto de mon père | où est la voiture de papa
+~ où se trouve la voiture de mon père | c’est où la voiture de mon père | où est la voiture à mon père
+- referent : où est la voiture de ton père | où est ta voiture | la voiture de ton père est où | où est ma voiture | où est la voiture du père
+- genre : il est où la voiture de mon père | où est la voiture de ma mère
+- nombre : où sont les voitures de mon père | les voitures de mon père sont où
+- mot : où est la voiture de mon frère | où est la maison de mon père | la voiture de mon frère est où
+- role : où est mon père | où est le père de ma voiture | où est mon père de la voiture
+- preposition : d’où est la voiture de mon père | la voiture de mon père est d’où
+- temps : où était la voiture de mon père | la voiture de mon père était où
+- demande : quand est la voiture de mon père | comment est la voiture de mon père
+
+? Qu’est-ce que tu as, tu es malade ?
++ tu as quoi tu es malade | qu’as-tu tu es malade | qu’est-ce que tu as es-tu malade | qu’est-ce que tu as est-ce que tu es malade | qu’est-ce que t’as t’es malade | tu es malade qu’est-ce que tu as
+- sujet : qu’est-ce qu’il a il est malade | qu’est-ce que vous avez vous êtes malades | il a quoi il est malade | qu’est-ce que tu as il est malade
+- negation : qu’est-ce que tu as tu n’es pas malade | qu’est-ce que tu n’as pas tu es malade
+- temps : qu’est-ce que tu avais tu étais malade | qu’est-ce que tu as tu étais malade | tu avais quoi tu es malade
+- mot : qu’est-ce que tu as tu es fatigué | qu’est-ce que tu veux tu es malade
+- demande : pourquoi tu es malade | où tu as mal tu es malade | qui tu as tu es malade
+- type : tu es malade | qu’est-ce que tu as
+
+? Où y a-t-il une pharmacie ici ?
++ il y a une pharmacie où ici | où est-ce qu’il y a une pharmacie ici | où il y a une pharmacie ici | il y a où une pharmacie ici | y a une pharmacie où ici | où y a une pharmacie ici
+~ où se trouve une pharmacie ici | où est la pharmacie ici
+- demande : quand y a-t-il une pharmacie ici | combien y a-t-il de pharmacies ici
+- preposition : d’où y a-t-il une pharmacie ici
+- nombre : où y a-t-il des pharmacies ici | il y a des pharmacies où ici
+- referent : où y a-t-il ma pharmacie ici
+- mot : où y a-t-il une boulangerie ici | où y a-t-il un hôpital ici | où y a-t-il une pharmacie là-bas
+- temps : où y avait-il une pharmacie ici | il y avait une pharmacie où ici | où y aura-t-il une pharmacie ici
+- negation : où n’y a-t-il pas une pharmacie ici | où il n’y a pas de pharmacie ici
+- type : il y a une pharmacie ici | y a-t-il une pharmacie ici | est-ce qu’il y a une pharmacie ici
+
+? Pourquoi le petit pleure-t-il ?
++ pourquoi le petit pleure | pourquoi est-ce que le petit pleure | pourquoi il pleure le petit | pourquoi pleure-t-il le petit | le petit pleure pourquoi | le petit il pleure pourquoi | pourquoi le petit il pleure | il pleure pourquoi le petit | pourquoi pleure le petit
+~ pourquoi l’enfant pleure | pourquoi le bébé pleure
+- demande : quand le petit pleure-t-il | comment le petit pleure | où le petit pleure-t-il | depuis quand le petit pleure
+- genre : pourquoi la petite pleure | pourquoi la petite pleure-t-elle | pourquoi elle pleure la petite | pourquoi elle pleure le petit | la petite pleure pourquoi
+- nombre : pourquoi les petits pleurent | pourquoi les petits pleurent-ils | les petits pleurent pourquoi
+- referent : pourquoi mon petit pleure | pourquoi ton petit pleure-t-il
+- sujet : pourquoi tu pleures | pourquoi pleures-tu
+- temps : pourquoi le petit pleurait-il | pourquoi le petit pleurait | le petit pleurait pourquoi | pourquoi le petit pleurera | pourquoi le petit a pleuré
+- negation : pourquoi le petit ne pleure pas | pourquoi le petit ne pleure-t-il pas | pourquoi le petit ne pleure plus
+- objet : pourquoi pleure-t-il | pourquoi il pleure
+- mot : pourquoi le petit crie | pourquoi le petit dort-il
+- type : le petit pleure
+
+? Tu as la monnaie de deux mille ?
++ est-ce que tu as la monnaie de deux mille | as-tu la monnaie de deux mille | t’as la monnaie de deux mille
+~ tu as la monnaie de 2000 | tu as la monnaie sur deux mille | tu as de la monnaie de deux mille
+- quantite : tu as la monnaie de trois mille | tu as la monnaie de deux cents | tu as la monnaie de mille | tu as la monnaie de dix mille
+- sujet : il a la monnaie de deux mille | vous avez la monnaie de deux mille | j’ai la monnaie de deux mille
+- negation : tu n’as pas la monnaie de deux mille
+- temps : tu avais la monnaie de deux mille | tu auras la monnaie de deux mille
+- referent : tu as ma monnaie de deux mille
+- demande : où as-tu la monnaie de deux mille | pourquoi tu as la monnaie de deux mille
+
+? Tu me comprends ?
++ est-ce que tu me comprends | me comprends-tu | tu me comprend
+~ tu m’as compris | tu comprends ce que je dis
+- objet : tu le comprends | tu nous comprends | tu la comprends | tu les comprends | tu comprends | tu te comprends | le comprends-tu | comprends-tu | est-ce que tu le comprends
+- sujet : il me comprend | vous me comprenez | je te comprends | me comprend-il | elle me comprend | me comprenez-vous
+- role : je te comprends | est-ce que je te comprends
+- negation : tu ne me comprends pas | ne me comprends-tu pas
+- temps : tu me comprenais | tu me comprendras | tu me comprendrais | me comprenais-tu
+- demande : pourquoi tu me comprends | quand me comprends-tu | qui me comprend
+- mot : tu me prends | tu m’apprends
+
+? Tu connais mon frère ? Je le connais
++ est-ce que tu connais mon frère je le connais | connais-tu mon frère je le connais | tu connais mon frère je le connais
+~ tu le connais mon frère je le connais
+- objet : tu connais mon frère je la connais | tu connais mon frère je les connais | connais-tu mon frère je la connais | connais-tu mon frère je les connais | tu connais mon frère je te connais | tu connais mon frère je connais | connais-tu mon frère je vous connais | connais-tu mon frère je connais
+- sujet : il connaît mon frère je le connais | connais-tu mon frère il le connaît | connais-tu mon frère tu le connais | connaissez-vous mon frère je le connais | connais-tu mon frère on le connaît
+- role : je connais mon frère tu le connais | je connais ton frère tu le connais
+- referent : connais-tu ton frère je le connais | tu connais son frère je le connais | tu connais un frère je le connais
+- genre : tu connais ma sœur je le connais | tu connais ma sœur je la connais
+- nombre : connais-tu mes frères je les connais | connais-tu mes frères je le connais
+- negation : tu ne connais pas mon frère je le connais | connais-tu mon frère je ne le connais pas
+- temps : connaissais-tu mon frère je le connais | tu connais mon frère je le connaissais | connais-tu mon frère je le connaîtrai
+- demande : où connais-tu mon frère je le connais
+- type : tu connais mon frère | je le connais
+
+? T’es où, mon pote ? On t’attend !
++ tu es où mon pote on t’attend | où es-tu mon pote on t’attend | où tu es mon pote on t’attend | où est-ce que tu es mon pote on t’attend | mon pote t’es où on t’attend | t’es où mon pote on t’attend
+~ tu es où mon ami on t’attend | t’es où mon pote nous t’attendons
+- preposition : t’es d’où mon pote on t’attend | d’où es-tu mon pote on t’attend
+- sujet : il est où mon pote on t’attend | vous êtes où mon pote on vous attend | où es-tu mon pote il t’attend | où es-tu mon pote je t’attends
+- objet : où es-tu mon pote on l’attend | où es-tu mon pote on les attend | tu es où mon pote on vous attend | où es-tu mon pote on attend | où es-tu mon pote tu nous attends
+- temps : tu étais où mon pote on t’attend | où es-tu mon pote on t’attendait | où es-tu mon pote on t’attendra | où étais-tu mon pote on t’attend
+- negation : où es-tu mon pote on ne t’attend pas | où es-tu mon pote on ne t’attend plus
+- referent : où es-tu ton pote on t’attend | où est mon pote on t’attend
+- demande : qui es-tu mon pote on t’attend | quand es-tu là mon pote on t’attend
+- type : t’es où mon pote | on t’attend
+
+? Où habites-tu ? (à une femme)
++ tu habites où | où tu habites | où est-ce que tu habites | t’habites où | où habites tu
+~ tu vis où | où vis-tu
+- preposition : d’où habites-tu | tu habites d’où | chez qui habites-tu | tu habites chez qui
+- sujet : où habite-t-elle | où habitez-vous | elle habite où
+- temps : où habitais-tu | tu habitais où | tu habiteras où | où habiterais-tu
+- demande : quand habites-tu | pourquoi tu habites
+- mot : où travailles-tu | tu travailles où
+- negation : où n’habites-tu pas
+- type : tu habites | tu habites là
+
+? Où habites-tu ?
++ tu habites où | où tu habites
+- preposition : tu habites d’où
+- sujet : il habite où | où habitent-ils
+
+? Que s’est-il passé ? Dis-moi
++ qu’est-ce qui s’est passé dis-moi | qu’est-ce qu’il s’est passé dis-moi | il s’est passé quoi dis-moi | dis-moi qu’est-ce qui s’est passé | dis-moi que s’est-il passé | dis-moi ce qui s’est passé | que s’est il passé dis moi
+~ qu’est-ce qui est arrivé dis-moi | raconte-moi ce qui s’est passé
+- demande : où ça s’est passé dis-moi | quand ça s’est passé dis-moi | qui est passé dis-moi | comment ça s’est passé dis-moi
+- objet : qu’est-ce qui s’est passé dis-lui | que s’est-il passé dis-nous | que s’est-il passé dis-leur
+- temps : qu’est-ce qui se passe dis-moi | que se passe-t-il dis-moi | que se passera-t-il dis-moi | que s’était-il passé dis-moi | qu’est-ce qui se passait dis-moi
+- negation : que ne s’est-il pas passé dis-moi | qu’est-ce qui ne s’est pas passé dis-moi
+- sujet : que s’est-il passé je te dis | que s’est-il passé il me dit
+- type : il s’est passé dis-moi | que s’est-il passé
+
+? On sort ce soir ?
++ est-ce qu’on sort ce soir | sort-on ce soir | ce soir on sort | ce soir est-ce qu’on sort
+~ nous sortons ce soir | on va sortir ce soir
+- sujet : tu sors ce soir | il sort ce soir | vous sortez ce soir | ils sortent ce soir
+- temps : on sort demain | on sort demain soir | on sortait ce soir | on sortira ce soir | on est sorti ce soir | on sort ce matin | on sort le soir | on sort hier soir
+- negation : on ne sort pas ce soir | on sort pas ce soir
+- demande : où on sort ce soir | quand est-ce qu’on sort ce soir
+- mot : on dort ce soir | on part ce soir
+- objet : on le sort ce soir | on les sort ce soir
+- type : on sort | ce soir
+
+? Si tu étais à ma place, que ferais-tu ?
++ si tu étais à ma place tu ferais quoi | si tu étais à ma place qu’est-ce que tu ferais | tu ferais quoi si tu étais à ma place | que ferais-tu si tu étais à ma place | qu’est-ce que tu ferais si tu étais à ma place | si t’étais à ma place tu ferais quoi
+~ à ma place tu ferais quoi | que ferais-tu à ma place
+- temps : si tu étais à ma place tu feras quoi | si tu étais à ma place que feras-tu | si tu étais à ma place que fais-tu | si tu étais à ma place tu fais quoi | si tu étais à ma place tu faisais quoi | si tu es à ma place que ferais-tu | si tu étais à ma place qu’est-ce que tu feras | tu feras quoi si tu étais à ma place | si tu seras à ma place que ferais-tu
+- sujet : si tu étais à ma place que ferait-il | si j’étais à ma place que ferais-tu | si tu étais à ma place je ferais quoi | si il était à ma place que ferais-tu | si vous étiez à ma place que feriez-vous
+- referent : si j’étais à ta place que ferais-tu | si tu étais à sa place que ferais-tu | si tu étais à ta place tu ferais quoi | si tu étais à la place que ferais-tu
+- demande : si tu étais à ma place où irais-tu | si tu étais à ma place pourquoi tu ferais ça | si tu étais à ma place qui ferais-tu
+- negation : si tu n’étais pas à ma place que ferais-tu | si tu étais à ma place que ne ferais-tu pas
+- objet : si tu étais à ma place qu’est-ce que tu me ferais
+- type : si tu étais à ma place | que ferais-tu | si tu étais à ma place tu ferais
+
+? Du thé ou un café ?
++ un café ou du thé | du thé ou un café
+~ un thé ou un café | du thé ou du café | thé ou café | tu veux du thé ou un café
+- mot : du thé ou un jus | de l’eau ou un café | du lait ou un café
+- quantite : du thé ou deux cafés | deux thés ou un café
+- type : du thé et un café | du thé avec un café | du thé | un café
+- negation : pas de thé ou un café | du thé ou pas de café
+
+? Tu sais ce qui s’est passé ?
++ est-ce que tu sais ce qui s’est passé | sais-tu ce qui s’est passé | tu sais ce qu’il s’est passé | sais-tu ce qu’il s’est passé
+~ tu sais ce qui est arrivé
+- sujet : il sait ce qui s’est passé | vous savez ce qui s’est passé | je sais ce qui s’est passé | sait-il ce qui s’est passé
+- temps : tu sais ce qui se passe | tu savais ce qui s’est passé | tu sais ce qui se passera | sais-tu ce qui se passe | tu sauras ce qui s’est passé | savais-tu ce qui s’est passé
+- negation : tu ne sais pas ce qui s’est passé | tu sais ce qui ne s’est pas passé
+- demande : tu sais où ça s’est passé | tu sais quand ça s’est passé | tu sais pourquoi ça s’est passé | tu sais qui est passé
+- objet : tu me dis ce qui s’est passé
+- type : tu sais
+
+? Je te l’avais dit, non ?
++ est-ce que je te l’avais dit non | je te l’avais dit non
+~ je te l’ai dit non | je t’avais dit non | je te l’avais bien dit non
+- sujet : tu me l’avais dit non | il te l’avait dit non | on te l’avait dit non
+- objet : je vous l’avais dit non | je le lui avais dit non | je te les avais dits non | je l’avais dit non
+- negation : je ne te l’avais pas dit non
+- temps : je te le dis non | je te le dirai non | je te l’aurais dit non | je te le disais non
+- mot : je te l’avais donné non | je te l’avais fait non
+- type : non
