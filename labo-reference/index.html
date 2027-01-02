@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07484c"><title>Dictionnaire et conjugueur · Wah</title>
+<link rel="stylesheet" href="reference.css">
+</head>
+<body><header><a href="../index.html#lexique">‹ Lexique</a><strong>Dictionnaire</strong></header>
+<main>
+<h1>Cherche dans les trois écritures.</h1><p class="muted">Les mots et les verbes déjà présents dans les cours de Wah, avec des retours de Mostaganem.</p>
+<section class="panel" aria-labelledby="titreRecherche"><h2 id="titreRecherche">Rechercher un mot</h2>
+<label for="query">Français, darija ou arabe</label><input id="query" type="search" placeholder="maison, dar, دار" autocomplete="off">
+<label for="lang">Langue de recherche</label><select id="lang"><option value="all">Toutes</option><option value="fr">Français</option><option value="dz">Darija latin</option><option value="ar">Arabe</option></select>
+<p id="status" role="status">Saisis un mot ou une expression.</p><div id="verbs"></div><div id="words"></div><button id="more" hidden>Afficher plus</button></section>
+<section class="panel" aria-labelledby="titreVerbe"><h2 id="titreVerbe">Conjuguer un verbe</h2><p class="muted">Formes du moteur de cours, à faire relire. Le dictionnaire n’est pas une certification régionale.</p>
+<div class="row"><div><label for="verb">Verbe</label><select id="verb"></select></div><div><label for="tense">Temps</label><select id="tense"></select></div><div><label for="polarity">Forme</label><select id="polarity"><option value="pos">Affirmative</option><option value="neg">Négative</option></select></div></div><p id="verbSource" class="muted"></p>
+<table><thead><tr><th scope="col">Personne</th><th scope="col">Français</th><th scope="col">Darija</th><th scope="col">Arabe</th></tr></thead><tbody id="forms"></tbody></table>
+</section>
+<footer>Rien n’est envoyé ni enregistré. « Mosta » et « Oran » reprennent les annotations des cours ; quand la région n’est pas précisée, la forme reste à confirmer sur place.</footer>
+</main><script src="../cours.js"></script><script src="../themes.js"></script><script src="../langue.js"></script><script src="reference.js"></script><script src="notes-mosta.js"></script><script src="interface.js"></script></body></html>

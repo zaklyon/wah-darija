@@ -43,8 +43,8 @@ try{
   // Ne pas retourner une promesse au prédicat Playwright : une promesse non
   // résolue peut être considérée comme vraie avant l'activation réelle.
   await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:90000});
-  const fichiers=await p.evaluate(async()=>{const noms=await caches.keys(),c=await caches.open('wah-24'),v=await caches.open('wah-lourd-1');return{noms,voix:(await v.keys()).map(x=>new URL(x.url).pathname),paths:(await c.keys()).map(x=>new URL(x.url).pathname),controle:navigator.serviceWorker.controller?.scriptURL}});
-  assert.ok(fichiers.noms.includes('wah-24'),JSON.stringify(fichiers));for(const path of ['/games/familles.html','/games/mot-mystere.html','/dialogues/index.html','/index.html'])assert.ok(fichiers.paths.includes(path),'cache absent : '+path+' '+JSON.stringify(fichiers));
+  const fichiers=await p.evaluate(async()=>{const noms=await caches.keys(),c=await caches.open('wah-25'),v=await caches.open('wah-lourd-1');return{noms,voix:(await v.keys()).map(x=>new URL(x.url).pathname),paths:(await c.keys()).map(x=>new URL(x.url).pathname),controle:navigator.serviceWorker.controller?.scriptURL}});
+  assert.ok(fichiers.noms.includes('wah-25'),JSON.stringify(fichiers));for(const path of ['/games/familles.html','/games/mot-mystere.html','/dialogues/index.html','/labo-reference/index.html','/index.html'])assert.ok(fichiers.paths.includes(path),'cache absent : '+path+' '+JSON.stringify(fichiers));
   for(let i=0;i<5;i++)assert.ok(fichiers.voix.includes('/voix/g'+i+'.json'),'paquet de voix absent du cache : g'+i);
   console.log('cache actif :',fichiers.controle,fichiers.paths.length+' fichiers');
   // Le téléphone part en mode avion : activités jamais ouvertes auparavant.
@@ -68,10 +68,14 @@ try{
   await p.click('nav [data-tab=sce]');await p.click('#sous [data-tab=dialogues]');await p.click('a[href="dialogues/index.html"]');await p.waitForSelector('[data-scene=cafe]');await debord(p);
   const av=await storage(p);await p.click('[data-scene=cafe]');await p.fill('#reponse','bghit qahwa');await p.click('#envoyer');assert.match(await p.locator('#replique').innerText(),/sokkor/);assert.equal(await storage(p),av);
   await p.click('header a');await p.waitForSelector('#t-dialogues:not([hidden])');assert.equal(await p.locator('nav [data-tab=sce]').getAttribute('aria-current'),'true');
+  // Dictionnaire, première ouverture sans réseau, puis retour au Lexique
+  await p.click('nav [data-tab=cours]');await p.click('#sous [data-tab=lex]');await p.click('a[href="labo-reference/index.html"]');await p.waitForSelector('#forms tr');await debord(p);
+  const avRef=await storage(p);await p.fill('#query','maison');assert.equal(await p.locator('#words h3').first().textContent(),'dar');assert.equal(await p.locator('#forms tr').count(),8);await debord(p);assert.equal(await storage(p),avRef);
+  await p.click('header a');await p.waitForSelector('#t-lex:not([hidden])');assert.equal(await p.locator('nav [data-tab=cours]').getAttribute('aria-current'),'true');
   await p.click('nav [data-tab=path]');assert.ok(await p.locator('#t-path').isVisible());
   if(viewport.width===390){
    // Le serveur est toujours coupé ; il faut lire le MP3 exact, pas une voix de secours.
-   const exemples=[['accord','راني عيّان','g0'],['pr-reg','نخدم في الدار','g1'],['pa-reg','كلّ نهار نخدم في السوق','g2'],['fut','كلّ نهار نروح للسوق','g3'],['objet','شفتَه في السوق','g4']];
+   const exemples=[['accord','راني عيّان','g0'],['pr-reg','نخدم في الدار','g1'],['pa-reg','كلّ نهار نخدم في السوق','g2'],['fut','كلّ نهار نروح للسوق','g3'],['objet','شفتَه في السوق','g4'],['v-algerie','الما كان مقطوع البارح','g5']];
    await p.click('nav [data-tab=cours]');
    for(const[id,ar,pack]of exemples){
     const liste=JSON.parse(await fs.readFile(new URL('voix/'+pack+'.json',root),'utf8')),x=liste.find(x=>x.id===cid(ar));

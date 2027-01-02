@@ -26,3 +26,4 @@ jobs:
       - run: npm run guides:passe
       - run: npm run guides:demander
       - run: npm run guides:relier
+      - run: npm run essai:navigateur

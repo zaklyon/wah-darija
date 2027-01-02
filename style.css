@@ -311,3 +311,4 @@ select{font:inherit;color:inherit}
 .wah-activites strong{font-size:19px}.wah-activites span{font-size:14px;color:var(--mute)}
 .wah-activites .wah-action{color:var(--link);font-weight:700}
 .wah-activites a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+@media(min-width:650px){.eps.trois .ep:last-child{grid-column:auto;min-height:150px}.eps.trois .ep:last-child svg{margin-bottom:auto}}
