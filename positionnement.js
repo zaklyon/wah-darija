@@ -163,8 +163,9 @@ const WahPositionnement=(()=>{
   return{version:1,date,domaines,premiereEtape:lecons.length?E.PAR[lecons[0]].e:null,repere:Math.min(...effectifs.map(d=>d.niveau)),lecons,questions:domaines.reduce((n,d)=>n+d.n,0)};
  };
  const horodatage=t=>Number.isSafeInteger(t)&&t>=0;
- const lireSauve=w=>{
-  const x=w?.[CLE];return horodatage(x?.t)?synthese(x.bilan,x.bilan?.date):null;
+ // Le résumé public reste inchangé. Le moteur peut demander l'heure déjà enregistrée, sans modifier l'archive.
+ const lireSauve=(w,{avecHeure=false}={})=>{
+  const x=w?.[CLE],b=horodatage(x?.t)?synthese(x.bilan,x.bilan?.date):null;return b&&avecHeure?{...b,horodatage:x.t}:b;
  };
  const archive=(w,r,date,t)=>{
   if(!horodatage(t))return null;
@@ -260,3 +261,4 @@ const WahPositionnement=(()=>{
  return{DOMAINES,NB,CLE,bande,candidats,contexte,avance,estime,cree,suivant,repond,ecoute,compte,bilan,synthese,lireSauve,archive,parcours,tableau,interfacePour};
 })();
 if(typeof module!='undefined')module.exports=WahPositionnement;
+
