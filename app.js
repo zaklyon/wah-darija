@@ -31,7 +31,7 @@ const save=()=>{reprend();ecrit();sync?.modifie()};
 // Remise à zéro ailleurs pendant une séance : la séance se ferme, ni ses réponses ni ses points n'entrent dans la nouvelle progression
 const perime=()=>!!Q&&Q.gen!==(S.r||0),verifie=()=>{if(!perime()||['positionnement','voix'].includes(Q.kind))return false;close();modal('<h3 style="font-size:24px">Séance fermée</h3><p style="margin-top:8px">Ta progression a été effacée depuis un autre onglet ou un autre appareil. Cette séance n’est pas comptée.</p><div class="row"><button class="cta" data-x>D’accord</button></div>');return true};
 const relie=id=>{sync?.arreter();cloud='attente';const bon=({data,error})=>{if(error)throw error;return data},moi=async()=>{const{data}=await sb.auth.getSession();if(data?.session?.user.id!=id)throw Error('session absente')}; // jamais écrire dans le compte d'un autre
- sync=WahSynchro.creer({canon,lire:()=>S,absorber:x=>{S=merge(S,x);reprend();ecrit();verifie();rafraichir()},statut:x=>{cloud=x;if(tab=='me')rafraichir()},
+ sync=WahSynchro.creer({canon,lire:()=>S,absorber:x=>{const avant=canon(S);S=merge(S,x);reprend();ecrit();verifie();if(canon(S)!=avant)rafraichir()},statut:x=>{cloud=x;if(tab=='me')rafraichir()},
   charger:async()=>{await moi();const d=bon(await sb.from('progress').select('state,version,data').eq('user_id',id).maybeSingle());return{version:Number(d?.version||0),etat:d?.state||null,ancien:d?.data||null}},
   ecrire:async(e,v)=>{await moi();const[d]=bon(await sb.rpc('save_progress',{p_state:e,p_version:v}));return{ok:d.ok,version:Number(d.version),etat:d.state}}});sync.relire()};
 // Vocaux des proches (vocaux.js). V = ceux du compte ouvert ; une opération qui attend garde le V de son départ.
@@ -685,9 +685,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id=='killOk'){b.disabled=true;const id=me.id,v=V,{error}=await sb.rpc('delete_account');if(error){b.disabled=false;return $('kM').textContent=errT(error)}$('dlg').close();await v.efface().catch(()=>{});await sortir();jdel('wah1:'+id);return M.effacer('wah2:'+id)}
 });
 const hash=()=>{const retour={'#jeux':'games','#conversations':'dialogues','#lexique':'lex'}[location.hash];if(retour&&$('ses').hidden){tab=retour;history.replaceState(null,'',location.pathname+location.search);draw();return}const m=/^#rejoindre-([0-9A-Fa-f]{8})$/.exec(location.hash);if(!m)return;setInv(m[1].toUpperCase());history.replaceState(null,'',location.pathname+location.search);tab='fam';if($('ses').hidden)draw()};
-addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire());document.addEventListener('visibilitychange',()=>{if(document.hidden){sync?.envoyer()}else{reprend();verifie();sync?.relire()}});
+addEventListener('hashchange',hash);
+// Relire les points gagnés sur un autre appareil : au retour du réseau, de l'onglet ou de la fenêtre, puis chaque minute tant qu'on s'en sert.
+// Une page restée affichée sans qu'on y touche s'arrête après un quart d'heure ; après un échec, synchro.js réessaie déjà tout seul
+let lu=0,vif=Date.now();const relis=()=>{lu=vif=Date.now();sync?.relire()};
+addEventListener('online',relis);document.addEventListener('visibilitychange',()=>{if(document.hidden){sync?.envoyer()}else{reprend();verifie();relis()}});
+addEventListener('focus',()=>{if(Date.now()-lu>5000)relis()});for(const e of['pointerdown','keydown'])addEventListener(e,()=>{vif=Date.now()},{passive:true});
+setInterval(()=>{const t=Date.now();if(!document.hidden&&navigator.onLine&&cloud!='erreur'&&t-vif<9e5&&t-lu>5e4){lu=t;sync?.relire()}},6e4);
 // Page ressortie du cache du navigateur : son verrou a pu être repris par une autre, elle change de compteur
-addEventListener('pageshow',e=>{if(e.persisted){M.ouvrir('wah2'+qui);reprend();verifie();rafraichir();sync?.relire()}});
+addEventListener('pageshow',e=>{if(e.persisted){M.ouvrir('wah2'+qui);reprend();verifie();rafraichir();relis()}});
 addEventListener('storage',e=>{if(!M.concerne(e.key)||!e.newValue)return;reprend();verifie();rafraichir();sync?.modifie()});
 {const c=window.WAH_CONFIG||{};if(c.url&&c.key&&window.supabase){cleSes='sb-'+c.url.replace(/^https?:\/\//,'').split('.')[0]+'-auth-token';sb=supabase.createClient(c.url,c.key,{auth:{storageKey:cleSes}});session(memorise());
  if(/error_code=otp_expired/.test(location.hash)){history.replaceState(null,'',location.pathname);modal('<h3>Ce lien a expiré</h3><p style="margin-top:8px">Demandes-en un nouveau depuis « Se connecter ».</p><div class="row"><button class="cta" data-x>Fermer</button></div>')}
