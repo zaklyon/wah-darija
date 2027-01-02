@@ -196,7 +196,15 @@ const remede=(b,{O=outils(),w={},vus=new Set(),audio,connues=[]}={})=>{const id=
   let x=null;for(let k=0;k<40&&!x;k++){const y=croise(id,connues,O);if(!y)break;if(!estVue(y,vus)&&(b.code=='negation'?y.o.neg==1:b.code=='personne'?y.o.p==pv:y.o.t==t))x=y}const v4=x||verbe({v:V(4),t,p:pv,neg,s:null,q:!ordre&&L.QUAND[t]&&!neg?0:null,c:c(V(4))},'trad');met({...v4,marche:5},4,0)}
  else{const vise=q=>E.points(q).includes(b.code)||q.voisins?.some(v=>v.code==b.code),libre=['precis','genre','article','personne','negation'].includes(b.code)?vise:()=>true,tr=['personne','temps'].includes(b.code)?'':TRUCS[b.code]?.()||''; // sans verbe à conjuguer, les terminaisons n'aident pas
   
-  met(question(id,1,{O,w,vus,genres:['choix'],accepte:libre}),1,2,{truc:tr,regle:(E.PAR[id].regle||[])[0]||''});met(question(id,2,{O,w,vus,genres:['tuiles','trou'],accepte:libre}),2,2,{truc:tr});met(question(id,4,{O,w,vus,genres:['trad','corrige','mot'],accepte:libre}),3,1);const v=situation(id,O,vus);met(v?{...v,marche:5}:question(id,5,{O,w,vus,genres:['trad','construis','mot','trou'],accepte:libre}),4,0)}
+  // Certains contrastes de l'article n'ont pas deux distracteurs légitimes.
+  // Garder les étapes, avec une production guidée plutôt qu'un QCM artificiel.
+  const article=id=='article'&&b.code=='article',accepte=article?q=>libre(q)&&!estVue(q,vus):libre;
+  const cherche=(marche,genres)=>question(id,marche,{O,w,vus,genres,accepte});
+  const secours=marche=>article?cherche(marche,['trad']):null;
+  met(cherche(1,['choix'])||secours(1),1,2,{truc:tr,regle:(E.PAR[id].regle||[])[0]||''});
+  met(cherche(2,['tuiles','trou'])||secours(2),2,2,{truc:tr});
+  met(cherche(4,['trad','corrige','mot']),3,1);
+  const v=situation(id,O,vus);met(v?{...v,marche:5}:cherche(5,['trad','construis','mot','trou']),4,0)}
  return R};
 
 // ---- Composer : ce que la séance doit travailler, et pourquoi

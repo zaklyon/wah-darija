@@ -211,5 +211,182 @@ lecon(4,'participe','G','Je suis assis, il est parti',{but:'Employer les formes 
  piege:'Une femme dit rani djaya. Rani djay, c’est un homme qui parle.',
  ex:[['Rani saken f Fransa','راني ساكن في فرانسا','J’habite en France'],['Rani djay','راني جاي','J’arrive'],['Win rak saken?','وين راك ساكن؟','Où habites-tu ?'],['Djeddi saken f Tigditt','جدّي ساكن في تيڨديت','Mon grand-père habite à Tigditt']],
  liste:[['Une femme dit « j’arrive ».','rani djaya','راني جاية','J’arrive (une femme)','Djay prend -a au féminin.',[['rani djay','C’est un homme qui parle.'],['rani ndji','Pour « j’arrive », on préfère djaya.']]],['Dis « ma sœur habite en France ».','khti sakna f fransa|khti raha sakna f fransa','ختي ساكنة في فرانسا','Ma sœur habite en France','Khti : féminin, donc sakna.',[['khti saken f fransa','Saken : pour un homme.']]],['Dis « les enfants dorment ».','ed-drari ragdin|el-wlad ragdin|ed-drari rahoum ragdin|el-wlad rahoum ragdin','الدراري راڨدين','Les enfants dorment','Plusieurs : -in.',[['ed-drari ragued','Ragued : un seul.']]],['Demande à une femme où elle habite.','win raki sakna|win sakna','وين راكي ساكنة','Où habites-tu ? (à une femme)','Raki et sakna s’accordent tous les deux.',[['win rak saken','Tu parles à un homme.'],['win raki saken','Sakna au féminin.']]],['Dis « ils arrivent demain ».','rahoum djayin ghedwa|ghedwa rahoum djayin|houma djayin ghedwa','راهم جايين غدوة','Ils arrivent demain','Rahoum et djayin : ils sont plusieurs.',[['rah djay ghedwa','Tu parles d’un seul homme.']]]]});
-return{ETAPES,L,LISTE_REG:REG}})();
+// Cours guidés : une comparaison à comprendre, puis trois productions libres sans score.
+// Reprise des formes du cours, pas de nouveau jugement linguistique ni prétention d'attestation à Mosta.
+// comparaison = [darija, arabe, français] ; essais = [consigne, modèles séparés par |, arabe, explication, erreurs ciblées [[forme, explication]]].
+const GUIDES={
+ pers:{
+  situation:'Tu retrouves ta famille et tu veux dire d’où tu viens, puis demander à quelqu’un d’où il vient.',
+  comparaison:[['Mnin nta?','منين نتَ؟','D’où es-tu ? (à un homme)'],['Mnin nti?','منين نتِ؟','D’où es-tu ? (à une femme)']],
+  repere:'La question ne change pas. C’est la personne à qui tu parles qui décide entre nta et nti. Pour dire d’où tu viens, ana men Mosta suffit : pas de verbe « être » à ajouter.',
+  essais:[
+   ['Demande à une femme d’où elle est.','mnin nti|nti mnin','منين نتِ؟','Nti s’adresse à une femme.',[['mnin nta|nta mnin','Nta s’adresse à un homme.']]],
+   ['Vous êtes plusieurs : dis « nous, nous sommes de Mosta ».','7na men mosta|7naya men mosta','حنا من مستا','7na est le pronom de nous. Men Mosta indique l’origine.',[['ana men mosta','Tu parles seulement de toi.'],['houma men mosta','Tu parles d’eux.']]],
+   ['Oppose deux personnes : « moi oui, elle non ».','ana wah hiya la|ana wah w hiya la|anaya wah hiya la','أنا واه هي لا','Ana = moi ; hiya = elle. Wah et la répondent oui et non.',[['ana wah houwa la','Houwa signifie lui.'],['hiya wah ana la','Les personnes sont inversées.']]]
+  ]
+ },
+ ra:{
+  situation:'Quelqu’un te téléphone et te demande où tu es maintenant. Tu veux aussi savoir où est ton père.',
+  comparaison:[['Ana men Mosta','أنا من مستا','Je suis de Mosta'],['Rani f ed-dar','راني في الدار','Je suis à la maison (maintenant)']],
+  repere:'Origine et lieu actuel ne se construisent pas de la même façon dans ces modèles. Ana men Mosta dit d’où tu es ; rani f ed-dar dit où tu es à cet instant. Pour nier ra-, entoure-le de ma … ch.',
+  essais:[
+   ['Avec ra-, réponds : « je suis à la maison ».','rani f ed-dar|ana rani f ed-dar','راني في الدار','Rani est la forme pour je ; f ed-dar indique le lieu.',[['rah f ed-dar','Rah parle de lui.'],['rana f ed-dar','Rana parle de nous.']]],
+   ['Demande « où est mon père ? » en utilisant ra-.','win rah bouya|bouya win rah','وين راه بويا؟','Win demande où ; rah est la forme pour il.',[['win raha bouya','Raha est la forme pour elle.']]],
+   ['À propos d’un homme : dis « il n’est pas loin », avec ma … ch.','ma rahch b3id|houwa ma rahch b3id','ما راهش بعيد','Ma rahch : la négation entoure rah. B3id signifie loin.',[['rah b3id','C’est affirmatif : il est loin.'],['ma rahach b3id','Tu as utilisé la forme pour elle.']]]
+  ]
+ },
+ accord:{
+  situation:'Tu expliques à ta famille comment toi ou ta sœur vous sentez.',
+  comparaison:[['Rani 3ayyan','راني عيّان','Je suis fatigué (un homme)'],['Rani 3ayyana','راني عيّانة','Je suis fatiguée (une femme)']],
+  repere:'Rani ne change pas pour je. C’est l’adjectif qui change : 3ayyan, 3ayyana, 3ayyanin. Ne confonds pas le genre de la personne avec le nombre de personnes.',
+  essais:[
+   ['Tu es une femme : dis « je suis fatiguée ».','rani 3ayyana|ana rani 3ayyana','راني عيّانة','Rani reste identique ; 3ayyana porte le féminin.',[['rani 3ayyan','Tu as employé la forme masculine.'],['rani 3ayyanin','Tu as employé le pluriel.']]],
+   ['Dis « ma sœur est fatiguée » avec ra-.','khti raha 3ayyana|raha 3ayyana khti','ختي راها عيّانة','Khti est féminin : raha et 3ayyana.',[['khti rah 3ayyan','Les deux formes doivent être féminines.'],['khti raha 3ayyan','L’adjectif reste masculin.']]],
+   ['Vous êtes un groupe : dis « nous sommes fatigués » avec ra-.','rana 3ayyanin|7na rana 3ayyanin','رانا عيّانين','Rana = nous sommes ; 3ayyanin = fatigués.',[['rani 3ayyanin','Rani désigne une seule personne.'],['rana 3ayyana','3ayyana désigne une femme seule.']]]
+  ]
+ },
+ montrer:{
+  situation:'Tu présentes ta famille sur une photo et tu montres un endroit.',
+  comparaison:[['Hada khouya','هادا خويا','C’est mon frère'],['Hadi yemma','هادي يمّا','C’est ma mère']],
+  repere:'Hada présente un masculin, hadi un féminin, hadou plusieurs personnes. Devant un nom avec article, had fonctionne autrement : had ed-dar, cette maison.',
+  essais:[
+   ['Présente ta sœur : « c’est ma sœur ».','hadi khti','هادي ختي','Hadi présente une personne féminine.',[['hada khti','Hada présente ici une personne masculine.']]],
+   ['Présente tes amis : « ce sont mes amis ».','hadou s7abi','هادو صحابي','Hadou présente plusieurs personnes.',[['hada s7abi','Hada ne présente qu’une personne.'],['had s7abi','Had se place devant un nom avec article.']]],
+   ['Montre une maison : dis seulement « cette maison ».','had ed-dar','هاد الدار','Had + le nom avec son article ed-.', [['hadi ed-dar','Cette tournure présente la maison, au lieu de nommer « cette maison ».'],['had dar','L’article manque.']]]
+  ]
+ },
+ article:{
+  situation:'Tu décris une maison et expliques où tu es ou où tu vas.',
+  comparaison:[['Ed-dar el-kbira','الدار الكبيرة','La grande maison'],['Ed-dar kbira','الدار كبيرة','La maison est grande']],
+  repere:'L’article sur les deux mots construit un groupe nominal (la grande maison). Sur le nom seul, il permet une phrase descriptive (la maison est grande). F indique le lieu, lel- la direction dans les modèles du cours.',
+  essais:[
+   ['Tu es déjà au marché. Dis « au marché ».','f es-souk','في السوق','F indique le lieu où tu es ; es- est l’article devant souk.',[['lel-souk','Lel- indique la direction.']]],
+   ['Tu vas en direction de la mer. Donne seulement « vers la mer ».','lel-b7ar','للبحر','L + el- se combinent en lel-.', [['f el-b7ar','F situe dans un lieu, plutôt qu’une direction.']]],
+   ['Décris la taille : dis « la grande maison », sans faire une phrase.','ed-dar el-kbira','الدار الكبيرة','Le nom et l’adjectif portent chacun l’article.',[['ed-dar kbira','Cela signifie « la maison est grande ».'],['dar kbira','Cela signifie « une grande maison ».']]]
+  ]
+ },
+ poss:{
+  situation:'Tu parles de la maison et du frère de plusieurs membres de ta famille.',
+  comparaison:[['Darah kbira','دارَه كبيرة','Sa maison (à lui) est grande'],['Darha kbira','دارها كبيرة','Sa maison (à elle) est grande']],
+  repere:'Le possesseur change la fin du nom, pas le genre du nom. Une seule maison peut appartenir à lui (-ah) ou à elle (-ha). Après khou-, les formes sont différentes : khouya, khouk, khouh.',
+  essais:[
+   ['Dis « notre maison est grande ».','darna kbira','دارنا كبيرة','-na désigne nous, le possesseur.', [['dari kbira','Dari signifie ma maison.'],['darhoum kbira','Darhoum signifie leur maison.']]],
+   ['Tu parles de la maison d’une femme : « sa maison est grande ».','darha kbira','دارها كبيرة','-ha désigne la femme qui possède la maison.',[['darah kbira|darou kbira','Ce sont des formes pour un possesseur masculin.']]],
+   ['Demande « où est son frère ? » (à lui).','win rah khouh','وين راه خوه؟','Win rah demande où il est ; khouh désigne son frère à lui.',[['win rah khouha','Khouha désigne son frère à elle.'],['win rah khouya','Khouya désigne mon frère.']]]
+  ]
+ },
+ 'v-famille':{
+  situation:'Tu présentes quelqu’un sur une photo et tu précises de quel côté de la famille il vient.',
+  comparaison:[['3amti','عمّتي','Ma tante, sœur de mon père'],['Khalti','خالتي','Ma tante, sœur de ma mère']],
+  repere:'Le français utilise « tante » dans les deux cas. En darija du cours, le mot indique aussi de quel côté de la famille il s’agit : ne traduis pas sans ce contexte.',
+  essais:[
+   ['Présente la sœur de ton père : « c’est ma tante ».','hadi 3amti','هادي عمّتي','3amti désigne la sœur du père.',[['hadi khalti','Khalti désigne la sœur de la mère.']]],
+   ['Présente la sœur de ta mère : « c’est ma tante ».','hadi khalti','هادي خالتي','Khalti désigne la sœur de la mère.',[['hadi 3amti','3amti désigne la sœur du père.']]],
+   ['Présente le fils du frère de ton père : « c’est mon cousin ».','hada weld 3ammi|hada wled 3ammi','هادا ولد عمّي','Weld 3ammi = fils de mon oncle paternel.',[['hada weld khali','Khali désigne l’oncle maternel.'],['hadi bent khalti','Cette phrase présente une cousine, fille de la tante maternelle.']]]
+  ]
+ },
+ 'pr-reg':{
+  situation:'Tu racontes ce que les membres de ta famille font au quotidien.',
+  comparaison:[['Nekhdem f ed-dar','نخدم في الدار','Je travaille à la maison'],['Nekkhedmou f ed-dar','نخدمو في الدار','Nous travaillons à la maison']],
+  repere:'Le n- est commun à je et nous. Pour nous, écoute et écris aussi la fin -ou. Au présent, t- peut désigner tu ou elle ; les terminaisons et le contexte aident à les distinguer.',
+  essais:[
+   {v:'khdem',t:'pres',p:5,c:1},
+   {v:'khdem',t:'pres',p:2,c:1},
+   {v:'chrob',t:'pres',p:7,c:2}
+  ]
+ },
+ nie:{
+  situation:'Au téléphone ou à table, tu veux expliquer ce que tu ne comprends pas et ce que tu ne fais pas.',
+  comparaison:[['Nefhem ed-darja','نفهم الدارجة','Je comprends la darija'],['Ma nefhemch ed-darja','ما نفهمش الدارجة','Je ne comprends pas la darija']],
+  repere:'Pour nier le verbe, ma ouvre et -ch ferme la négation. Le complément reste après. Quand tu dis walou (rien), la construction enseignée utilise ma sans -ch.',
+  essais:[
+   {v:'fhem',t:'pres',p:0,c:1,neg:true},
+   {v:'khrej',t:'pres',p:7,c:99,neg:true},
+   ['Dis « je n’achète rien », avec walou.','ma nechri walou|ana ma nechri walou','ما نشري والو','Avec walou, le modèle du cours garde ma et n’ajoute pas -ch.',[['ma nechrich','Cela ne précise pas « rien ».'],['ma nechrich walou','Compare à la construction enseignée avec walou.']]]
+  ]
+ },
+ encours:{
+  situation:'Quelqu’un t’appelle et te demande ce que les gens autour de toi sont en train de faire.',
+  comparaison:[['Nekhdem f ed-dar','نخدم في الدار','Je travaille à la maison (habitude)'],['Rani nekhdem f ed-dar','راني نخدم في الدار','Je suis en train de travailler à la maison']],
+  repere:'Pour insister sur ce qui se passe en ce moment, ra- et le verbe doivent porter la même personne. Rani nekhdem pour je ; raha tekhdem pour elle. Le présent sans ra- peut aussi se comprendre selon le contexte.',
+  essais:[
+   {v:'khdem',t:'cont',p:4,c:1,avecRa:true},
+   {v:'kla',t:'cont',p:5,c:99,avecRa:true},
+   {v:'kla',t:'cont',p:7,c:99,avecRa:true}
+  ]
+ },
+ 'pr-creux':{
+  situation:'Tu racontes ce que vous voyez et où vous allez, sans changer de temps.',
+  comparaison:[['Nchouf el-b7ar','نشوف البحر','Je vois la mer'],['Nchoufou el-b7ar','نشوفو البحر','Nous voyons la mer']],
+  repere:'Pour les verbes creux du cours, la voyelle du milieu reste longue au présent. Tu changes surtout le début (personne) et la fin. Chouf garde ou ; rou7 conserve aussi ou.',
+  essais:[
+   {v:'chaf',t:'pres',p:5,c:1},
+   {v:'ra7',t:'pres',p:2,c:1},
+   {v:'gal',t:'pres',p:7,c:0}
+  ]
+ },
+ 'pr-fin':{
+  situation:'Tu expliques ce que chacun veut, ce que vous achetez et ce que les autres donnent.',
+  comparaison:[['Nechri el-khobz','نشري الخبز','J’achète du pain'],['Nechrou el-khobz','نشرو الخبز','Nous achetons du pain']],
+  repere:'Dans ces verbes qui finissent en voyelle, le pluriel remplace le -i final par -ou. Ne colle pas -ou après -i. Les verbes en -a ont des variations locales : le tableau et les variantes acceptées restent ton repère.',
+  essais:[
+   {v:'chra',t:'pres',p:5,c:0},
+   {v:'bgha',t:'pres',p:0,c:0},
+   {v:'3ta',t:'pres',p:7,c:1}
+  ]
+ },
+ 'pr-part':{
+  situation:'Tu parles des repas et de ce que vous aimez ou faites ensemble.',
+  comparaison:[['Nakoul el-khobz','ناكل الخبز','Je mange du pain'],['Naklou el-khobz','ناكلو الخبز','Nous mangeons du pain']],
+  repere:'Certains verbes ont leurs propres formes : nakoul devient naklou, ndji devient ndjou. Apprends les familles de formes en paires plutôt que de rajouter systématiquement une terminaison.',
+  essais:[
+   {v:'kla',t:'pres',p:2,c:0},
+   {v:'ja',t:'pres',p:7,c:2},
+   {v:'7ebb',t:'pres',p:5,c:0}
+  ]
+ },
+ question:{
+  situation:'Tu ne connais ni le lieu ni l’heure du rendez-vous, et tu as besoin de demander.',
+  comparaison:[['Win tekkhedmi?','وين تخدمي؟','Où travailles-tu ? (à une femme)'],['Winta tdji?','وينتا تجي؟','Quand viens-tu ?']],
+  repere:'Win demande un lieu ; winta demande un moment. Commence par identifier l’information manquante, puis conjugue le verbe pour la personne que tu interroges.',
+  essais:[
+   ['Demande à un homme où il travaille.','win tekhdem|win rak tekhdem','وين تخدم؟','Win demande le lieu ; tekhdem s’adresse à un homme.',[['win tekkhedmi','Tekkhedmi s’adresse à une femme.'],['win nekhdem','Cette forme parle de toi.']]],
+   ['Demande à une femme quand elle vient.','winta tdji|weqtach tdji|winta raki djaya','وينتا تجي؟','Pour l’heure ou le moment : winta ou weqtach.',[['win tdji','Win demande le lieu.'],['winta ndji','Ndji = je viens.']]],
+   ['Demande à plusieurs personnes comment elles disent ça en darija.','ki tgoulou hada bed-darja|kifach tgoulou hada bed-darja|ki tgoulouha bed-darja|kifach tgoulouha bed-darja','كي تڨولو هادا بالدارجة؟','Tgoulou : la fin -ou indique ici vous.',[['ki tgoul hada bed-darja','Tgoul s’adresse à une seule personne.']]]
+  ]
+ },
+ 'v-maison':{
+  situation:'Chez ta famille, tu peux demander un objet et aider à mettre la table.',
+  comparaison:[['Et-tabla','الطابلة','La table'],['El-mefta7','المفتاح','La clé']],
+  repere:'Apprends un mot avec une action. 7ett = pose, jib = apporte, win = où. Une petite phrase te permet d’utiliser le mot dans la vraie vie.',
+  essais:[
+   ['Demande « où as-tu mis la clé ? » (à un homme).','win 7ettit el-mefta7','وين حطّيت المفتاح؟','Win demande où ; el-mefta7 désigne la clé.',[['win 7ettit et-tabla','Et-tabla est la table, pas la clé.']]],
+   ['Demande à un homme de poser le pain sur la table.','7ett el-khobz foug et-tabla','حطّ الخبز فوڨ الطابلة','7ett = pose, el-khobz = le pain, foug et-tabla = sur la table.',[['7ett el-mefta7 foug et-tabla','El-mefta7 est la clé, pas le pain.']]],
+   ['Invite un homme à apporter une chaise et s’asseoir avec vous.','jib koursi w g3od m3ana','جيب كرسي و ڨعد معانا','Jib = apporte, koursi = chaise, g3od m3ana = assieds-toi avec nous.',[['jib et-tabla w g3od m3ana','Et-tabla est la table, pas une chaise.']]]
+  ]
+ },
+ 'v-manger':{
+  situation:'Tu aides en cuisine puis tu demandes à boire à table.',
+  comparaison:[['Latay mazal 7ami','لاتاي مازال حامي','Le thé est encore chaud'],['El-ma bared','الما بارد','L’eau est fraîche']],
+  repere:'7ami et bared décrivent la température. Dans les demandes à table, retiens les expressions entières : 3tini (donne-moi), zid (rajoute), chwiya (un peu).',
+  essais:[
+   ['Demande « donne-moi un verre d’eau ».','3tini kas ma','عطيني كاس ما','Kas ma est un verre d’eau ; 3tini sert à le demander.',[['3tini kas latay','Latay est le thé.']]],
+   ['Demande de rajouter un peu de sel.','zid chwiya mel7','زيد شويّة ملح','Zid veut dire rajoute ; mel7 désigne le sel.',[['zid chwiya bsel','Bsel désigne les oignons.']]],
+   ['Dis « le thé est encore chaud ».','latay mazal 7ami','لاتاي مازال حامي','Mazal indique encore ; 7ami décrit le thé chaud.',[['latay mazal bared','Bared indique froid.']]]
+  ]
+ },
+ 'v-courses':{
+  situation:'Au marché, tu choisis une quantité puis tu demandes un sac et discutes le prix.',
+  comparaison:[['Kilo batata','كيلو بطاطا','Un kilo de pommes de terre'],['Ghir noss kilo','غير نصّ كيلو','Seulement un demi-kilo']],
+  repere:'Pour acheter, associe quantité et action. Wzen li = pèse-moi ; ghir limite la quantité ; nqes li chwiya sert à demander une petite baisse de prix.',
+  essais:[
+   ['Demande à un commerçant de te peser un kilo de pommes de terre.','wzen li kilo batata','وزن لي كيلو بطاطا','Wzen li = pèse-moi ; kilo batata précise quantité et produit.',[['wzen li noss kilo batata','Noss kilo est un demi-kilo.']]],
+   ['Dis « seulement un demi-kilo, merci ».','ghir noss kilo sa77it','غير نصّ كيلو، صحّيت','Ghir = seulement ; noss kilo = demi-kilo.',[['ghir kilo sa77it','Cela demande un kilo entier.']]],
+   ['Dis « baisse-moi un peu le prix, c’est cher ».','nqes li chwiya rah ghali','نقص لي شويّة، راه غالي','Nqes li chwiya demande une réduction ; rah ghali explique pourquoi.',[['nqes li chwiya rah rkhis','Rkhis signifie bon marché, pas cher.']]]
+  ]
+ }
+
+};
+
+return{ETAPES,L,GUIDES,LISTE_REG:REG}})();
 if(typeof module!='undefined')module.exports=METHODE;

@@ -1,5 +1,5 @@
 // Page et scripts viennent de deux versions différentes (cache du navigateur) : on recharge une fois.
-if(typeof WahCarnet=='undefined'||typeof WahAdaptation=='undefined'||typeof WahPositionnement=='undefined'||typeof WahPositionnement.tableau!=='function'||!document.getElementById('positionnement')||typeof WahSeance=='undefined'||typeof WahExercices=='undefined'||typeof WahEpreuves=='undefined'||typeof EPREUVES=='undefined'||typeof VOIX_METHODE=='undefined'||!document.getElementById('t-cours')||typeof ATELIERS==='undefined'||typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
+if(typeof WahCarnet=='undefined'||typeof WahAdaptation=='undefined'||typeof WahPositionnement=='undefined'||typeof WahPositionnement.tableau!=='function'||!document.getElementById('positionnement')||typeof WahSeance=='undefined'||typeof WahExercices=='undefined'||typeof WahEpreuves=='undefined'||typeof EPREUVES=='undefined'||typeof VOIX_METHODE=='undefined'||!document.getElementById('t-cours')||!document.getElementById('t-games')||!document.getElementById('t-dialogues')||typeof ATELIERS==='undefined'||typeof SITUATIONS==='undefined'||!document.getElementById('quick')||typeof WahEtat=='undefined'||typeof WahSynchro=='undefined'||typeof WahMemoire=='undefined'||typeof WahVocaux=='undefined'||typeof WahMicro=='undefined')(()=>{try{if(sessionStorage.getItem('wah-maj'))return;sessionStorage.setItem('wah-maj','1')}catch(e){return}fetch('./',{cache:'reload'}).finally(()=>location.reload())})();
 else{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -86,9 +86,11 @@ const due=()=>WORDS.filter(w=>S.w[w.k]&&S.w[w.k].d<=day());
 let tab='path',lexMode='all';
 const TABS=[['path','Accueil'],['sce','Scénarios'],['rev','S’entraîner'],['cours','Cours'],['me','Moi']];
 // Sous-menus : chaque onglet principal garde ses pages sœurs à un toucher
-const SOUS={cours:[['cours','Leçons'],['oral','Parcours oral'],['lex','Lexique']],me:[['me','Progrès'],['fam','Famille'],['reg','Réglages'],['aide','Aide']]},PERE=Object.fromEntries(Object.entries(SOUS).flatMap(([k,l])=>l.map(x=>[x[0],k])));
+const SOUS={sce:[['sce','Situations'],['dialogues','Conversations libres']],rev:[['rev','Réviser'],['games','Wah Games']],cours:[['cours','Leçons'],['oral','Parcours oral'],['lex','Lexique']],me:[['me','Progrès'],['fam','Famille'],['reg','Réglages'],['aide','Aide']]},PERE=Object.fromEntries(Object.entries(SOUS).flatMap(([k,l])=>l.map(x=>[x[0],k])));
 const navIcon=key=>{
  const paths={
+  games:'M3 5h12v14H3zM15 8h6v13h-6M6 9h6M6 13h6',
+  dialogues:'M3 4h15v11H9l-6 4zM18 9h3v11l-4-3h-5',
   sce:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
   cours:'M4 5h7v15H4zM13 5h7v15h-7zM6.5 9h2M15.5 9h2',
   oral:'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM6 11a6 6 0 0 0 12 0M12 17v4',
@@ -106,9 +108,9 @@ const draw=()=>{
  $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" aria-current="${(PERE[tab]||tab)==t[0]}">${navIcon(t[0])}${t[1]}</button>`).join('');
  const ss=SOUS[PERE[tab]];$('sous').hidden=!ss;$('sous').innerHTML=ss?ss.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab==k}">${n}</button>`).join(''):'';
  [...TABS,...Object.values(SOUS).flat()].forEach(t=>$('t-'+t[0]).hidden=tab!=t[0]);
- ({path:dPath,sce:seance.dScenes,oral:dOral,cours:seance.dCours,rev:dRev,lex:dLex,fam:dFam,me:dMe,reg:dReg,aide:dAide})[tab]()};
+ ({path:dPath,sce:seance.dScenes,dialogues:()=>{},games:()=>{},oral:dOral,cours:seance.dCours,rev:dRev,lex:dLex,fam:dFam,me:dMe,reg:dReg,aide:dAide})[tab]()};
 const dPath=()=>{seance.dJour();const e=seance.dEp(),a=seance.compte(),n=seance.aRevoir();
- $('menus').innerHTML=`<h2 class="sec">Où veux-tu aller ?</h2><div class="menus">${[['sce','Scénarios',`${e.joues} joué${e.joues>1?'s':''} sur ${e.sur}`],['rev','S’entraîner',n?`${n} à revoir aujourd’hui`:'Réflexe, oreille, situations'],['cours','Cours',`${a.solides} solide${a.solides>1?'s':''} sur ${a.sur}`],['oral','Parcours oral','Dialogues et récits'],['lex','Lexique','Chercher un mot'],['fam','Famille','Le classement']].map(([k,t,x])=>`<button data-tab="${k}">${navIcon(k)}<b>${t}</b><small>${x}</small></button>`).join('')}</div>`};
+ $('menus').innerHTML=`<h2 class="sec">Où veux-tu aller ?</h2><div class="menus">${[['sce','Scénarios',`${e.joues} joué${e.joues>1?'s':''} sur ${e.sur}`],['rev','S’entraîner',n?`${n} à revoir aujourd’hui`:'Réflexe, oreille, situations'],['cours','Cours',`${a.solides} solide${a.solides>1?'s':''} sur ${a.sur}`],['oral','Parcours oral','Dialogues et récits'],['dialogues','Conversations libres','À toi de répondre'],['games','Wah Games','Jouer en darija'],['lex','Lexique','Chercher un mot'],['fam','Famille','Le classement']].map(([k,t,x])=>`<button data-tab="${k}">${navIcon(k)}<b>${t}</b><small>${x}</small></button>`).join('')}</div>`};
 const dOral=()=>{
  const c=curI(),n=NODES[c],u=n&&COURSE[n.u];
  const chapter=n?NODES.filter(x=>x.u===n.u):NODES;
@@ -682,7 +684,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id=='kill')return modal('<h3>Supprimer ton compte ?</h3><p style="margin-top:8px">Ton compte et ta progression seront effacés pour de bon, sur tous tes appareils.</p><p class="err" id="kM" role="alert"></p><div class="row"><button class="cta" data-x>Garder mon compte</button><button class="ghost" id="killOk">Supprimer</button></div>');
  if(b.id=='killOk'){b.disabled=true;const id=me.id,v=V,{error}=await sb.rpc('delete_account');if(error){b.disabled=false;return $('kM').textContent=errT(error)}$('dlg').close();await v.efface().catch(()=>{});await sortir();jdel('wah1:'+id);return M.effacer('wah2:'+id)}
 });
-const hash=()=>{const m=/^#rejoindre-([0-9A-Fa-f]{8})$/.exec(location.hash);if(!m)return;setInv(m[1].toUpperCase());history.replaceState(null,'',location.pathname+location.search);tab='fam';if($('ses').hidden)draw()};
+const hash=()=>{const retour={'#jeux':'games','#conversations':'dialogues'}[location.hash];if(retour&&$('ses').hidden){tab=retour;history.replaceState(null,'',location.pathname+location.search);draw();return}const m=/^#rejoindre-([0-9A-Fa-f]{8})$/.exec(location.hash);if(!m)return;setInv(m[1].toUpperCase());history.replaceState(null,'',location.pathname+location.search);tab='fam';if($('ses').hidden)draw()};
 addEventListener('hashchange',hash);addEventListener('online',()=>sync?.relire());document.addEventListener('visibilitychange',()=>{if(document.hidden){sync?.envoyer()}else{reprend();verifie();sync?.relire()}});
 // Page ressortie du cache du navigateur : son verrou a pu être repris par une autre, elle change de compteur
 addEventListener('pageshow',e=>{if(e.persisted){M.ouvrir('wah2'+qui);reprend();verifie();rafraichir();sync?.relire()}});

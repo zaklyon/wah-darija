@@ -22,3 +22,7 @@ jobs:
       - run: npm run silencieux
       - run: npm run positionnement
       - run: npm run integration
+      - run: npm run guides
+      - run: npm run guides:passe
+      - run: npm run guides:demander
+      - run: npm run guides:relier

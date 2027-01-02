@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les familles · Wah Games</title>
+<link rel="stylesheet" href="familles.css">
+<script src="../familles.js" defer></script><script src="../familles-ia.js" defer></script><script src="table-familles.js" defer></script><script src="familles-interface.js" defer></script>
+</head>
+<body>
+<header><a href="../index.html#jeux">← WAH Darija</a><strong>Wah Games</strong></header>
+<main>
+<section id="accueil">
+ <h1>Les 7 familles</h1>
+ <p>Réunis les six membres d'une famille en demandant les cartes en darija. Si tu débutes, joue avec un proche qui peut t’aider.</p>
+ <label for="niveau">Difficulté contre l’IA</label>
+ <select id="niveau"><option value="facile">Facile — choix au hasard</option><option value="normal" selected>Normal — complète ses familles</option><option value="expert">Expert — se souvient des demandes</option></select>
+ <div class="modes">
+ <button id="solo" disabled><strong>Contre l'IA</strong><span>Entraîne-toi à ton rythme</span></button>
+ <button id="duo" disabled><strong>À deux</strong><span>Sur le même appareil</span></button>
+ </div>
+ <p class="notice" id="disponibilite" role="status">Chargement du moteur…</p>
+ <details><summary>Règles</summary><p>Tu peux demander une carte d'une famille dont tu possèdes déjà un membre. Si l'autre joueur l'a, tu la récupères et tu rejoues. Sinon tu pioches et, sauf si tu tires la bonne carte, tu passes la main. Le joueur qui termine le plus de familles gagne.</p></details>
+</section>
+<section id="partie" hidden>
+ <div class="ligne"><h1 id="titre-partie">Les familles</h1><button id="quitte" class="secondaire">Quitter</button></div>
+ <div id="scores" class="scores"></div>
+ <p id="statut" role="status" aria-live="polite"></p>
+ <section id="rideau" hidden><h2 id="passage"></h2><p>Passe l'appareil à l'autre personne avant de révéler sa main.</p><button id="pret" class="principal">Je suis prêt</button></section>
+ <div id="table" hidden>
+  <div class="ligne"><h2>Ta main</h2><span id="pioche"></span></div>
+  <div id="main" class="cartes"></div>
+  <section id="demande" hidden>
+   <h2>Demander une carte</h2>
+   <label for="famille">Famille</label><select id="famille"></select>
+   <label for="membre">Membre</label><select id="membre"></select>
+   <button id="demander" class="principal">Préparer ma demande</button>
+   <section id="phrase" hidden><h3 id="consigne"></h3><p>Dis la demande entière à voix haute en darija. Cette version ne vérifie pas ce que tu dis.</p><details><summary>Besoin d’aide pour commencer ?</summary><p><b>Bghit…</b> — je veux…<br><b>3andek… ?</b> — tu as… ?<br><b>3tini…</b> — donne-moi…</p><p>Demande à un proche comment dire la famille et le membre. Le vocabulaire complet des cartes doit encore être relu à Mosta.</p></details>
+    <div class="ligne boutons"><button id="confirmer" class="principal">Je l'ai dit</button><button id="annuler" class="secondaire">Changer de carte</button></div>
+   </section>
+  </section>
+ </div>
+ <section id="fin" hidden><h2 id="gagnant"></h2><button id="rejouer" class="principal">Nouvelle partie</button></section>
+</section>
+</main>
+</body></html>

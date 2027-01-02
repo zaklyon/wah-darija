@@ -5,6 +5,20 @@
 //   p : [ce que c'est, ce qu'on peut y faire]   ou : où retrouver ce qui a changé de place
 const WahNouveautes=(()=>{
 const LISTE=[
+ {v:7,t:'Parle, apprends et joue en darija',p:[
+  ['46 cours guidés','Apprends à relier tes phrases, comparer et raconter ; écoute 343 nouvelles phrases et exemples.'],
+  ['Conversations libres','Au café, au marché ou entre amis : réponds en darija et la situation change.'],
+  ['Les 7 familles','Demande tes cartes en darija, à deux ou contre l’IA.'],
+  ['Mot mystère','Décris des mots à un proche sans les prononcer. Retrouvez les jeux dans S’entraîner.']]},
+ {v:6,t:'Prévoir et demander en darija',p:[
+  ['Neuf nouveaux cours','Futur, ordres, interdictions, envies, possession, émotions, santé et argent.'],
+  ['À toi de construire','36 phrases à construire avec des explications propres à chaque erreur, sans points.']]},
+ {v:5,t:'Apprends à raconter hier',p:[
+  ['Le passé et l’imparfait','Neuf nouveaux cours guidés pour raconter des faits et des habitudes.'],
+  ['Construis tes phrases','36 phrases à écrire, avec les explications des erreurs, sans points.']]},
+ {v:4,t:'Des cours pour construire tes phrases',p:[
+  ['Cours guidés','17 leçons expliquées en situation : compare les phrases et comprends ce qui change.'],
+  ['À toi de construire','Trois phrases à écrire dans chaque cours guidé, avec un modèle expliqué, sans points.']]},
  {v:3,t:'Des séances faites pour toi',p:[
   ['Test de niveau','Tu connais déjà un peu le darija ? Vingt-quatre questions et tu pars du bon endroit.'],
   ['Séance du jour','Chaque question s’adapte à tes réponses, avec de moins en moins d’aide.'],
